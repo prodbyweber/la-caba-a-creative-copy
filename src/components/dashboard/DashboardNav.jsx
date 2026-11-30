@@ -3,10 +3,12 @@ import { Home, BookOpen, Compass, Music2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
+import { useSession } from "@/lib/sessionHome";
 
 
 export default function DashboardNav({ artistName, artistId, children }) {
   const location = useLocation();
+  const { home } = useSession();
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function DashboardNav({ artistName, artistId, children }) {
         <div className="flex items-center justify-between px-4 h-14">
           {/* Left */}
           <div className="flex items-center gap-3">
-            <Link to={createPageUrl("Landing")} className="flex items-center gap-3">
+            <Link to={home} className="flex items-center gap-3">
               <img 
                 src="https://media.base44.com/images/public/6966ddf48947f217e81ea27c/6b7c4002a_Titulo.png" 
                 alt="La Cabaña Creative"

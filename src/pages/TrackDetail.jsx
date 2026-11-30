@@ -136,19 +136,25 @@ export default function TrackDetail() {
   };
 
   const statusColors = {
-    idea: "bg-gray-500/10 text-gray-400",
+    demo: "bg-orange-500/10 text-orange-400",
     production: "bg-blue-500/10 text-blue-400",
-    mixing: "bg-purple-500/10 text-purple-400",
-    mastering: "bg-orange-500/10 text-orange-400",
+    master: "bg-emerald-500/10 text-emerald-400",
+    released: "bg-purple-500/10 text-purple-400",
+    idea: "bg-orange-500/10 text-orange-400",
+    mixing: "bg-blue-500/10 text-blue-400",
+    mastering: "bg-emerald-500/10 text-emerald-400",
     completed: "bg-emerald-500/10 text-emerald-400"
   };
 
   const statusLabels = {
-    idea: "Idea",
+    demo: "Demo",
     production: "Producción",
-    mixing: "Mezcla",
-    mastering: "Masterización",
-    completed: "Completado"
+    master: "Master",
+    released: "Publicada",
+    idea: "Demo",
+    mixing: "Producción",
+    mastering: "Master",
+    completed: "Master"
   };
 
   if (isLoading) {

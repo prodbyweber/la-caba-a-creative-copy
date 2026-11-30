@@ -8,12 +8,14 @@ function updateMediaSession(track, isPlaying) {
   if (track) {
     const artwork = [];
     if (track.cover_url) {
-      artwork.push({ src: track.cover_url, sizes: "512x512", type: "image/jpeg" });
+      ["96x96", "256x256", "512x512"].forEach((sizes) => {
+        artwork.push({ src: track.cover_url, sizes, type: "image/jpeg" });
+      });
     }
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title || "Sin título",
-      artist: track.artist || "Cabaña Creative",
-      album: track.album || "",
+      artist: track.display_artist || track.artist || "Cabaña Creative",
+      album: track.album || "Cabaña Creative",
       artwork,
     });
   }
@@ -164,7 +166,10 @@ export function GlobalAudioProvider({ children }) {
 
     const audio = new Audio(track.audio_file_url);
     audio.volume = volume;
-    audio.preload = "auto";
+    audio.preload = "metadata";
+    // Safari iOS: reproducción en línea y sin salir a pantalla completa.
+    audio.setAttribute("playsinline", "");
+    audio.setAttribute("webkit-playsinline", "");
 
     audio.onloadedmetadata = () => {
       setDuration(audio.duration);

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import ExploreHub from "@/components/explorar/ExploreHub";
 import { Search, X, Music2 } from "lucide-react";
 import ExplorarNav from "@/components/explorar/ExplorarNav";
 import { Link } from "react-router-dom";
@@ -323,6 +324,9 @@ export default function Explorar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Hub de exploración: comunidad, colaboraciones y editorial */}
+      <ExploreHub />
 
       {/* Hero carrusel */}
       {heroCards.length > 0 && (

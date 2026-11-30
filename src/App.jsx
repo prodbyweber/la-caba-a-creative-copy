@@ -49,6 +49,7 @@ import BeatDetail from './pages/BeatDetail';
 import TrackShare from './pages/TrackShare';
 import TrackAnalytics from './pages/TrackAnalytics';
 import Analytics from './pages/Analytics';
+import AlbumDetail from './pages/AlbumDetail';
 import { GlobalAudioProvider } from '@/context/GlobalAudioContext';
 import GlobalAudioPlayer from '@/components/audio/GlobalAudioPlayer';
 import BeatMiniPlayer from '@/components/audio/BeatMiniPlayer';
@@ -186,6 +187,7 @@ const AuthenticatedApp = () => {
         <Route path="/t/:slug/analytics" element={<TrackAnalytics />} />
         <Route path="/track/:id/analytics" element={<TrackAnalytics />} />
         <Route path="/Analytics" element={<Analytics />} />
+        <Route path="/album/:id" element={<AlbumDetail />} />
       </Route>
       <Route path="/StudioSession" element={<StudioSession />} />
       <Route path="/meeting" element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}><Route index element={<Meeting />} /></Route>

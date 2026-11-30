@@ -121,19 +121,25 @@ export default function TracksSection({ jlyArtistId, userEmail, ownerArtistName,
   });
 
   const statusColors = {
-    idea: "bg-gray-500/10 text-gray-400",
+    demo: "bg-orange-500/10 text-orange-400",
     production: "bg-blue-500/10 text-blue-400",
-    mixing: "bg-purple-500/10 text-purple-400",
-    mastering: "bg-orange-500/10 text-orange-400",
+    master: "bg-emerald-500/10 text-emerald-400",
+    released: "bg-purple-500/10 text-purple-400",
+    idea: "bg-orange-500/10 text-orange-400",
+    mixing: "bg-blue-500/10 text-blue-400",
+    mastering: "bg-emerald-500/10 text-emerald-400",
     completed: "bg-emerald-500/10 text-emerald-400"
   };
 
   const statusLabels = {
-    idea: "Idea",
+    demo: "Demo",
     production: "Producción",
-    mixing: "Mezcla",
-    mastering: "Masterización",
-    completed: "Completado"
+    master: "Master",
+    released: "Publicada",
+    idea: "Demo",
+    mixing: "Producción",
+    mastering: "Master",
+    completed: "Master"
   };
 
   if (isLoading) {
@@ -270,7 +276,7 @@ function TrackModal({ isOpen, track, projects, jlyArtistId, defaultArtistName, o
   const [formData, setFormData] = useState({
     title: "", project_id: "", cover_url: "", audio_file_url: "",
     youtube_music_url: "", display_artist: "", composers: [], producers: [],
-    genre: "", genre_secondary: "", status: "idea", notes: "", versions: {}
+    genre: "", genre_secondary: "", status: "demo", notes: "", versions: {}
   });
   // Perfil del creador actual → nombre artístico por defecto
   const { data: myProfile } = useQuery({
@@ -312,7 +318,7 @@ function TrackModal({ isOpen, track, projects, jlyArtistId, defaultArtistName, o
       setFormData({
         title: "", project_id: "", cover_url: "", audio_file_url: "",
         youtube_music_url: "", display_artist: "", composers: [], producers: [],
-        genre: "", genre_secondary: "", status: "idea", notes: "", versions: {},
+        genre: "", genre_secondary: "", status: "demo", notes: "", versions: {},
         streaming_links: {}, platform_order: ["spotify","apple_music","youtube_music","youtube_video"]
       });
       setAudioMode("file");
@@ -379,9 +385,10 @@ function TrackModal({ isOpen, track, projects, jlyArtistId, defaultArtistName, o
   const removeTag = (field, idx) => setFormData(f => ({ ...f, [field]: f[field].filter((_, i) => i !== idx) }));
 
   const STATUS_OPTIONS = [
-    { value: "idea", label: "Demo" },
-    { value: "production", label: "En producción" },
-    { value: "completed", label: "Master" },
+    { value: "demo", label: "Demo" },
+    { value: "production", label: "Producción" },
+    { value: "master", label: "Master" },
+    { value: "released", label: "Publicada" },
   ];
 
   const GENRES = [

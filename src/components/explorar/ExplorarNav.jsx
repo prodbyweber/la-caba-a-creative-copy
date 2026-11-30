@@ -4,12 +4,14 @@ import { Search, User, Home, BookOpen, Compass, Music2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import { useSession } from "@/lib/sessionHome";
 
 export default function ExplorarNav({ currentUser, activeSection, setActiveSection, searchOpen, setSearchOpen, searchQuery, setSearchQuery, onProfileOpen, artistId, onParaTiOpen }) {
   const [scrolled, setScrolled] = useState(false);
   const [guestMenuOpen, setGuestMenuOpen] = useState(false);
   const guestMenuRef = useRef(null);
   const location = useLocation();
+  const { home } = useSession();
 
   // Close guest menu when clicking outside
   useEffect(() => {
@@ -29,11 +31,10 @@ export default function ExplorarNav({ currentUser, activeSection, setActiveSecti
     ? (artistId ? `ArtistDashboard?artistId=${artistId}` : "ArtistDashboard")
     : "GuestCatalogPreview";
 
+  // Solo dos entradas: catálogo y explorar.
   const bottomNavItems = [
-    { icon: Home,     label: "Inicio",      page: "Landing" },
-    { icon: Music2, label: "Beats",      page: "beats" },
-    { icon: Compass,  label: "Explorar",    page: "Explorar" },
-    { icon: BookOpen, label: "Tu catálogo", page: catalogPage, highlight: true },
+    { icon: BookOpen, label: "Mi catálogo", page: catalogPage, highlight: true },
+    { icon: Compass, label: "Explorar", page: "Explorar" },
   ];
 
   const isActiveNav = (page) => location.pathname.includes(page.split("?")[0]);
@@ -63,7 +64,7 @@ export default function ExplorarNav({ currentUser, activeSection, setActiveSecti
       <div className="flex items-center justify-between px-4 sm:px-8 h-14">
         {/* Logo */}
         <div className="flex items-center gap-6">
-          <Link to={createPageUrl("Landing")}>
+          <Link to={home}>
             <img
               src="https://media.base44.com/images/public/6966ddf48947f217e81ea27c/6b7c4002a_Titulo.png"
               alt="Cabaña Creative"

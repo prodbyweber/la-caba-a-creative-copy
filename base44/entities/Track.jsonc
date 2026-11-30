@@ -14,13 +14,17 @@
       "type": "string",
       "description": "ID del artista principal"
     },
+    "owner_user_id": {
+      "type": "string",
+      "description": "ID del usuario due\u00f1o del cat\u00e1logo al que pertenece la canci\u00f3n (para permisos)"
+    },
     "display_artist": {
       "type": "string",
-      "description": "Nombre art\u00edstico que se muestra p\u00fablicamente en la landing del soundtrack. Se auto-asigna desde el perfil del creador, puede elegirse otro usuario de la plataforma por su tag, o escribirse manualmente."
+      "description": "Nombre art\u00edstico que se muestra p\u00fablicamente. Se auto-asigna desde el perfil del creador."
     },
     "project_id": {
       "type": "string",
-      "description": "ID del proyecto al que pertenece (opcional)"
+      "description": "ID del proyecto (\u00e1lbum/EP/single) al que pertenece"
     },
     "track_number": {
       "type": "number",
@@ -28,15 +32,15 @@
     },
     "cover_url": {
       "type": "string",
-      "description": "URL de la portada del track"
+      "description": "URL de la portada cuadrada del track"
     },
     "audio_file_url": {
       "type": "string",
-      "description": "URL del archivo de audio MP3/WAV"
+      "description": "URL del archivo de audio MP3/WAV/M4A"
     },
     "audio_file_name": {
       "type": "string",
-      "description": "Nombre original del \u00faltimo archivo de audio subido (tal cual se subi\u00f3)"
+      "description": "Nombre original del \u00faltimo archivo de audio subido"
     },
     "youtube_music_url": {
       "type": "string",
@@ -80,7 +84,40 @@
     },
     "genre": {
       "type": "string",
-      "description": "G\u00e9nero musical"
+      "description": "G\u00e9nero principal"
+    },
+    "genres": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "G\u00e9neros seleccionados (el primero es el principal)"
+    },
+    "moods": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Estados de \u00e1nimo"
+    },
+    "instrumentation": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Instrumentaci\u00f3n"
+    },
+    "language": {
+      "type": "string",
+      "description": "Idioma de la canci\u00f3n"
+    },
+    "references": {
+      "type": "string",
+      "description": "Referencias musicales y artistas similares"
+    },
+    "story": {
+      "type": "string",
+      "description": "Qu\u00e9 representa la canci\u00f3n: tema, historia e intenci\u00f3n"
     },
     "bpm": {
       "type": "number",
@@ -101,14 +138,19 @@
     "status": {
       "type": "string",
       "enum": [
-        "idea",
+        "demo",
         "production",
-        "mixing",
-        "mastering",
-        "completed"
+        "master",
+        "released"
       ],
-      "default": "idea",
-      "description": "Estado del track"
+      "enumColors": [
+        "orange",
+        "blue",
+        "green",
+        "purple"
+      ],
+      "default": "demo",
+      "description": "Estado de la canci\u00f3n: Demo, Producci\u00f3n, Master o Publicada"
     },
     "is_public": {
       "type": "boolean",
@@ -140,7 +182,7 @@
           "type": "string"
         }
       },
-      "description": "Enlaces oficiales del lanzamiento en cada plataforma de streaming. Usados por la Landing Page del release."
+      "description": "Enlaces oficiales del lanzamiento en cada plataforma de streaming."
     },
     "platform_order": {
       "type": "array",
@@ -156,7 +198,7 @@
         "deezer",
         "soundcloud"
       ],
-      "description": "Orden de visualizaci\u00f3n de las plataformas en la Landing Page (drag & drop)"
+      "description": "Orden de visualizaci\u00f3n de las plataformas en la Landing Page"
     },
     "versions": {
       "type": "object",
@@ -195,10 +237,72 @@
     "notify_mp3_update": {
       "type": "boolean",
       "default": false,
-      "description": "Flag temporal: el administrador quiere notificar al artista la actualizaci\u00f3n del MP3. Lo consume y resetea el evento de entidad del backend."
+      "description": "Flag temporal: el administrador quiere notificar al artista la actualizaci\u00f3n del MP3."
     }
   },
   "required": [
     "title"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.is_public": true
+        },
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
 }

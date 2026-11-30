@@ -441,9 +441,9 @@ export default function ArtistProfileDrawer({ artist, userProfile, targetUserId,
                         onClick={() => { setPendingImageUrl(avatarUrl); setShowCropModal(true); }}
                         className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full border border-white/15 flex items-center justify-center transition-colors"
                         style={{ background: "#1c1c1e" }}
-                        title="Ajustar encuadre"
+                        title="Cambiar foto"
                       >
-                        <Move className="w-3 h-3 text-white/40" />
+                        <Camera className="w-3 h-3 text-white/40" />
                       </button>
                     )}
                   </div>

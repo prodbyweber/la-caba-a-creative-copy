@@ -2,17 +2,13 @@ import React, { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
-import { GripVertical } from "lucide-react";
-import DashboardNav from "@/components/dashboard/DashboardNav";
-import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
+import { Link } from "react-router-dom";
+import PlatformNav from "@/components/platform/PlatformNav";
 import { ensureUserSetupComplete } from "@/lib/ensureUserProvisioned";
-import ArtistProfileDrawer, { ArtistAvatarButton } from "@/components/dashboard/ArtistProfileDrawer";
-import ProjectsSection from "@/components/dashboard/ProjectsSection.jsx";
-import TracksSection from "@/components/dashboard/TracksSection";
+import ArtistProfileDrawer from "@/components/dashboard/ArtistProfileDrawer";
 import BrandCampaignsSection from "@/components/dashboard/BrandCampaignsSection";
-import PhotosGallery from "@/components/dashboard/PhotosGallery";
-import CatalogSectionOrder, { DEFAULT_SECTION_ORDER } from "@/components/dashboard/CatalogSectionOrder";
-import ArtistBeatsSection from "@/components/dashboard/ArtistBeatsSection";
+import CatalogScreen from "@/components/catalog/CatalogScreen";
+import { DEFAULT_SECTION_ORDER } from "@/components/dashboard/CatalogSectionOrder";
 
 export default function ArtistDashboard() {
   const [showProfileDrawer, setShowProfileDrawer] = useState(false);
@@ -33,9 +29,19 @@ export default function ArtistDashboard() {
   const isManager = urlParams.get("manager") === "1";
   const isReadOnly = isManager;
 
+  const [authChecked, setAuthChecked] = useState(false);
+
   useEffect(() => {
-    base44.auth.me().then(u => setCurrentUser(u)).catch(() => {});
-  }, []);  
+    base44.auth.me()
+      .then(u => setCurrentUser(u))
+      .catch(() => {})
+      .finally(() => setAuthChecked(true));
+  }, []);
+
+  // Ruta privada: sin sesión no se puede abrir un catálogo.
+  useEffect(() => {
+    if (authChecked && !currentUser) window.location.replace("/login");
+  }, [authChecked, currentUser]);
 
 
 
@@ -217,7 +223,7 @@ export default function ArtistDashboard() {
   if (isLoading || resolving || provisioning) {
     return (
       <div className="min-h-screen bg-[#0a0a0b] text-white">
-        <DashboardNav />
+        <PlatformNav />
         <main className="pt-16 p-6">
           <div className="max-w-7xl mx-auto animate-pulse space-y-4">
             <div className="h-8 bg-white/5 rounded w-1/3" />
@@ -231,7 +237,7 @@ export default function ArtistDashboard() {
   if (!artist && artistIdParam) {
     return (
       <div className="min-h-screen bg-[#0a0a0b] text-white">
-        <DashboardNav />
+        <PlatformNav />
         <main className="pt-16 p-6">
           <div className="max-w-7xl mx-auto text-center py-20">
             <p className="text-gray-500">Artista no encontrado</p>
@@ -251,138 +257,49 @@ export default function ArtistDashboard() {
     currentUser?.full_name ||
     "Mi catálogo";
 
-  // Solo estas secciones son visibles en el catálogo del creador
-  const VISIBLE_CATALOG_KEYS = ["tracks", "projects", "beats"];
-  const effectiveOrder = [
-    ...sectionOrder.filter(k => VISIBLE_CATALOG_KEYS.includes(k)),
-    ...VISIBLE_CATALOG_KEYS.filter(k => !sectionOrder.includes(k)),
-  ];
-
-  // Render a catalog section by key
-  const renderSection = (key) => {
-    switch (key) {
-      case "tracks":
-        if (!showAudioSection) return null;
-        return (
-          <div key="tracks">
-            <SectionLabel label="Soundtracks" />
-            <TracksSection jlyArtistId={effectiveArtist?.id || artistId} userEmail={catalogOwnerEmail} ownerArtistName={displayName} isReadOnly={isReadOnly} />
-          </div>
-        );
-      case "video":
-      case "shorts":
-        return null;
-      case "projects":
-        if (!showProjectsSection) return null;
-        return (
-          <div key="projects">
-            <SectionLabel label="Proyectos" />
-            <ProjectsSection jlyArtistId={effectiveArtist?.id} userEmail={catalogOwnerEmail} isReadOnly={isReadOnly} />
-          </div>
-        );
-      case "photos":
-        return null; // Movido al panel de cuenta
-      case "beats":
-        if (!showAudioSection) return null;
-        return (
-          <div key="beats">
-            <SectionLabel label="Beats" />
-            <ArtistBeatsSection
-              artistId={effectiveArtist?.id || artistId}
-              isAdmin={isAdmin}
-              isReadOnly={isReadOnly}
-              artist={effectiveArtist}
-              assignedById={currentUser?.id}
-              artistUserId={profileUserId}
-              userProfile={userProfile}
-              profileUserId={profileUserId}
-            />
-          </div>
-        );
-      default:
-        return null;
-    }
-  };
+  const effectiveOrder = sectionOrder;
 
   return (
     <div className="min-h-screen bg-[#0a0a0b] text-white">
-      <DashboardNav artistName={displayName} artistId={effectiveArtist?.id}>
-        {!isManager && (
-          <ArtistAvatarButton
-            artist={effectiveArtist || { stageName: displayName, avatar_url: userProfile?.profile_photo_url || userProfile?.avatar_url || "" }}
-            onClick={() => setShowProfileDrawer(true)}
+      <PlatformNav artistId={effectiveArtist?.id || artistId} />
+
+      <main className="px-4 pb-10 pt-6 md:pl-[108px] md:pr-8 md:pt-9">
+        <div className="mx-auto w-full max-w-5xl">
+          <CatalogScreen
+            artistId={effectiveArtist?.id || artistId}
+            artistName={displayName}
+            ownerEmail={catalogOwnerEmail}
+            ownerUserId={profileUserId}
+            isReadOnly={isReadOnly}
+            onOpenProfile={isManager ? null : () => setShowProfileDrawer(true)}
+            avatarUrl={
+              effectiveArtist?.avatar_url ||
+              userProfile?.profile_photo_url ||
+              userProfile?.avatar_url ||
+              ""
+            }
           />
-        )}
-      </DashboardNav>
 
-      <MobileBottomNav artistId={effectiveArtist?.id} isAdmin={false} />
-
-      <main className="pt-14 pb-32">
-        <div className="px-4 sm:px-8 lg:px-12">
-
-          {/* ── CATÁLOGO ── */}
-          <div className="mt-4">
-              {/* Header row */}
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h1
-                    className="font-black text-white"
-                    style={{
-                      fontFamily: "'Helvetica Neue', sans-serif",
-                      letterSpacing: "-0.04em",
-                      fontSize: isMobileView ? "1.5rem" : "2rem",
-                    }}
-                  >
-                    {isManager ? `Catálogo de ${displayName}` : "Tu catálogo"}
-                  </h1>
-                </div>
-
-                {/* Reorder button — oculto para manager (solo-lectura) */}
-                {!isReadOnly && (
-                <div className="relative flex-shrink-0">
-                  <button
-                    onClick={() => setShowOrderMenu(v => !v)}
-                    className="flex items-center gap-1.5 rounded-xl border transition-all"
-                    style={{
-                      padding: isMobileView ? "9px 12px" : "8px 14px",
-                      fontSize: isMobileView ? "12px" : "11px",
-                      fontFamily: "'Helvetica Neue', sans-serif",
-                      fontWeight: 600,
-                      background: showOrderMenu ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)",
-                      borderColor: showOrderMenu ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)",
-                      color: showOrderMenu ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.35)",
-                    }}
-                  >
-                    <GripVertical style={{ width: isMobileView ? 15 : 13, height: isMobileView ? 15 : 13 }} />
-                    Ordenar
-                  </button>
-                  <AnimatePresence>
-                    {showOrderMenu && (
-                      <CatalogSectionOrder
-                        order={effectiveOrder}
-                        onChange={handleOrderChange}
-                        onClose={() => setShowOrderMenu(false)}
-                        isMobile={isMobileView}
-                      />
-                    )}
-                  </AnimatePresence>
-                </div>
-                )}
-              </div>
-
-              {/* Sections stacked in user order */}
-              <div className="space-y-6">
-                {effectiveOrder.map(key => renderSection(key))}
-                {showCampaignsSection && (
-                  <div key="campaigns">
-                    <SectionLabel label="Campañas" />
-                    <BrandCampaignsSection userProfileId={userProfile?.id} />
-                  </div>
-                )}
-              </div>
+          {!isReadOnly && (
+            <div className="mt-6 flex flex-wrap items-center gap-5 text-[11px] text-white/25">
+              <Link to="/beats" className="hover:text-white/60">
+                Mis beats
+              </Link>
+              <Link to="/reservas" className="hover:text-white/60">
+                Reservas
+              </Link>
+              <Link to="/Explorar" className="hover:text-white/60">
+                Explorar
+              </Link>
             </div>
+          )}
 
-
+          {showCampaignsSection && (
+            <div className="mt-10">
+              <SectionLabel label="Campañas" />
+              <BrandCampaignsSection userProfileId={userProfile?.id} />
+            </div>
+          )}
         </div>
       </main>
 
