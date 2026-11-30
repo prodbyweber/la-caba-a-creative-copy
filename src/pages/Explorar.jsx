@@ -1,75 +1,65 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
-import ExploreHub from "@/components/explorar/ExploreHub";
+import { useNavigate } from "react-router-dom";
 import { Search, X, Music2 } from "lucide-react";
-import ExplorarNav from "@/components/explorar/ExplorarNav";
 import { Link } from "react-router-dom";
-import ExplorarHero from "@/components/explorar/ExplorarHero";
-import ContentRow from "@/components/explorar/ContentRow";
+import { base44 } from "@/api/base44Client";
+import ExploreNav from "@/components/explorar/ExploreNav";
+import SectionHeading from "@/components/explorar/SectionHeading";
+import ArtistsRail from "@/components/explorar/ArtistsRail";
+import SongCard from "@/components/explorar/SongCard";
+import VideoRail from "@/components/explorar/VideoRail";
 import Top10Row from "@/components/explorar/Top10Row";
+import BeatsCatalog from "@/components/beats/BeatsCatalog";
+import BeatCard from "@/components/beats/BeatCard";
+import BeatExpandedPanel from "@/components/beats/BeatExpandedPanel";
 import ArtistProfileModal from "@/components/explorar/ArtistProfileModal";
 import UserProfilePanel from "@/components/explorar/UserProfilePanel";
 import PricingModal from "@/components/explorar/PricingModal";
+import ParaTiFeed from "@/components/explorar/ParaTiFeed";
 import { ExplorarProvider } from "@/context/ExplorarContext.jsx";
 import GlobalModals from "@/components/explorar/GlobalModals";
-import ParaTiFeed from "@/components/explorar/ParaTiFeed";
-import BeatsExplorarBlock from "@/components/explorar/BeatsExplorarBlock";
+import { useGlobalAudio } from "@/context/GlobalAudioContext";
+import { useBeatPlayer } from "@/hooks/useBeatPlayer";
 
-// Legacy fallback labels (for items with row_category but no ExplorarSection yet)
-const LEGACY_ROW_LABELS = {
-  trending:       "En Tendencia",
-  new_releases:   "Nuevos Lanzamientos",
-  mini_films:     "Mini Films",
-  afro_caribbean: "Afro / Caribbean Vibes",
-  experimental:   "Experimental / New Wave",
-};
-const LEGACY_ROW_ORDER = ["trending", "new_releases", "mini_films", "afro_caribbean", "experimental"];
+const LEGACY_TRENDING_LABEL = "En Tendencia";
 
 export default function Explorar() {
+  const navigate = useNavigate();
+  const { playQueue, playingTrack, isPlaying, pauseTrack, resumeTrack } = useGlobalAudio();
+  const { toggle: toggleBeat } = useBeatPlayer();
+
   const [selectedArtist, setSelectedArtist] = useState(null);
+  const [openBeat, setOpenBeat] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [myArtistId, setMyArtistId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("inicio"); // inicio | musica | films
   const [profileOpen, setProfileOpen] = useState(false);
   const [showPricingModal, setShowPricingModal] = useState(false);
-  const [showParaTi, setShowParaTi] = useState(() => {
-    return new URLSearchParams(window.location.search).get("parati") === "1";
-  });
+  const [showParaTi, setShowParaTi] = useState(
+    () => new URLSearchParams(window.location.search).get("parati") === "1"
+  );
   const [guestLocked, setGuestLocked] = useState(false);
-  const isAdmin = currentUser?.role === "admin";
 
   useEffect(() => {
-    base44.auth.me().then(async u => {
-      setCurrentUser(u);
-      setAuthChecked(true);
-      if (u?.id) {
-        try {
-          const myArtists = await base44.entities.Artist.filter({ user_id: u.id });
-          if (myArtists[0]) setMyArtistId(myArtists[0].id);
-        } catch {}
-      }
-    }).catch(() => {
-      setAuthChecked(true);
-    });
+    base44.auth
+      .me()
+      .then((u) => {
+        setCurrentUser(u);
+        setAuthChecked(true);
+      })
+      .catch(() => setAuthChecked(true));
   }, []);
 
-  const handleGuestModalClose = () => {
-    setShowPricingModal(false);
-    setGuestLocked(true);
-  };
-
-  const { data: explorarItems, isLoading: loadingItems } = useQuery({
+  const { data: items = [], isLoading: loadingItems } = useQuery({
     queryKey: ["explorar-items"],
     queryFn: () => base44.entities.ExplorarItem.filter({ is_active: true }),
     enabled: authChecked,
   });
 
-  const { data: artists = [], isLoading: loadingArtists } = useQuery({
+  const { data: artists = [] } = useQuery({
     queryKey: ["explorar-artists"],
     queryFn: () => base44.entities.Artist.filter({ status: "Active" }),
     enabled: authChecked,
@@ -82,18 +72,27 @@ export default function Explorar() {
   });
 
   const { data: tracks = [] } = useQuery({
-    queryKey: ["explorar-tracks"],
-    queryFn: () => base44.entities.Track.list("-created_date", 30),
+    queryKey: ["explorar-public-tracks"],
+    queryFn: () => base44.entities.Track.filter({ is_public: true }),
     enabled: authChecked,
   });
 
-  const { data: explorarSections = [], isLoading: loadingSections } = useQuery({
+  const { data: beats = [] } = useQuery({
+    queryKey: ["beats-public"],
+    queryFn: async () => {
+      const all = await base44.entities.Beat.filter({ status: "Publicado" });
+      return all.filter((b) => !b.archived);
+    },
+    enabled: authChecked,
+  });
+
+  const { data: explorarSections = [] } = useQuery({
     queryKey: ["explorar-sections"],
     queryFn: () => base44.entities.ExplorarSection.list("order"),
     enabled: authChecked,
   });
 
-  const { data: sectionAssignments = [], isLoading: loadingAssignments } = useQuery({
+  const { data: sectionAssignments = [] } = useQuery({
     queryKey: ["section-assignments"],
     queryFn: () => base44.entities.SectionAssignment.list("order"),
     enabled: authChecked,
@@ -108,14 +107,15 @@ export default function Explorar() {
     enabled: authChecked,
   });
 
-  // explorar_guest_blocked: si es false (o no está definido), Explorar es público
   const guestBlocked = landingConfig?.explorar_guest_blocked === true;
 
-  // Show pricing popup only if explorar_guest_blocked is enabled in config
   useEffect(() => {
     if (!authChecked || currentUser || !guestBlocked) return;
     const alreadyShown = sessionStorage.getItem("pricing_modal_shown");
-    if (alreadyShown) { setGuestLocked(true); return; }
+    if (alreadyShown) {
+      setGuestLocked(true);
+      return;
+    }
     const timer = setTimeout(() => {
       setShowPricingModal(true);
       sessionStorage.setItem("pricing_modal_shown", "1");
@@ -123,405 +123,408 @@ export default function Explorar() {
     return () => clearTimeout(timer);
   }, [authChecked, currentUser, guestBlocked]);
 
-  // Mostrar splash solo hasta que auth esté listo y los datos iniciales carguen
-  const isLoadingContent = loadingItems || loadingArtists || loadingSections || loadingAssignments;
-  const showSplash = !authChecked || isLoadingContent;
+  const publicTracks = useMemo(() => tracks.filter((t) => t.audio_file_url), [tracks]);
 
-  if (showSplash) {
-    return (
-      <div className="min-h-screen bg-[#080808] flex items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4 }}
-          className="flex flex-col items-center gap-6"
-        >
-          <img
-            src="https://media.base44.com/images/public/6966ddf48947f217e81ea27c/6b7c4002a_Titulo.png"
-            alt="Cabaña Creative"
-            className="w-16 h-16 object-contain"
-            style={{ animation: "cabana-pulse 1.6s ease-in-out infinite" }}
-          />
-          <style>{`
-            @keyframes cabana-pulse {
-              0%, 100% { opacity: 1; transform: scale(1); }
-              50% { opacity: 0.55; transform: scale(0.92); }
-            }
-          `}</style>
-        </motion.div>
-      </div>
-    );
-  }
-
-  const items = explorarItems ?? [];
-
-  // Map ExplorarItem to card format
   const mapItemToCard = (item) => {
-    const ytThumb = getYoutubeThumbnail(item.youtube_url || item.youtube_music_url);
-    const artist = artists.find(a => a.id === item.artist_id);
-
-    // Hero media: prioridad → hero_media_url > preview_media_url > thumbnail > ytThumb
-    const heroMediaUrl = item.hero_media_url || item.preview_media_url || null;
-    const heroMediaType = item.hero_media_url
-      ? item.hero_media_type
-      : item.preview_media_url
-        ? item.preview_media_type
-        : "image";
-
+    const artist = artists.find((a) => a.id === item.artist_id);
     return {
       id: item.id,
       title: item.title,
-      image: item.thumbnail_url || ytThumb || null,
+      image: item.thumbnail_url || getYoutubeThumbnail(item.youtube_url || item.youtube_music_url),
       subtitle: item.subtitle || artist?.stageName,
       youtube_url: item.youtube_url,
       youtube_music_url: item.youtube_music_url,
       audio_file_url: item.audio_file_url,
       artist_id: item.artist_id,
-      hero_media_url: heroMediaUrl,
-      hero_media_type: heroMediaType,
-      hero_link: item.hero_link,
-      hero_link_label: item.hero_link_label,
       raw: item,
-      type: "explorar",
     };
   };
 
-  // Hero items
-  const heroRawItems = items.filter(i => i.is_hero).sort((a, b) => (a.hero_order ?? 0) - (b.hero_order ?? 0));
-  const heroCards = heroRawItems.length > 0
-    ? heroRawItems.map(mapItemToCard)
-    : items.slice(0, 1).map(mapItemToCard);
+  const allCards = useMemo(() => items.map(mapItemToCard), [items, artists]);
 
-  // Tipos que se consideran "música" y "films/audiovisual"
-  const MUSIC_TYPES = ["song", "album", "ep"];
-  const FILM_TYPES = ["minifilm", "film", "series"];
-
-  const isMusicItem = (i) => !i.content_type || MUSIC_TYPES.includes(i.content_type);
-  const isFilmItem = (i) => FILM_TYPES.includes(i.content_type);
-
-  // Filter function for items according to active section
-  const applyFilters = (items) => {
-    return items.filter(i => {
-      if (activeSection === "musica") return isMusicItem(i);
-      if (activeSection === "films") return isFilmItem(i);
-      return true; // inicio: todo
-    });
-  };
-
-  // Search (also respects genres/tags)
-  const searchResults = searchQuery.length > 1
-    ? items.filter(i =>
-        i.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (i.genres || []).some(g => g.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (i.tags || []).some(t => t.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        i.subtitle?.toLowerCase().includes(searchQuery.toLowerCase())
-      ).map(mapItemToCard)
-    : [];
-
-  const handleCardClick = (card) => {
-    if (card.artist_id) {
-      const artist = artists.find(a => a.id === card.artist_id);
-      if (artist) setSelectedArtist(artist);
+  // Tendencia: se mantiene el ranking existente tal cual.
+  const trending = useMemo(() => {
+    const top10Section = explorarSections.find(
+      (s) => s.section_type === "top10" && s.is_active !== false
+    );
+    if (top10Section) {
+      const ids = sectionAssignments
+        .filter((a) => a.section_id === top10Section.id)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((a) => a.item_id);
+      const cards = ids
+        .map((id) => items.find((i) => i.id === id && i.is_active !== false))
+        .filter(Boolean)
+        .map(mapItemToCard);
+      if (cards.length > 0) return { title: top10Section.label || LEGACY_TRENDING_LABEL, cards };
     }
-  };
+    const legacy = items
+      .filter((i) => i.row_category === "trending" && i.is_active !== false)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map(mapItemToCard);
+    if (legacy.length > 0) return { title: LEGACY_TRENDING_LABEL, cards: legacy };
+    if (allCards.length > 0) return { title: LEGACY_TRENDING_LABEL, cards: allCards.slice(0, 10) };
+    return null;
+  }, [explorarSections, sectionAssignments, items, allCards]);
 
-  // Handler to open a recommended item's artist modal (reuses existing handleCardClick logic)
-  const handleSelectRecommended = (card) => {
-    if (card.artist_id) {
-      const artist = artists.find(a => a.id === card.artist_id);
-      if (artist) setSelectedArtist(artist);
+  const videos = useMemo(
+    () => items.filter((i) => i.youtube_url || i.youtube_music_url || i.content_type === "minifilm" || i.content_type === "film").slice(0, 8),
+    [items]
+  );
+
+  // Mezcla alterna de canciones y beats.
+  const mixed = useMemo(() => {
+    const songs = publicTracks.slice(0, 8);
+    const beatList = beats.slice(0, 8);
+    const out = [];
+    for (let i = 0; i < Math.max(songs.length, beatList.length); i++) {
+      if (beatList[i]) out.push({ kind: "beat", data: beatList[i] });
+      if (songs[i]) out.push({ kind: "song", data: songs[i] });
     }
+    return out.slice(0, 12);
+  }, [publicTracks, beats]);
+
+  const playSong = (track) => {
+    if (playingTrack?.id === track.id) {
+      if (isPlaying) pauseTrack();
+      else resumeTrack();
+      return;
+    }
+    const idx = Math.max(0, publicTracks.findIndex((t) => t.id === track.id));
+    playQueue(publicTracks, idx);
   };
 
-  const allCards = items.map(mapItemToCard);
+  const openSongInfo = (track) => {
+    navigate(track.slug ? `/t/${track.slug}` : `/track/${track.id}`);
+  };
+
+  const searchResults =
+    searchQuery.length > 1
+      ? items
+          .filter(
+            (i) =>
+              i.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              (i.genres || []).some((g) => g.toLowerCase().includes(searchQuery.toLowerCase())) ||
+              i.subtitle?.toLowerCase().includes(searchQuery.toLowerCase())
+          )
+          .map(mapItemToCard)
+      : [];
+
+  if (!authChecked || loadingItems) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#121212]">
+        <img
+          src="https://media.base44.com/images/public/6966ddf48947f217e81ea27c/6b7c4002a_Titulo.png"
+          alt="Cabaña Creative"
+          className="h-16 w-16 object-contain opacity-70"
+          style={{ animation: "cabana-pulse 1.6s ease-in-out infinite" }}
+        />
+        <style>{`
+          @keyframes cabana-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.92); }
+          }
+        `}</style>
+      </div>
+    );
+  }
 
   return (
     <ExplorarProvider>
-    <GlobalModals />
-    <div className="min-h-screen bg-[#080808] text-white overflow-x-hidden">
-      <ExplorarNav
-        currentUser={currentUser}
-        activeSection={activeSection}
-        setActiveSection={setActiveSection}
-        searchOpen={searchOpen}
-        setSearchOpen={setSearchOpen}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        onProfileOpen={() => setProfileOpen(true)}
-        artistId={myArtistId}
-        onParaTiOpen={() => setShowParaTi(true)}
-      />
-
-      {/* Admin shortcut */}
-      {isAdmin && (
-        <Link
-          to="/ExplorarAdmin"
-          className="fixed top-14 right-4 z-50 flex items-center gap-1.5 px-3 py-1.5 bg-black/60 backdrop-blur-sm border border-white/10 rounded-lg text-[10px] font-semibold text-white/40 hover:text-white hover:border-white/25 transition-all"
-        >
-          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-          Admin
-        </Link>
-      )}
-
-      {/* Search overlay */}
-      <AnimatePresence>
-        {searchOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex flex-col pt-24 px-6"
-          >
-            <div className="max-w-2xl mx-auto w-full">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="flex-1 flex items-center gap-3 bg-white/10 rounded-xl px-4 py-3 border border-white/10">
-                  <Search className="w-5 h-5 text-white/50" />
-                  <input
-                    autoFocus
-                    value={searchQuery}
-                    onChange={e => setSearchQuery(e.target.value)}
-                    placeholder="Buscar artistas, tracks, films..."
-                    className="flex-1 bg-transparent text-white placeholder-white/30 outline-none text-base"
-                  />
-                </div>
-                <button onClick={() => { setSearchOpen(false); setSearchQuery(""); }} className="p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
-                  <X className="w-5 h-5 text-white/60" />
-                </button>
-              </div>
-              {searchResults.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {searchResults.map((item, i) => (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.03 }}
-                      onClick={() => { handleCardClick(item); setSearchOpen(false); }}
-                      className="cursor-pointer group"
-                    >
-                      <div className="aspect-video rounded-xl overflow-hidden mb-2 bg-white/5">
-                        {item.image ? (
-                          <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <Music2 className="w-8 h-8 text-white/20" />
-                          </div>
-                        )}
-                      </div>
-                      <p className="text-xs font-semibold text-white truncate">{item.title}</p>
-                      {item.raw?.genres?.length > 0 && (
-                        <p className="text-[10px] text-white/40 truncate">{item.raw.genres.slice(0, 2).join(" · ")}</p>
-                      )}
-                    </motion.div>
-                  ))}
-                </div>
-              ) : searchQuery.length > 1 ? (
-                <p className="text-white/40 text-center py-12">Sin resultados para "{searchQuery}"</p>
-              ) : (
-                <p className="text-white/20 text-center py-12">Empieza a escribir para buscar...</p>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Hub de exploración: comunidad, colaboraciones y editorial */}
-      <ExploreHub />
-
-      {/* Hero carrusel */}
-      {heroCards.length > 0 && (
-        <ExplorarHero
-          items={heroCards}
-          artists={artists}
-          onExplore={(item) => {
-            if (item?.artist_id) {
-              const a = artists.find(a => a.id === item.artist_id);
-              if (a) setSelectedArtist(a);
-            }
-          }}
-          onOpenItem={(id) => {
-            const card = allCards.find(c => c.id === id);
-            if (card) handleCardClick(card);
-          }}
+      <GlobalModals />
+      <div className="min-h-screen overflow-x-hidden bg-[#121212] pb-24 text-white">
+        <ExploreNav
+          currentUser={currentUser}
+          onSearchOpen={() => setSearchOpen(true)}
+          onProfileOpen={() => setProfileOpen(true)}
+          onParaTiOpen={() => setShowParaTi(true)}
         />
-      )}
 
-      {/* Content rows */}
-      <div className="relative z-10 -mt-16 pb-36">
-        {/* Sombreado gradual con viñeta oscura */}
-        <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-transparent via-transparent to-black/40 pointer-events-none" />
-        <div className="absolute top-0 left-0 right-0 h-36" style={{
-          background: "radial-gradient(ellipse 100% 60% at center 85%, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)",
-          pointerEvents: "none"
-        }} />
-
-
-
-        <div className="space-y-2">
-        {explorarSections.length > 0 ? (
-          explorarSections
-            .filter(s => s.is_active !== false)
-            .map(section => {
-              const sectionItemIds = sectionAssignments
-                .filter(a => a.section_id === section.id)
-                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-                .map(a => a.item_id);
-              const sectionCards = sectionItemIds
-                .map(id => items.find(i => i.id === id && i.is_active !== false))
-                .filter(Boolean);
-              const filtered = applyFilters(sectionCards).map(mapItemToCard);
-              if (filtered.length === 0) return null;
-              const isTop10 = section.section_type === "top10";
-              const RowComponent = isTop10 ? Top10Row : ContentRow;
-              return (
-                <RowComponent
-                  key={section.id}
-                  title={section.label}
-                  items={filtered}
-                  onItemClick={handleCardClick}
-                  artists={artists}
-                  currentUser={currentUser}
-                  allItems={allCards}
-                  onSelectRecommended={handleSelectRecommended}
-                />
-              );
-            })
-        ) : (
-          LEGACY_ROW_ORDER.map(cat => {
-            const catItems = applyFilters(
-              items
-                .filter(i => i.row_category === cat && i.is_active !== false)
-                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-            ).map(mapItemToCard);
-            if (catItems.length === 0) return null;
-            return (
-            <ContentRow
-              key={cat}
-              title={LEGACY_ROW_LABELS[cat]}
-              items={catItems}
-              onItemClick={handleCardClick}
-              artists={artists}
-              currentUser={currentUser}
-              allItems={allCards}
-              onSelectRecommended={handleSelectRecommended}
-            />
-            );
-          })
-        )}
-        </div>
-
-        {items.length === 0 && (
-          <div className="text-center py-32 px-6">
-            <Music2 className="w-12 h-12 text-white/10 mx-auto mb-4" />
-            <p className="text-white/30 text-sm">No hay contenido publicado aún.</p>
-            <p className="text-white/15 text-xs mt-1">Los administradores pueden añadir contenido desde el panel admin.</p>
-          </div>
-        )}
-
-
-      </div>
-
-      {/* Artist modal */}
-      <AnimatePresence>
-        {selectedArtist && (
-          <ArtistProfileModal
-            artist={selectedArtist}
-            projects={projects.filter(p => p.artist_id === selectedArtist.id)}
-            tracks={tracks.filter(t => projects.some(p => p.artist_id === selectedArtist.id && p.id === t.project_id))}
-            onClose={() => setSelectedArtist(null)}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* User profile panel */}
-      <AnimatePresence>
-        {profileOpen && currentUser && (
-          <UserProfilePanel
-            currentUser={currentUser}
-            onClose={() => setProfileOpen(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Persistent blur lock — only when explorar_guest_blocked is enabled */}
-      <AnimatePresence>
-        {!currentUser && guestBlocked && guestLocked && !showPricingModal && (
-          <motion.div
-            key="guest-lock"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            className="fixed inset-0 z-[700] flex items-end justify-center pb-8 px-4"
-            style={{
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-              background: "rgba(0,0,0,0.55)",
-              pointerEvents: "all",
-            }}
-            onClick={e => e.stopPropagation()}
+        {currentUser?.role === "admin" && (
+          <Link
+            to="/ExplorarAdmin"
+            className="fixed right-4 top-16 z-50 rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 text-[10px] font-semibold text-white/40 backdrop-blur-sm transition-all hover:border-white/25 hover:text-white"
           >
-            {/* Small sticky CTA badge */}
+            Admin
+          </Link>
+        )}
+
+        {/* Buscador */}
+        <AnimatePresence>
+          {searchOpen && (
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-              className="flex flex-col sm:flex-row items-center gap-3 px-5 py-3.5 rounded-2xl"
-              style={{
-                background: "rgba(8,8,9,0.95)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                boxShadow: "0 8px 40px rgba(0,0,0,0.6)",
-              }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex flex-col bg-black/90 px-6 pt-24 backdrop-blur-xl"
             >
-              <div className="text-center sm:text-left">
-                <p className="text-xs font-black text-white" style={{ fontFamily: "'Helvetica Neue', sans-serif", letterSpacing: "-0.02em" }}>
-                  Regístrate para acceder
-                </p>
-                <p className="text-[10px] text-white/35 mt-0.5">Contenido exclusivo para miembros</p>
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button
-                  onClick={() => base44.auth.redirectToLogin(window.location.href)}
-                  className="px-4 py-2 rounded-xl font-bold text-xs text-black transition-all hover:scale-[1.03]"
-                  style={{ background: "white" }}
-                >
-                  Empieza gratis
-                </button>
-                <button
-                  onClick={() => setShowPricingModal(true)}
-                  className="px-4 py-2 rounded-xl font-semibold text-xs text-white/60 hover:text-white transition-colors"
-                  style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.1)" }}
-                >
-                  Ver planes
-                </button>
+              <div className="mx-auto w-full max-w-2xl">
+                <div className="mb-8 flex items-center gap-3">
+                  <div className="flex flex-1 items-center gap-3 rounded-xl border border-white/10 bg-white/10 px-4 py-3">
+                    <Search className="h-5 w-5 text-white/50" />
+                    <input
+                      autoFocus
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Buscar canciones, beats, films…"
+                      className="flex-1 bg-transparent text-base text-white placeholder-white/30 outline-none"
+                    />
+                  </div>
+                  <button
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setSearchQuery("");
+                    }}
+                    className="rounded-xl bg-white/5 p-3 transition-colors hover:bg-white/10"
+                  >
+                    <X className="h-5 w-5 text-white/60" />
+                  </button>
+                </div>
+                {searchResults.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {searchResults.map((item) => (
+                      <div
+                        key={item.id}
+                        onClick={() => {
+                          setSearchOpen(false);
+                          const artist = artists.find((a) => a.id === item.artist_id);
+                          if (artist) setSelectedArtist(artist);
+                        }}
+                        className="group cursor-pointer"
+                      >
+                        <div className="mb-2 aspect-video overflow-hidden rounded-xl bg-white/5">
+                          {item.image ? (
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                              <Music2 className="h-8 w-8 text-white/20" />
+                            </div>
+                          )}
+                        </div>
+                        <p className="truncate text-xs font-semibold text-white">{item.title}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : searchQuery.length > 1 ? (
+                  <p className="py-12 text-center text-white/40">Sin resultados para "{searchQuery}"</p>
+                ) : (
+                  <p className="py-12 text-center text-white/20">Empieza a escribir para buscar…</p>
+                )}
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
 
-      {/* Pricing modal — guests only, after 6s, only when blocked */}
-      <AnimatePresence>
-        {showPricingModal && guestBlocked && (
-          <PricingModal onClose={handleGuestModalClose} />
-        )}
-      </AnimatePresence>
+        <div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-10">
+          <h1 className="sr-only">Explorar</h1>
 
-      {/* Para Ti feed */}
-      <AnimatePresence>
-        {showParaTi && (
-          <ParaTiFeed
-            currentUser={currentUser}
-            onClose={() => {
-              setShowParaTi(false);
-              // Limpiar el param de la URL sin recargar
-              const url = new URL(window.location.href);
-              url.searchParams.delete("parati");
-              window.history.replaceState({}, "", url.toString());
-            }}
+          {/* Artistas de la casa */}
+          {artists.length > 0 && (
+            <section>
+              <SectionHeading
+                eyebrow="La casa"
+                title="Artistas Cabaña"
+                subtitle="Voces del sello con canciones listas para escuchar."
+              />
+              <div className="mt-5">
+                <ArtistsRail
+                  artists={artists}
+                  tracks={publicTracks}
+                  onOpenArtist={setSelectedArtist}
+                />
+              </div>
+            </section>
+          )}
+
+          {/* Ranking de tendencia */}
+          {trending && (
+            <section className="mt-10 -mx-4 sm:-mx-10">
+              <Top10Row
+                title={trending.title}
+                items={trending.cards}
+                onItemClick={() => {}}
+                artists={artists}
+                currentUser={currentUser}
+                allItems={allCards}
+              />
+            </section>
+          )}
+
+          {/* Mezcla de canciones y beats */}
+          {mixed.length > 0 && (
+            <section className="mt-12">
+              <SectionHeading
+                eyebrow="Mezcla"
+                title="Sonidos"
+                subtitle="Canciones y beats de la casa en una sola escucha."
+              />
+              <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                {mixed.map((entry, i) =>
+                  entry.kind === "beat" ? (
+                    <BeatCard
+                      key={`b-${entry.data.id}`}
+                      beat={entry.data}
+                      index={i}
+                      onPlay={toggleBeat}
+                      onOpen={setOpenBeat}
+                      listBeats={beats}
+                    />
+                  ) : (
+                    <SongCard
+                      key={`s-${entry.data.id}`}
+                      track={entry.data}
+                      index={i}
+                      isCurrent={playingTrack?.id === entry.data.id}
+                      isPlaying={isPlaying}
+                      onPlay={playSong}
+                      onInfo={openSongInfo}
+                    />
+                  )
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Vídeos */}
+          {videos.length > 0 && (
+            <section className="mt-14">
+              <SectionHeading
+                eyebrow="Audiovisual"
+                title="Vídeos"
+                subtitle="Piezas y films de la casa."
+              />
+              <div className="mt-5">
+                <VideoRail items={videos} currentUser={currentUser} allItems={allCards} />
+              </div>
+            </section>
+          )}
+
+          {/* Beats */}
+          <BeatsCatalog
+            className="mt-14"
+            title="Beats"
+            subtitle="El catálogo de beats listo para tu próxima canción."
           />
-        )}
-      </AnimatePresence>
-    </div>
+        </div>
+
+        {/* Ficha del beat */}
+        <AnimatePresence>
+          {openBeat && (
+            <BeatExpandedPanel
+              beat={openBeat}
+              onClose={() => setOpenBeat(null)}
+              active={playingTrack?.beat_id === openBeat.id}
+              isPlaying={isPlaying}
+              onPlay={() => toggleBeat(openBeat, beats)}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Perfil de artista */}
+        <AnimatePresence>
+          {selectedArtist && (
+            <ArtistProfileModal
+              artist={selectedArtist}
+              projects={projects.filter((p) => p.artist_id === selectedArtist.id)}
+              tracks={tracks.filter(
+                (t) => projects.some((p) => p.artist_id === selectedArtist.id && p.id === t.project_id)
+              )}
+              onClose={() => setSelectedArtist(null)}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Panel de perfil */}
+        <AnimatePresence>
+          {profileOpen && currentUser && (
+            <UserProfilePanel currentUser={currentUser} onClose={() => setProfileOpen(false)} />
+          )}
+        </AnimatePresence>
+
+        {/* Bloqueo de invitado (solo si explorar_guest_blocked está activo) */}
+        <AnimatePresence>
+          {!currentUser && guestBlocked && guestLocked && !showPricingModal && (
+            <motion.div
+              key="guest-lock"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8 }}
+              className="fixed inset-0 z-[700] flex items-end justify-center px-4 pb-8"
+              style={{
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+                background: "rgba(0,0,0,0.55)",
+                pointerEvents: "all",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3, duration: 0.5 }}
+                className="flex flex-col items-center gap-3 rounded-2xl px-5 py-3.5 sm:flex-row"
+                style={{
+                  background: "rgba(8,8,9,0.95)",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  boxShadow: "0 8px 40px rgba(0,0,0,0.6)",
+                }}
+              >
+                <div className="text-center sm:text-left">
+                  <p className="text-xs font-black text-white" style={{ letterSpacing: "-0.02em" }}>
+                    Regístrate para acceder
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-white/35">Contenido exclusivo para miembros</p>
+                </div>
+                <div className="flex flex-shrink-0 items-center gap-2">
+                  <button
+                    onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                    className="rounded-xl px-4 py-2 text-xs font-bold text-black transition-all hover:scale-[1.03]"
+                    style={{ background: "white" }}
+                  >
+                    Empieza gratis
+                  </button>
+                  <button
+                    onClick={() => setShowPricingModal(true)}
+                    className="rounded-xl px-4 py-2 text-xs font-semibold text-white/60 transition-colors hover:text-white"
+                    style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.1)" }}
+                  >
+                    Ver planes
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showPricingModal && guestBlocked && (
+            <PricingModal
+              onClose={() => {
+                setShowPricingModal(false);
+                setGuestLocked(true);
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showParaTi && (
+            <ParaTiFeed
+              currentUser={currentUser}
+              onClose={() => {
+                setShowParaTi(false);
+                const url = new URL(window.location.href);
+                url.searchParams.delete("parati");
+                window.history.replaceState({}, "", url.toString());
+              }}
+            />
+          )}
+        </AnimatePresence>
+      </div>
     </ExplorarProvider>
   );
 }

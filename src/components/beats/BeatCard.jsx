@@ -1,14 +1,13 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Activity, Pause, Play } from "lucide-react";
+import { Activity, Info } from "lucide-react";
 import { useBeatPlayer } from "@/hooks/useBeatPlayer";
 import { getCoverForBeat } from "@/lib/beatsUtils";
 import { BEATS_BRAND } from "@/lib/beatsTheme";
 import { preloadBeatAudio } from "@/lib/beatPreload";
 
 // Tarjeta de beat — una única superficie interactiva.
-// Cualquier clic abre la vista cinematográfica completa del beat.
-// Sin menús hover, sin paneles flotantes, sin overlays inferiores.
+// Toda la portada reproduce/pausa; el icono (i) abre la ficha cinematográfica.
 export default function BeatCard({
   beat,
   index,
@@ -38,11 +37,13 @@ export default function BeatCard({
       onMouseEnter={() => preloadBeatAudio(beat.preview_mp3_url)}
       onTouchStart={() => preloadBeatAudio(beat.preview_mp3_url)}
     >
-      {/* Toda la tarjeta abre la vista cinematográfica */}
-      <button
-        type="button"
-        onClick={() => onOpen?.(beat)}
-        className="block w-full text-left"
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => onPlay?.(beat, listBeats)}
+        onKeyDown={(e) => e.key === "Enter" && onPlay?.(beat, listBeats)}
+        className="block w-full cursor-pointer text-left"
+        aria-label={active && isPlaying ? "Pausar" : "Reproducir"}
       >
         <div
           className="relative aspect-square rounded-2xl overflow-hidden mb-2.5 transition-transform duration-300 group-hover:scale-[1.02]"
@@ -65,23 +66,6 @@ export default function BeatCard({
           {/* Gradiente cinematográfico */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/5 pointer-events-none" />
 
-          {/* Botón de play minimalista centrado */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); onPlay?.(beat, listBeats); }}
-              className="pointer-events-auto w-12 h-12 rounded-full flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
-              style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.18)" }}
-              title={active && isPlaying ? "Pausar" : "Reproducir"}
-            >
-              {active && isPlaying ? (
-                <Pause className="w-5 h-5 text-white" fill="white" />
-              ) : (
-                <Play className="w-5 h-5 text-white ml-0.5" fill="white" />
-              )}
-            </button>
-          </div>
-
           {/* Anillo de estado activo */}
           {active && (
             <div
@@ -89,6 +73,28 @@ export default function BeatCard({
               style={{ border: `2px solid ${BEATS_BRAND.orange}` }}
             />
           )}
+
+          {/* Información */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              onOpen?.(beat);
+            }}
+            className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full transition-transform active:scale-95"
+            style={{
+              background: "rgba(10,10,11,0.6)",
+              backdropFilter: "blur(10px)",
+              WebkitBackdropFilter: "blur(10px)",
+              border: "1px solid rgba(255,255,255,0.16)",
+              boxShadow: "0 10px 28px rgba(0,0,0,0.65)",
+            }}
+            aria-label="Información del beat"
+            title="Información"
+          >
+            <Info className="h-4 w-4 text-white/90" />
+          </button>
         </div>
 
         {/* Título + productor */}
@@ -111,7 +117,7 @@ export default function BeatCard({
             <span className="text-[10px] text-[#707070] font-medium">{beat.scale || beat.key}</span>
           )}
         </div>
-      </button>
+      </div>
     </motion.div>
   );
 }

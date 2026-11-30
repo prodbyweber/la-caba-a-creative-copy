@@ -7,6 +7,7 @@ import { useGlobalAudio } from "@/context/GlobalAudioContext";
 import TrackTile from "./TrackTile";
 import ProjectTile from "./ProjectTile";
 import SongWizard from "./SongWizard";
+import TrackInfoSheet from "./TrackInfoSheet";
 import { FILTERS, statusOf } from "./constants";
 
 const ORANGE = "#ff5833";
@@ -23,6 +24,7 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
   const [wizardOpen, setWizardOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [newProjectIntent, setNewProjectIntent] = useState(false);
+  const [infoTrack, setInfoTrack] = useState(null);
 
   const { data: tracks = [], refetch: refetchTracks } = useQuery({
     queryKey: ["catalog-tracks", artistId, ownerEmail],
@@ -106,16 +108,28 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
     playQueue(list, index);
   };
 
-  const openTrack = (track) => {
-    if (isReadOnly) return;
-    setEditing(track);
-    setWizardOpen(true);
-  };
-
   const openCreate = () => {
     if (isReadOnly) return;
     setEditing(null);
     setWizardOpen(true);
+  };
+
+  const handleDownload = async (track) => {
+    if (!track?.audio_file_url) return;
+    try {
+      const res = await fetch(track.audio_file_url);
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = track.audio_file_name || `${track.title || "cancion"}.mp3`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch {
+      window.open(track.audio_file_url, "_blank");
+    }
   };
 
   return (
@@ -126,10 +140,6 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
           <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-white sm:text-[32px]">
             Mi catálogo
           </h1>
-          <span className="mt-2 inline-block rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-white/55">
-            {projects.length} {projects.length === 1 ? "proyecto" : "proyectos"} · {tracks.length}{" "}
-            {tracks.length === 1 ? "canción" : "canciones"}
-          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -232,19 +242,8 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
         })}
       </div>
 
-      {/* Acción principal */}
-      {!isReadOnly && (
-        <button
-          onClick={openCreate}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[14px] font-semibold text-[#0a0a0b] transition-transform active:scale-[0.99]"
-          style={{ background: ORANGE }}
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.6} /> Crear canción
-        </button>
-      )}
-
       {/* TRACKS */}
-      <section className="mt-8">
+      <section className="mt-6">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-white">Canciones</h2>
           {!isReadOnly && (
@@ -270,7 +269,8 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
                 isCurrent={playingTrack?.id === track.id}
                 isPlaying={isPlaying}
                 onPlay={handlePlay}
-                onOpen={openTrack}
+                onInfo={setInfoTrack}
+                onDownload={handleDownload}
               />
             ))}
           </div>
@@ -312,6 +312,20 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
           </div>
         )}
       </section>
+
+      {infoTrack && (
+        <TrackInfoSheet
+          track={infoTrack}
+          readOnly={isReadOnly}
+          onClose={() => setInfoTrack(null)}
+          onSaved={refresh}
+          onEdit={(t) => {
+            setInfoTrack(null);
+            setEditing(t);
+            setWizardOpen(true);
+          }}
+        />
+      )}
 
       <SongWizard
         open={wizardOpen}

@@ -8,6 +8,7 @@ import { ensureUserSetupComplete } from "@/lib/ensureUserProvisioned";
 import ArtistProfileDrawer from "@/components/dashboard/ArtistProfileDrawer";
 import BrandCampaignsSection from "@/components/dashboard/BrandCampaignsSection";
 import CatalogScreen from "@/components/catalog/CatalogScreen";
+import BeatsCatalog from "@/components/beats/BeatsCatalog";
 import { DEFAULT_SECTION_ORDER } from "@/components/dashboard/CatalogSectionOrder";
 
 export default function ArtistDashboard() {
@@ -300,6 +301,12 @@ export default function ArtistDashboard() {
               <BrandCampaignsSection userProfileId={userProfile?.id} />
             </div>
           )}
+
+          <BeatsCatalog
+            className="mt-14"
+            title="Beats"
+            subtitle="El catálogo de beats de la casa."
+          />
         </div>
       </main>
 

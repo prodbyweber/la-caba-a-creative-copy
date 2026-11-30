@@ -82,6 +82,11 @@
       "type": "number",
       "description": "Duraci\u00f3n en segundos"
     },
+    "release_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la canci\u00f3n (grabaci\u00f3n, entrega o lanzamiento)"
+    },
     "genre": {
       "type": "string",
       "description": "G\u00e9nero principal"
