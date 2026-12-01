@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { X, Download, FolderOpen, Pencil, Check } from "lucide-react";
+import { X, Download, FolderOpen, Check } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { GENRES, STATUSES, statusOf } from "./constants";
 
 const ORANGE = "#ff5833";
 
 const inputCls =
-  "w-full rounded-xl bg-white/[0.05] px-3.5 py-2.5 text-[13px] text-white placeholder:text-white/25 outline-none focus:bg-white/[0.08]";
-const labelCls = "mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35";
+  "w-full rounded-lg bg-white/[0.05] px-3 py-2 text-[12.5px] text-white placeholder:text-white/25 outline-none focus:bg-white/[0.08]";
+const labelCls = "mb-1 block text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/35";
 
-/** Ficha completa de la canción: datos editables, descarga y carpeta de Drive. */
-export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEdit }) {
+/** Información de la canción: datos editables, descarga y carpeta de Drive. */
+export default function TrackInfoSheet({ track, readOnly, onClose, onSaved }) {
   const [form, setForm] = useState(null);
   const [folder, setFolder] = useState("");
   const [folderInput, setFolderInput] = useState("");
@@ -29,7 +29,6 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEd
       bpm: track.bpm != null ? String(track.bpm) : "",
       key: track.key || "",
       release_date: track.release_date || "",
-      notes: track.notes || "",
       status: statusOf(track.status).key,
     });
     setFolder(track.versions?.drive_folder || "");
@@ -68,7 +67,6 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEd
         ...(form.bpm ? { bpm: Number(form.bpm) } : {}),
         key: form.key,
         ...(form.release_date ? { release_date: form.release_date } : {}),
-        notes: form.notes,
         status: form.status,
         ...extra,
       });
@@ -120,33 +118,33 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEd
     >
       {/* Cabecera */}
       <div
-        className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 sm:px-6"
+        className="sticky top-0 z-10 flex items-center justify-between px-4 py-2.5 sm:px-6"
         style={{ background: "rgba(10,10,11,0.92)", backdropFilter: "blur(16px)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
-        <p className="text-[13px] font-semibold tracking-wide text-white/70">Información de la canción</p>
+        <p className="text-[12.5px] font-semibold tracking-wide text-white/70">Información de la canción</p>
         <button
           type="button"
           onClick={onClose}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-colors hover:text-white"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] text-white/70 transition-colors hover:text-white"
           aria-label="Cerrar"
         >
-          <X className="h-4 w-4" />
+          <X className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <div className="mx-auto w-full max-w-2xl px-4 pb-24 pt-6 sm:px-6">
+      <div className="mx-auto w-full max-w-2xl px-4 pb-8 pt-4 sm:px-6">
         {/* Portada + título */}
-        <div className="flex items-center gap-4">
-          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white/[0.05]">
+        <div className="flex items-center gap-3">
+          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white/[0.05]">
             {track.cover_url ? (
               <img src={track.cover_url} alt={track.title} className="h-full w-full object-cover" />
             ) : null}
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-[22px] font-semibold leading-tight text-white">{form.title || "Sin título"}</h1>
-            <p className="mt-0.5 truncate text-[12px] text-white/40">{form.display_artist || "—"}</p>
+            <h1 className="truncate text-[18px] font-semibold leading-tight text-white">{form.title || "Sin título"}</h1>
+            <p className="truncate text-[11.5px] text-white/40">{form.display_artist || "—"}</p>
             <span
-              className="mt-2 inline-block rounded-full px-2 py-0.5 text-[9px] font-semibold"
+              className="mt-1 inline-block rounded-full px-2 py-0.5 text-[9px] font-semibold"
               style={{ background: statusOf(form.status).bg, color: statusOf(form.status).color }}
             >
               {statusOf(form.status).label}
@@ -155,7 +153,7 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEd
         </div>
 
         {/* Campos */}
-        <div className="mt-7 space-y-4">
+        <div className="mt-4 space-y-2.5">
           <div>
             <label className={labelCls}>Título</label>
             <input
@@ -166,7 +164,7 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEd
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className={labelCls}>Artista</label>
               <input
@@ -194,7 +192,7 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEd
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className={labelCls}>BPM</label>
               <input
@@ -218,7 +216,7 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEd
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className={labelCls}>Fecha</label>
               <input
@@ -246,99 +244,94 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved, onEd
               </select>
             </div>
           </div>
-
-          <div>
-            <label className={labelCls}>Notas</label>
-            <textarea
-              value={form.notes}
-              onChange={(e) => set("notes", e.target.value)}
-              disabled={readOnly}
-              rows={4}
-              className={`${inputCls} resize-none leading-relaxed`}
-              placeholder="Ideas, referencias, pendientes…"
-            />
-          </div>
         </div>
 
-        {/* Guardar */}
-        {!readOnly && (
-          <button
-            type="button"
-            onClick={() => persist({})}
-            disabled={saving}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[14px] font-semibold text-[#0a0a0b] transition-transform active:scale-[0.99] disabled:opacity-60"
-            style={{ background: ORANGE }}
-          >
-            {saving ? "Guardando…" : savedAt ? <><Check className="h-4 w-4" strokeWidth={2.6} /> Cambios guardados</> : "Guardar cambios"}
-          </button>
-        )}
-
-        {/* Descargar + editar ficha */}
-        <div className="mt-3 flex flex-wrap gap-2">
+        {/* Guardar + descargar */}
+        <div className="mt-3.5 flex items-center gap-2">
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={() => persist({})}
+              disabled={saving}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-semibold text-[#0a0a0b] transition-transform active:scale-[0.99] disabled:opacity-60"
+              style={{ background: ORANGE }}
+            >
+              {saving ? (
+                "Guardando…"
+              ) : savedAt ? (
+                <>
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.6} /> Guardado
+                </>
+              ) : (
+                "Guardar cambios"
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={download}
             disabled={downloading || !track.audio_file_url}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white/[0.06] px-4 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-40"
+            className={`flex items-center justify-center gap-2 rounded-lg bg-white/[0.06] py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-40 ${
+              readOnly ? "flex-1 px-4" : "px-3.5"
+            }`}
+            aria-label="Descargar canción"
+            title="Descargar canción"
           >
-            <Download className="h-4 w-4" /> {downloading ? "Descargando…" : "Descargar canción"}
+            <Download className="h-3.5 w-3.5" />
+            {readOnly && <span>Descargar</span>}
           </button>
-          {!readOnly && onEdit && (
-            <button
-              type="button"
-              onClick={() => onEdit(track)}
-              className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.06] px-4 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              <Pencil className="h-3.5 w-3.5" /> Ficha completa
-            </button>
-          )}
         </div>
 
         {/* Carpeta de Drive */}
-        <div className="mt-8 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">Carpeta de Drive</p>
-
-          {folder && !editingFolder ? (
-            <div className="mt-3 flex items-center gap-2">
-              <a
-                href={folder}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-1 items-center gap-2 rounded-xl bg-white/[0.06] px-3.5 py-3 text-[13px] font-medium text-white transition-colors hover:bg-white/10"
-              >
-                <FolderOpen className="h-4 w-4 text-white/70" /> Carpeta adjunta
-              </a>
-              {!readOnly && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingFolder(true);
-                    setFolderInput(folder);
-                  }}
-                  className="rounded-xl bg-white/[0.04] px-3 py-3 text-[12px] text-white/50 hover:text-white"
+        <div className="mt-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2">
+          <div className="flex items-center gap-2">
+            <FolderOpen className="h-3.5 w-3.5 shrink-0 text-white/40" />
+            {folder && !editingFolder ? (
+              <>
+                <a
+                  href={folder}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-w-0 flex-1 truncate text-[12px] font-medium text-white/80 hover:text-white"
                 >
-                  Cambiar
-                </button>
-              )}
-            </div>
-          ) : readOnly ? (
-            <p className="mt-3 text-[12px] text-white/30">Sin carpeta adjunta.</p>
-          ) : (
-            <div className="mt-3">
+                  Carpeta de Drive
+                </a>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingFolder(true);
+                      setFolderInput(folder);
+                    }}
+                    className="shrink-0 text-[11px] text-white/40 hover:text-white/80"
+                  >
+                    Cambiar
+                  </button>
+                )}
+              </>
+            ) : readOnly ? (
+              <p className="text-[11.5px] text-white/30">Sin carpeta adjunta.</p>
+            ) : (
+              <p className="text-[11.5px] text-white/35">Añadir carpeta de Drive</p>
+            )}
+          </div>
+
+          {!readOnly && (!folder || editingFolder) && (
+            <div className="mt-2 flex items-center gap-2">
               <input
                 value={folderInput}
                 onChange={(e) => setFolderInput(e.target.value)}
                 placeholder="https://drive.google.com/…"
-                className={inputCls}
+                className={`${inputCls} min-w-0`}
                 inputMode="url"
               />
               <button
                 type="button"
                 onClick={attachFolder}
                 disabled={!folderInput.trim()}
-                className="mt-2 w-full rounded-xl bg-white/[0.06] py-2.5 text-[12.5px] font-semibold text-white/85 transition-colors hover:bg-white/10 disabled:opacity-40"
+                className="shrink-0 rounded-lg bg-white/[0.08] px-3 py-2 text-[11.5px] font-semibold text-white/85 transition-colors hover:bg-white/10 disabled:opacity-40"
               >
-                Adjuntar carpeta
+                Adjuntar
               </button>
             </div>
           )}

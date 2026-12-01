@@ -325,11 +325,6 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
           readOnly={isReadOnly}
           onClose={() => setInfoTrack(null)}
           onSaved={refresh}
-          onEdit={(t) => {
-            setInfoTrack(null);
-            setEditing(t);
-            setWizardOpen(true);
-          }}
         />
       )}
 
