@@ -1,14 +1,29 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { X, Download, FolderOpen, Check } from "lucide-react";
+import { X, Download, FolderOpen, Check, Music2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { GENRES, STATUSES, statusOf } from "./constants";
+import { GENRES, STATUSES, statusOf, MAX_AUDIO_MB } from "./constants";
 
 const ORANGE = "#ff5833";
 
 const inputCls =
   "w-full rounded-lg bg-white/[0.05] px-3 py-2 text-[12.5px] text-white placeholder:text-white/25 outline-none focus:bg-white/[0.08]";
 const labelCls = "mb-1 block text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/35";
+
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+const readDuration = (url) =>
+  new Promise((resolve) => {
+    try {
+      const audio = new Audio(url);
+      audio.preload = "metadata";
+      audio.onloadedmetadata = () => resolve(Math.round(audio.duration || 0));
+      audio.onerror = () => resolve(0);
+      setTimeout(() => resolve(0), 8000);
+    } catch {
+      resolve(0);
+    }
+  });
 
 /** Información de la canción: datos editables, descarga y carpeta de Drive. */
 export default function TrackInfoSheet({ track, readOnly, onClose, onSaved }) {
@@ -19,6 +34,9 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [audio, setAudio] = useState({ url: "", name: "", duration: 0 });
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
 
   useEffect(() => {
     if (!track) return;
@@ -31,6 +49,12 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved }) {
       release_date: track.release_date || "",
       status: statusOf(track.status).key,
     });
+    setAudio({
+      url: track.audio_file_url || "",
+      name: track.audio_file_name || "",
+      duration: track.duration || 0,
+    });
+    setUploadError("");
     setFolder(track.versions?.drive_folder || "");
     setFolderInput("");
     setEditingFolder(false);
@@ -87,22 +111,63 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved }) {
     await persist({ versions: next });
   };
 
-  const download = async () => {
-    if (!track.audio_file_url) return;
-    setDownloading(true);
+  const uploadAudio = async (file) => {
+    if (!file) return;
+    setUploadError("");
+    const okType = file.type?.startsWith("audio/") || /\.(mp3|wav|m4a|aac|mp4|ogg)$/i.test(file.name);
+    if (!okType) {
+      setUploadError("Formato no válido. Usa MP3, WAV o M4A.");
+      return;
+    }
+    if (file.size > MAX_AUDIO_MB * 1024 * 1024) {
+      setUploadError(`El archivo supera ${MAX_AUDIO_MB} MB.`);
+      return;
+    }
+
+    setUploading(true);
     try {
-      const res = await fetch(track.audio_file_url);
+      const res = await base44.integrations.Core.UploadPublicFile({ file });
+      const url = res.file_url;
+      const duration = await readDuration(url);
+      await base44.entities.Track.update(track.id, {
+        audio_file_url: url,
+        audio_file_name: file.name,
+        ...(duration ? { duration } : {}),
+      });
+      setAudio({ url, name: file.name, duration });
+      onSaved?.();
+    } catch {
+      setUploadError("No se pudo subir el audio. Inténtalo de nuevo.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const download = async () => {
+    if (!audio.url) return;
+    setDownloading(true);
+    const fileName = audio.name || `${form.title || "cancion"}.mp3`;
+    try {
+      const res = await fetch(audio.url);
+      if (!res.ok) throw new Error("download");
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
+      const objectUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = track.audio_file_name || `${track.title || "cancion"}.mp3`;
+      a.href = objectUrl;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 3000);
     } catch {
-      window.open(track.audio_file_url, "_blank");
+      const a = document.createElement("a");
+      a.href = audio.url;
+      a.download = fileName;
+      a.target = "_blank";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     } finally {
       setDownloading(false);
     }
@@ -152,8 +217,35 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved }) {
           </div>
         </div>
 
+        {/* Archivo de audio */}
+        <div className="mt-3 flex items-center gap-2 rounded-lg bg-white/[0.04] px-2.5 py-1.5">
+          <Music2 className="h-3.5 w-3.5 shrink-0 text-white/40" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11.5px] text-white/75">
+              {audio.name || (audio.url ? "Audio cargado" : "Sin audio")}
+            </p>
+            {audio.duration > 0 && <p className="text-[10px] text-white/30">{mmss(audio.duration)}</p>}
+          </div>
+          {!readOnly && (
+            <label className="shrink-0 cursor-pointer text-[11px] font-semibold" style={{ color: ORANGE }}>
+              {uploading ? "Subiendo…" : audio.url ? "Cambiar" : "Subir"}
+              <input
+                type="file"
+                accept="audio/*"
+                className="hidden"
+                disabled={uploading}
+                onChange={(e) => {
+                  uploadAudio(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          )}
+        </div>
+        {uploadError && <p className="mt-1 text-[10.5px] text-[#ff6b5a]">{uploadError}</p>}
+
         {/* Campos */}
-        <div className="mt-4 space-y-2.5">
+        <div className="mt-3 space-y-2.5">
           <div>
             <label className={labelCls}>Título</label>
             <input
@@ -270,15 +362,15 @@ export default function TrackInfoSheet({ track, readOnly, onClose, onSaved }) {
           <button
             type="button"
             onClick={download}
-            disabled={downloading || !track.audio_file_url}
-            className={`flex items-center justify-center gap-2 rounded-lg bg-white/[0.06] py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-40 ${
-              readOnly ? "flex-1 px-4" : "px-3.5"
+            disabled={downloading || !audio.url}
+            className={`flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] px-3 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-40 ${
+              readOnly ? "flex-1" : ""
             }`}
             aria-label="Descargar canción"
             title="Descargar canción"
           >
             <Download className="h-3.5 w-3.5" />
-            {readOnly && <span>Descargar</span>}
+            {downloading ? "…" : "Descargar"}
           </button>
         </div>
 
