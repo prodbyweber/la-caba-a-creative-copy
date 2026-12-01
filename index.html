@@ -22,21 +22,32 @@
       name="twitter:description"
       content="Cabaña Creative es la plataforma para artistas y creadores: producción musical, mezcla y master, beatmaking personalizado y desarrollo de catálogo."
     />
-    <!-- Píxeles de anuncios (Google Ads y Meta). Se cargan solo en la web
-         publicada: dentro del editor/preview (iframe, sin cookies de terceros)
-         fallan y el navegador los reporta como "Script error." -->
+    <!-- Píxeles de anuncios (Google Ads y Meta): solo en la web publicada. -->
     <script>
       (function () {
         window.dataLayer = window.dataLayer || [];
 
+        // Los píxeles se cargan SOLO en el dominio publicado. Dentro del editor,
+        // del preview, en un iframe o en cualquier host de Base44 fallan (sin
+        // cookies de terceros) y el navegador lo reporta como "Script error.",
+        // un mensaje genérico sin detalle que no aporta nada.
+        var host = "";
         var framed = true;
         try {
+          host = window.location.hostname;
           framed = window.top !== window.self;
         } catch (e) {
           framed = true;
         }
 
-        if (framed) {
+        var allowed = [
+          "cabanacreative.es",
+          "www.cabanacreative.es",
+          "cabanacreative.base44.app",
+        ];
+        var published = !framed && allowed.indexOf(host) !== -1;
+
+        if (!published) {
           window.gtag = function () {};
           window.fbq = function () {};
           return;
@@ -51,6 +62,9 @@
             var s = document.createElement("script");
             s.async = true;
             s.src = src;
+            s.onerror = function () {
+              /* un píxel bloqueado nunca debe romper la app */
+            };
             document.head.appendChild(s);
           } catch (e) {
             /* nunca romper la app por un píxel */
