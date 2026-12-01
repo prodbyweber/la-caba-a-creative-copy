@@ -1,19 +1,18 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Search, X, Music2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Music2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import ExploreNav from "@/components/explorar/ExploreNav";
+import ExploreSearchBar from "@/components/explorar/ExploreSearchBar";
 import SectionHeading from "@/components/explorar/SectionHeading";
 import ArtistsRail from "@/components/explorar/ArtistsRail";
 import SongCard from "@/components/explorar/SongCard";
-import VideoRail from "@/components/explorar/VideoRail";
+import MediaRow from "@/components/explorar/MediaRow";
 import Top10Row from "@/components/explorar/Top10Row";
-import BeatsCatalog from "@/components/beats/BeatsCatalog";
 import BeatCard from "@/components/beats/BeatCard";
 import BeatExpandedPanel from "@/components/beats/BeatExpandedPanel";
+import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
 import ArtistProfileModal from "@/components/explorar/ArtistProfileModal";
 import UserProfilePanel from "@/components/explorar/UserProfilePanel";
 import PricingModal from "@/components/explorar/PricingModal";
@@ -22,6 +21,7 @@ import { ExplorarProvider } from "@/context/ExplorarContext.jsx";
 import GlobalModals from "@/components/explorar/GlobalModals";
 import { useGlobalAudio } from "@/context/GlobalAudioContext";
 import { useBeatPlayer } from "@/hooks/useBeatPlayer";
+import { buildGenreRows } from "@/lib/genreRows";
 
 const LEGACY_TRENDING_LABEL = "En Tendencia";
 
@@ -34,8 +34,7 @@ export default function Explorar() {
   const [openBeat, setOpenBeat] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [showPricingModal, setShowPricingModal] = useState(false);
   const [showParaTi, setShowParaTi] = useState(
@@ -167,48 +166,55 @@ export default function Explorar() {
     return null;
   }, [explorarSections, sectionAssignments, items, allCards]);
 
-  const videos = useMemo(
-    () => items.filter((i) => i.youtube_url || i.youtube_music_url || i.content_type === "minifilm" || i.content_type === "film").slice(0, 8),
-    [items]
+  // Filas por género y por fusión, con canciones y beats mezclados.
+  const genreRows = useMemo(
+    () => buildGenreRows({ tracks: publicTracks, beats }),
+    [publicTracks, beats]
   );
 
-  // Mezcla alterna de canciones y beats.
-  const mixed = useMemo(() => {
-    const songs = publicTracks.slice(0, 8);
-    const beatList = beats.slice(0, 8);
-    const out = [];
-    for (let i = 0; i < Math.max(songs.length, beatList.length); i++) {
-      if (beatList[i]) out.push({ kind: "beat", data: beatList[i] });
-      if (songs[i]) out.push({ kind: "song", data: songs[i] });
-    }
-    return out.slice(0, 12);
-  }, [publicTracks, beats]);
-
-  const playSong = (track) => {
+  const playSong = (track, queue) => {
+    const list = queue && queue.length > 0 ? queue : publicTracks;
     if (playingTrack?.id === track.id) {
       if (isPlaying) pauseTrack();
       else resumeTrack();
       return;
     }
-    const idx = Math.max(0, publicTracks.findIndex((t) => t.id === track.id));
-    playQueue(publicTracks, idx);
+    const index = Math.max(0, list.findIndex((t) => t.id === track.id));
+    playQueue(list, index);
   };
 
   const openSongInfo = (track) => {
     navigate(track.slug ? `/t/${track.slug}` : `/track/${track.id}`);
   };
 
-  const searchResults =
-    searchQuery.length > 1
-      ? items
-          .filter(
-            (i) =>
-              i.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-              (i.genres || []).some((g) => g.toLowerCase().includes(searchQuery.toLowerCase())) ||
-              i.subtitle?.toLowerCase().includes(searchQuery.toLowerCase())
-          )
-          .map(mapItemToCard)
-      : [];
+  const searchResults = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (q.length < 2) return null;
+    const songs = publicTracks.filter((t) =>
+      [t.title, t.display_artist, t.genre, ...(t.genres || []), ...(t.moods || [])]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q))
+    );
+    const foundBeats = beats.filter((b) =>
+      [
+        b.title,
+        b.producer,
+        b.key,
+        b.scale,
+        b.bpm ? `${b.bpm}` : "",
+        ...(b.genres || []),
+        ...(b.moods || []),
+      ]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q))
+    );
+    const mixed = [];
+    for (let i = 0; i < Math.max(songs.length, foundBeats.length); i += 1) {
+      if (foundBeats[i]) mixed.push({ kind: "beat", data: foundBeats[i] });
+      if (songs[i]) mixed.push({ kind: "song", data: songs[i] });
+    }
+    return { mixed, songs, beats: foundBeats, total: songs.length + foundBeats.length };
+  }, [search, publicTracks, beats]);
 
   if (!authChecked || loadingItems) {
     return (
@@ -229,186 +235,132 @@ export default function Explorar() {
     );
   }
 
+  const hasContent = artists.length > 0 || trending || genreRows.length > 0;
+
   return (
     <ExplorarProvider>
       <GlobalModals />
-      <div className="min-h-screen overflow-x-hidden bg-[#121212] pb-24 text-white">
-        <ExploreNav
+      <div className="min-h-screen overflow-x-hidden bg-[#121212] pb-28 text-white">
+        <ExploreSearchBar
+          value={search}
+          onChange={setSearch}
           currentUser={currentUser}
-          onSearchOpen={() => setSearchOpen(true)}
           onProfileOpen={() => setProfileOpen(true)}
-          onParaTiOpen={() => setShowParaTi(true)}
         />
-
-        {currentUser?.role === "admin" && (
-          <Link
-            to="/ExplorarAdmin"
-            className="fixed right-4 top-16 z-50 rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 text-[10px] font-semibold text-white/40 backdrop-blur-sm transition-all hover:border-white/25 hover:text-white"
-          >
-            Admin
-          </Link>
-        )}
-
-        {/* Buscador */}
-        <AnimatePresence>
-          {searchOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex flex-col bg-black/90 px-6 pt-24 backdrop-blur-xl"
-            >
-              <div className="mx-auto w-full max-w-2xl">
-                <div className="mb-8 flex items-center gap-3">
-                  <div className="flex flex-1 items-center gap-3 rounded-xl border border-white/10 bg-white/10 px-4 py-3">
-                    <Search className="h-5 w-5 text-white/50" />
-                    <input
-                      autoFocus
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Buscar canciones, beats, films…"
-                      className="flex-1 bg-transparent text-base text-white placeholder-white/30 outline-none"
-                    />
-                  </div>
-                  <button
-                    onClick={() => {
-                      setSearchOpen(false);
-                      setSearchQuery("");
-                    }}
-                    className="rounded-xl bg-white/5 p-3 transition-colors hover:bg-white/10"
-                  >
-                    <X className="h-5 w-5 text-white/60" />
-                  </button>
-                </div>
-                {searchResults.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {searchResults.map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() => {
-                          setSearchOpen(false);
-                          const artist = artists.find((a) => a.id === item.artist_id);
-                          if (artist) setSelectedArtist(artist);
-                        }}
-                        className="group cursor-pointer"
-                      >
-                        <div className="mb-2 aspect-video overflow-hidden rounded-xl bg-white/5">
-                          {item.image ? (
-                            <img
-                              src={item.image}
-                              alt={item.title}
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center">
-                              <Music2 className="h-8 w-8 text-white/20" />
-                            </div>
-                          )}
-                        </div>
-                        <p className="truncate text-xs font-semibold text-white">{item.title}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : searchQuery.length > 1 ? (
-                  <p className="py-12 text-center text-white/40">Sin resultados para "{searchQuery}"</p>
-                ) : (
-                  <p className="py-12 text-center text-white/20">Empieza a escribir para buscar…</p>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         <div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-10">
           <h1 className="sr-only">Explorar</h1>
 
-          {/* Artistas de la casa */}
-          {artists.length > 0 && (
+          {searchResults ? (
+            /* ── Resultados de búsqueda ───────────────────────────── */
             <section>
-              <SectionHeading
-                eyebrow="La casa"
-                title="Artistas Cabaña"
-                subtitle="Voces del sello con canciones listas para escuchar."
-              />
-              <div className="mt-5">
-                <ArtistsRail
-                  artists={artists}
-                  tracks={publicTracks}
-                  onOpenArtist={setSelectedArtist}
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <h2
+                    className="text-2xl font-black text-white sm:text-3xl"
+                    style={{ letterSpacing: "-0.03em" }}
+                  >
+                    Resultados
+                  </h2>
+                  <p className="mt-1.5 text-xs text-white/35">
+                    {searchResults.total} coincidencias para “{search.trim()}”
+                  </p>
+                </div>
+              </div>
+
+              {searchResults.total === 0 ? (
+                <div className="py-24 text-center">
+                  <Music2 className="mx-auto mb-3 h-7 w-7 text-white/15" />
+                  <p className="text-sm text-white/35">Sin resultados para “{search.trim()}”</p>
+                </div>
+              ) : (
+                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                  {searchResults.mixed.map((entry, i) =>
+                    entry.kind === "beat" ? (
+                      <BeatCard
+                        key={`b-${entry.data.id}`}
+                        beat={entry.data}
+                        index={i}
+                        showTags
+                        onPlay={toggleBeat}
+                        onOpen={setOpenBeat}
+                        listBeats={searchResults.beats}
+                      />
+                    ) : (
+                      <SongCard
+                        key={`s-${entry.data.id}`}
+                        track={entry.data}
+                        index={i}
+                        showTags
+                        isCurrent={playingTrack?.id === entry.data.id}
+                        isPlaying={isPlaying}
+                        onPlay={(track) => playSong(track, searchResults.songs)}
+                        onInfo={openSongInfo}
+                      />
+                    )
+                  )}
+                </div>
+              )}
+            </section>
+          ) : (
+            <>
+              {/* ── Artistas Cabaña ─────────────────────────────────── */}
+              {artists.length > 0 && (
+                <section>
+                  <SectionHeading
+                    eyebrow="La casa"
+                    title="Artistas Cabaña"
+                    subtitle="Voces del sello con canciones listas para escuchar."
+                  />
+                  <div className="mt-5">
+                    <ArtistsRail
+                      artists={artists}
+                      tracks={publicTracks}
+                      onOpenArtist={setSelectedArtist}
+                    />
+                  </div>
+                </section>
+              )}
+
+              {/* ── Ranking de tendencia ────────────────────────────── */}
+              {trending && (
+                <section className="mt-10 -mx-4 sm:-mx-10">
+                  <Top10Row
+                    title={trending.title}
+                    items={trending.cards}
+                    onItemClick={() => {}}
+                    artists={artists}
+                    currentUser={currentUser}
+                    allItems={allCards}
+                  />
+                </section>
+              )}
+
+              {/* ── Filas por género y fusión ───────────────────────── */}
+              {genreRows.map((row) => (
+                <MediaRow
+                  key={row.key}
+                  title={row.title}
+                  eyebrow={row.type === "fusion" ? "Fusión" : "Género"}
+                  count={row.count}
+                  items={row.items}
+                  playingTrack={playingTrack}
+                  isPlaying={isPlaying}
+                  onPlayBeat={toggleBeat}
+                  onPlaySong={playSong}
+                  onOpenBeat={setOpenBeat}
+                  onOpenSong={openSongInfo}
                 />
-              </div>
-            </section>
-          )}
+              ))}
 
-          {/* Ranking de tendencia */}
-          {trending && (
-            <section className="mt-10 -mx-4 sm:-mx-10">
-              <Top10Row
-                title={trending.title}
-                items={trending.cards}
-                onItemClick={() => {}}
-                artists={artists}
-                currentUser={currentUser}
-                allItems={allCards}
-              />
-            </section>
+              {!hasContent && (
+                <div className="py-24 text-center">
+                  <Music2 className="mx-auto mb-3 h-7 w-7 text-white/15" />
+                  <p className="text-sm text-white/35">Todavía no hay contenido publicado.</p>
+                </div>
+              )}
+            </>
           )}
-
-          {/* Mezcla de canciones y beats */}
-          {mixed.length > 0 && (
-            <section className="mt-12">
-              <SectionHeading
-                eyebrow="Mezcla"
-                title="Sonidos"
-                subtitle="Canciones y beats de la casa en una sola escucha."
-              />
-              <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                {mixed.map((entry, i) =>
-                  entry.kind === "beat" ? (
-                    <BeatCard
-                      key={`b-${entry.data.id}`}
-                      beat={entry.data}
-                      index={i}
-                      onPlay={toggleBeat}
-                      onOpen={setOpenBeat}
-                      listBeats={beats}
-                    />
-                  ) : (
-                    <SongCard
-                      key={`s-${entry.data.id}`}
-                      track={entry.data}
-                      index={i}
-                      isCurrent={playingTrack?.id === entry.data.id}
-                      isPlaying={isPlaying}
-                      onPlay={playSong}
-                      onInfo={openSongInfo}
-                    />
-                  )
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* Vídeos */}
-          {videos.length > 0 && (
-            <section className="mt-14">
-              <SectionHeading
-                eyebrow="Audiovisual"
-                title="Vídeos"
-                subtitle="Piezas y films de la casa."
-              />
-              <div className="mt-5">
-                <VideoRail items={videos} currentUser={currentUser} allItems={allCards} />
-              </div>
-            </section>
-          )}
-
-          {/* Beats */}
-          <BeatsCatalog
-            className="mt-14"
-            title="Beats"
-            subtitle="El catálogo de beats listo para tu próxima canción."
-          />
         </div>
 
         {/* Ficha del beat */}
@@ -524,6 +476,8 @@ export default function Explorar() {
             />
           )}
         </AnimatePresence>
+
+        <MobileBottomNav />
       </div>
     </ExplorarProvider>
   );

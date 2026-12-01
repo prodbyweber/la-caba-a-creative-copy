@@ -21,12 +21,23 @@ export default function BeatCard({
   onPlay,
   onOpen,
   listBeats,
+  showTags,
 }) {
   const { playingTrack, isPlaying } = useBeatPlayer();
   const [imgError, setImgError] = useState(false);
   const cover = imgError ? null : getCoverForBeat(beat);
   const genre = (beat.genres && beat.genres[0]) || "";
   const active = playingTrack?.beat_id === beat.id;
+  const tags = showTags
+    ? [
+        genre,
+        (beat.moods && beat.moods[0]) || "",
+        beat.bpm ? `${beat.bpm} BPM` : "",
+        beat.key || beat.scale || "",
+      ]
+        .filter(Boolean)
+        .slice(0, 3)
+    : [];
 
   return (
     <motion.div
@@ -105,18 +116,31 @@ export default function BeatCard({
           <p className="text-xs text-[#a0a0a0] mt-0.5 truncate">{beat.producer || "Cabaña"}</p>
         </div>
 
-        {/* Género + BPM / Key */}
-        <div className="flex items-center gap-2 mt-1.5">
-          {genre && (
-            <span className="text-[9px] font-bold tracking-wider uppercase" style={{ color: BEATS_BRAND.red }}>
-              {genre}
-            </span>
-          )}
-          {beat.bpm && <span className="text-[10px] text-[#707070] font-medium">{beat.bpm} BPM</span>}
-          {(beat.scale || beat.key) && (
-            <span className="text-[10px] text-[#707070] font-medium">{beat.scale || beat.key}</span>
-          )}
-        </div>
+        {/* Etiquetas: género, mood, BPM / tonalidad */}
+        {showTags ? (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-white/[0.08] bg-white/[0.06] px-1.5 py-[2px] text-[9px] font-medium leading-tight text-white/50"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 mt-1.5">
+            {genre && (
+              <span className="text-[9px] font-bold tracking-wider uppercase" style={{ color: BEATS_BRAND.red }}>
+                {genre}
+              </span>
+            )}
+            {beat.bpm && <span className="text-[10px] text-[#707070] font-medium">{beat.bpm} BPM</span>}
+            {(beat.scale || beat.key) && (
+              <span className="text-[10px] text-[#707070] font-medium">{beat.scale || beat.key}</span>
+            )}
+          </div>
+        )}
       </div>
     </motion.div>
   );

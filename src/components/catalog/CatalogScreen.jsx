@@ -137,9 +137,15 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
       {/* Cabecera */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-white sm:text-[32px]">
-            Mi catálogo
+          <p className="text-[10px] font-bold uppercase text-white/30" style={{ letterSpacing: "0.3em" }}>
+            Colección
+          </p>
+          <h1 className="mt-2 text-[26px] font-semibold leading-tight tracking-tight text-white sm:text-[32px]">
+            Library
           </h1>
+          <p className="mt-1.5 text-[11.5px] text-white/30">
+            {tracks.length} canciones · {albums.length} proyectos
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -243,7 +249,7 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
       </div>
 
       {/* TRACKS */}
-      <section className="mt-6">
+      <section className="mt-7 border-t border-white/[0.06] pt-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-white">Canciones</h2>
           {!isReadOnly && (
@@ -278,7 +284,7 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
       </section>
 
       {/* ÁLBUMES / EPS */}
-      <section className="mt-9">
+      <section className="mt-10 border-t border-white/[0.06] pt-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-white">Álbumes y EPs</h2>
           {!isReadOnly && (

@@ -3,8 +3,18 @@ import { motion } from "framer-motion";
 import { Info, Music2 } from "lucide-react";
 
 /** Tarjeta de canción pública: la portada reproduce/pausa, (i) abre la ficha. */
-export default function SongCard({ track, index = 0, isCurrent, isPlaying, onPlay, onInfo }) {
+export default function SongCard({ track, index = 0, isCurrent, isPlaying, onPlay, onInfo, showTags }) {
   const playing = isCurrent && isPlaying;
+  const tags = showTags
+    ? [
+        (track.genres && track.genres[0]) || track.genre || "",
+        (track.moods && track.moods[0]) || "",
+        track.bpm ? `${track.bpm} BPM` : "",
+        track.key || "",
+      ]
+        .filter(Boolean)
+        .slice(0, 3)
+    : [];
 
   return (
     <motion.div
@@ -74,6 +84,18 @@ export default function SongCard({ track, index = 0, isCurrent, isPlaying, onPla
         <p className="mt-0.5 truncate text-xs text-[#a0a0a0]">
           {track.display_artist || "Cabaña Creative"}
         </p>
+        {tags.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-white/[0.08] bg-white/[0.06] px-1.5 py-[2px] text-[9px] font-medium leading-tight text-white/50"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </motion.div>
   );
