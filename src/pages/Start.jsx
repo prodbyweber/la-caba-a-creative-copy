@@ -18,7 +18,7 @@ import DemoMasterSection from "@/components/fullaccess/DemoMasterSection";
 import TestimonialsSection from "@/components/fullaccess/TestimonialsSection";
 
 export default function Start() {
-  const { settings, projects, demos, artists, podcast, testimonials, sectionOrder } =
+  const { settings, projects, demos, artists, podcast, testimonials, sectionOrder, loading } =
     useFullAccessContent();
   const [unlocked, setUnlocked] = useState(false);
   const navigate = useNavigate();
@@ -26,6 +26,14 @@ export default function Start() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  // Precarga la imagen del hero actual para que aparezca con el primer pintado.
+  useEffect(() => {
+    const src = settings?.hero_image_url;
+    if (!src) return;
+    const img = new Image();
+    img.src = src;
+  }, [settings?.hero_image_url]);
 
   // El CTA arranca siempre bloqueado: solo se abre al llegar al minuto marcado.
 
@@ -68,6 +76,24 @@ export default function Start() {
       </footer>
     ),
   };
+
+  // Mientras llegan los datos reales no se pinta ningún contenido antiguo:
+  // solo el fondo oscuro con la altura exacta del hero.
+  if (loading) {
+    return (
+      <div className="fa">
+        <FullAccessNav />
+        <div id="video" aria-busy="true">
+          <div className="fa-hero">
+            <div
+              className="fa-cover"
+              style={{ background: "#0a0a0b", minHeight: "56.25vw" }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fa">

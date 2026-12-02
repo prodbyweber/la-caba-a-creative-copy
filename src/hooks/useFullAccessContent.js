@@ -39,9 +39,16 @@ async function loadContent() {
   Object.entries(saved).forEach(([key, value]) => {
     if (value !== "" && value !== null && value !== undefined) settings[key] = value;
   });
-  // Los vídeos opcionales deben poder vaciarse desde el editor.
-  ["preview_video_url", "studio_video_url"].forEach((key) => {
-    if (saved[key] !== undefined) settings[key] = saved[key] || "";
+  // Los vídeos y el hero deben poder vaciarse desde el editor: nunca se
+  // vuelve al valor antiguo por defecto.
+  [
+    "preview_video_url",
+    "studio_video_url",
+    "hero_title",
+    "hero_subtitle",
+    "hero_eyebrow",
+  ].forEach((key) => {
+    if (saved[key] !== undefined && saved[key] !== null) settings[key] = saved[key] || "";
   });
 
   const visibleStats = (stats || []).filter((s) => s.is_visible !== false).sort(byOrder);
@@ -67,7 +74,10 @@ export default function useFullAccessContent() {
   const { data, isLoading } = useQuery({
     queryKey: ["full-access-content"],
     queryFn: loadContent,
-    staleTime: 60000,
+    // El hero nunca debe pintar contenido antiguo: siempre se lee la versión actual.
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
   });
 
   return {

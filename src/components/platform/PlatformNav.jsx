@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Library, Compass } from "lucide-react";
+import { Disc3, Compass } from "lucide-react";
 import SessionLogo from "@/components/common/SessionLogo";
 import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
 
@@ -15,7 +15,7 @@ export default function PlatformNav({ artistId }) {
   const catalogHref = artistId ? `/ArtistDashboard?artistId=${artistId}` : "/ArtistDashboard";
 
   const items = [
-    { icon: Library, label: "Library", href: catalogHref, match: "ArtistDashboard" },
+    { icon: Disc3, label: "Mi catálogo", href: catalogHref, match: "ArtistDashboard" },
     { icon: Compass, label: "Explorar", href: "/Explorar", match: "Explorar" },
   ];
 

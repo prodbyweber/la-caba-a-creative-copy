@@ -124,14 +124,20 @@ const AuthenticatedApp = () => {
             window.location.replace('/AdminDashboard');
           } else {
             // ¿Es manager? → va al dashboard del artista asignado (solo-lectura).
+            let profile = null;
             try {
               const profiles = await base44.entities.UserProfile.filter({ user_id: user.id });
-              const profile = profiles[0];
+              profile = profiles[0] || null;
               if (profile?.manager_of_artist_id) {
                 window.location.replace(`/ArtistDashboard?artistId=${profile.manager_of_artist_id}&manager=1`);
                 return;
               }
             } catch {}
+            // Sin perfil o con el onboarding pendiente: primero se completa el alta.
+            if (!profile || profile.onboarding_completed === false) {
+              window.location.replace('/ArtistDashboard');
+              return;
+            }
             window.location.replace('/Explorar');
           }
         }

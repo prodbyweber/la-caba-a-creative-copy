@@ -9,6 +9,7 @@ import SectionHeading from "@/components/explorar/SectionHeading";
 import ArtistsRail from "@/components/explorar/ArtistsRail";
 import SongCard from "@/components/explorar/SongCard";
 import MediaRow from "@/components/explorar/MediaRow";
+import VideoRail from "@/components/explorar/VideoRail";
 import Top10Row from "@/components/explorar/Top10Row";
 import BeatCard from "@/components/beats/BeatCard";
 import BeatExpandedPanel from "@/components/beats/BeatExpandedPanel";
@@ -81,6 +82,15 @@ export default function Explorar() {
     queryFn: async () => {
       const all = await base44.entities.Beat.filter({ status: "Publicado" });
       return all.filter((b) => !b.archived);
+    },
+    enabled: authChecked,
+  });
+
+  const { data: demos = [] } = useQuery({
+    queryKey: ["explorar-demos"],
+    queryFn: async () => {
+      const all = await base44.entities.DemoCase.list("order");
+      return all.filter((d) => d.is_visible !== false && (d.demo_audio_url || d.master_audio_url));
     },
     enabled: authChecked,
   });
@@ -172,6 +182,30 @@ export default function Explorar() {
     [publicTracks, beats]
   );
 
+  // Demos del estudio: se escuchan como canciones, con su propia portada.
+  const demoItems = useMemo(
+    () =>
+      demos.map((d) => ({
+        kind: "song",
+        id: d.id,
+        data: {
+          id: d.id,
+          title: d.song || d.artist,
+          display_artist: d.artist,
+          cover_url: d.cover_url,
+          audio_file_url: d.demo_audio_url || d.master_audio_url,
+          genre: d.genre,
+          genres: d.genre ? [d.genre] : [],
+        },
+      })),
+    [demos]
+  );
+
+  const videoItems = useMemo(
+    () => items.filter((i) => i.youtube_url || i.youtube_music_url),
+    [items]
+  );
+
   const playSong = (track, queue) => {
     const list = queue && queue.length > 0 ? queue : publicTracks;
     if (playingTrack?.id === track.id) {
@@ -235,7 +269,12 @@ export default function Explorar() {
     );
   }
 
-  const hasContent = artists.length > 0 || trending || genreRows.length > 0;
+  const hasContent =
+    artists.length > 0 ||
+    Boolean(trending) ||
+    genreRows.length > 0 ||
+    demoItems.length > 0 ||
+    videoItems.length > 0;
 
   return (
     <ExplorarProvider>
@@ -352,6 +391,39 @@ export default function Explorar() {
                   onOpenSong={openSongInfo}
                 />
               ))}
+
+              {/* ── Demos del estudio ───────────────────────────────── */}
+              {demoItems.length > 0 && (
+                <MediaRow
+                  title="Demos"
+                  eyebrow="Estudio"
+                  count={demoItems.length}
+                  items={demoItems}
+                  playingTrack={playingTrack}
+                  isPlaying={isPlaying}
+                  onPlaySong={playSong}
+                  onOpenSong={openSongInfo}
+                />
+              )}
+
+              {/* ── Vídeos ──────────────────────────────────────────── */}
+              {videoItems.length > 0 && (
+                <section className="mt-12">
+                  <div
+                    className="h-px w-full"
+                    style={{
+                      background:
+                        "linear-gradient(90deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 55%, rgba(255,255,255,0))",
+                    }}
+                  />
+                  <div className="mt-6">
+                    <SectionHeading eyebrow="Vídeo" title="Vídeos de la casa" />
+                  </div>
+                  <div className="-mx-4 mt-4 sm:-mx-10 sm:px-10">
+                    <VideoRail items={videoItems} currentUser={currentUser} allItems={allCards} />
+                  </div>
+                </section>
+              )}
 
               {!hasContent && (
                 <div className="py-24 text-center">

@@ -9,6 +9,7 @@ import ArtistProfileDrawer from "@/components/dashboard/ArtistProfileDrawer";
 import BrandCampaignsSection from "@/components/dashboard/BrandCampaignsSection";
 import CatalogScreen from "@/components/catalog/CatalogScreen";
 import BeatsCatalog from "@/components/beats/BeatsCatalog";
+import CinematicOnboarding from "@/components/onboarding/CinematicOnboarding";
 import { DEFAULT_SECTION_ORDER } from "@/components/dashboard/CatalogSectionOrder";
 
 export default function ArtistDashboard() {
@@ -31,6 +32,7 @@ export default function ArtistDashboard() {
   const isReadOnly = isManager;
 
   const [authChecked, setAuthChecked] = useState(false);
+  const [onboardingDone, setOnboardingDone] = useState(false);
 
   useEffect(() => {
     base44.auth.me()
@@ -248,6 +250,30 @@ export default function ArtistDashboard() {
     );
   }
 
+
+  // Onboarding obligatorio la primera vez (nunca para vistas externas ni managers).
+  const onboardingPending =
+    !onboardingDone &&
+    !hasExternalParam &&
+    !isManager &&
+    !!currentUser &&
+    currentUser.role !== "admin" &&
+    userProfile !== undefined &&
+    (!userProfile || userProfile.onboarding_completed === false);
+
+  if (onboardingPending) {
+    return (
+      <CinematicOnboarding
+        user={currentUser}
+        profile={userProfile || null}
+        onDone={() => {
+          setOnboardingDone(true);
+          queryClient.invalidateQueries({ queryKey: ["userProfile", profileUserId] });
+          queryClient.invalidateQueries({ queryKey: ["self-artist", currentUser?.id] });
+        }}
+      />
+    );
+  }
 
   const effectiveArtist = artist || null;
   const displayName =

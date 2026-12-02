@@ -12,6 +12,15 @@ import { FILTERS, statusOf } from "./constants";
 
 const ORANGE = "#ff5833";
 
+// Une resultados de varias consultas sin duplicados.
+const mergeById = (lists) => {
+  const map = new Map();
+  lists.flat().forEach((item) => {
+    if (item?.id) map.set(item.id, item);
+  });
+  return [...map.values()];
+};
+
 export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerUserId, isReadOnly, onOpenProfile, avatarUrl }) {
   const navigate = useNavigate();
   const { playQueue, playingTrack, isPlaying, pauseTrack, resumeTrack } = useGlobalAudio();
@@ -26,33 +35,29 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
   const [newProjectIntent, setNewProjectIntent] = useState(false);
   const [infoTrack, setInfoTrack] = useState(null);
 
+  // Solo el contenido del dueño del catálogo: su usuario, su autoría o su artista.
+  // Nunca por rol ni con consultas globales.
+  const ownerScoped = async (entity) => {
+    const queries = [];
+    if (ownerUserId) {
+      queries.push(entity.filter({ owner_user_id: ownerUserId }));
+      queries.push(entity.filter({ created_by_id: ownerUserId }));
+    }
+    if (artistId) queries.push(entity.filter({ artist_id: artistId }));
+    if (queries.length === 0) return [];
+    return mergeById(await Promise.all(queries));
+  };
+
   const { data: tracks = [], refetch: refetchTracks } = useQuery({
-    queryKey: ["catalog-tracks", artistId, ownerEmail],
-    queryFn: async () => {
-      if (artistId) {
-        const byArtist = await base44.entities.Track.filter({ artist_id: artistId });
-        if (byArtist.length) return byArtist;
-      }
-      if (ownerEmail) {
-        const byOwner = await base44.entities.Track.filter({ created_by: ownerEmail });
-        return byOwner;
-      }
-      return [];
-    },
-    enabled: !!artistId || !!ownerEmail,
+    queryKey: ["catalog-tracks", artistId, ownerUserId],
+    queryFn: () => ownerScoped(base44.entities.Track),
+    enabled: !!artistId || !!ownerUserId,
   });
 
   const { data: projects = [], refetch: refetchProjects } = useQuery({
-    queryKey: ["catalog-projects", artistId, ownerEmail],
-    queryFn: async () => {
-      if (artistId) {
-        const byArtist = await base44.entities.Project.filter({ artist_id: artistId });
-        if (byArtist.length) return byArtist;
-      }
-      if (ownerEmail) return base44.entities.Project.filter({ created_by: ownerEmail });
-      return [];
-    },
-    enabled: !!artistId || !!ownerEmail,
+    queryKey: ["catalog-projects", artistId, ownerUserId],
+    queryFn: () => ownerScoped(base44.entities.Project),
+    enabled: !!artistId || !!ownerUserId,
   });
 
   const refresh = () => {
@@ -116,19 +121,28 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
 
   const handleDownload = async (track) => {
     if (!track?.audio_file_url) return;
+    const fileName = track.audio_file_name || `${track.title || "cancion"}.mp3`;
     try {
       const res = await fetch(track.audio_file_url);
+      if (!res.ok) throw new Error("download");
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = track.audio_file_name || `${track.title || "cancion"}.mp3`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => window.URL.revokeObjectURL(url), 3000);
     } catch {
-      window.open(track.audio_file_url, "_blank");
+      const a = document.createElement("a");
+      a.href = track.audio_file_url;
+      a.download = fileName;
+      a.target = "_blank";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
   };
 
@@ -141,11 +155,8 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
             Colección
           </p>
           <h1 className="mt-2 text-[26px] font-semibold leading-tight tracking-tight text-white sm:text-[32px]">
-            Library
+            Mi catálogo
           </h1>
-          <p className="mt-1.5 text-[11.5px] text-white/30">
-            {tracks.length} canciones · {albums.length} proyectos
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -193,7 +204,7 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
       </div>
 
       {/* Buscar + filtro */}
-      <div className="mt-5 flex items-center gap-2">
+      <div className="mt-4 flex items-center gap-2">
         <div className="flex flex-1 items-center gap-2 rounded-xl bg-white/[0.05] px-3.5 py-2.5">
           <Search className="h-4 w-4 text-white/30" />
           <input
@@ -252,19 +263,29 @@ export default function CatalogScreen({ artistId, artistName, ownerEmail, ownerU
       <section className="mt-7 border-t border-white/[0.06] pt-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-white">Canciones</h2>
-          {!isReadOnly && (
-            <button onClick={openCreate} className="flex items-center gap-1 text-[11px] font-medium text-white/45">
-              <Plus className="h-3.5 w-3.5" /> Crear canción
-            </button>
-          )}
         </div>
 
         {filteredTracks.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/[0.08] px-4 py-10 text-center">
-            <Music2 className="mx-auto mb-3 h-6 w-6 text-white/15" />
-            <p className="text-[13px] text-white/40">
-              {tracks.length === 0 ? "Todavía no hay canciones en tu catálogo." : "Ninguna canción coincide con el filtro."}
-            </p>
+          <div className="rounded-2xl border border-dashed border-white/[0.08] px-6 py-14 text-center">
+            <Music2 className="mx-auto mb-4 h-7 w-7 text-white/15" />
+            {tracks.length === 0 ? (
+              <>
+                <p className="text-[14px] font-medium text-white/70">Tu catálogo está vacío</p>
+                <p className="mx-auto mt-1.5 max-w-xs text-[12px] leading-relaxed text-white/30">
+                  Cuando subas tu primera canción aparecerá aquí, lista para escuchar y compartir.
+                </p>
+                {!isReadOnly && (
+                  <button
+                    onClick={openCreate}
+                    className="mt-5 rounded-full border border-white/15 px-4 py-2 text-[11px] font-semibold text-white/70 transition-colors hover:border-white/35 hover:text-white"
+                  >
+                    Subir mi primera canción
+                  </button>
+                )}
+              </>
+            ) : (
+              <p className="text-[13px] text-white/40">Ninguna canción coincide con el filtro.</p>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">

@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Music2, Compass, Library, LayoutDashboard } from "lucide-react";
+import { Disc3, Compass, LayoutDashboard } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const ACCENT = "#ff5833";
 const IDLE = "rgba(255,255,255,0.35)";
 
 /**
- * Barra inferior única de la plataforma.
- * Home · Beats · Explore · Library · Admin (solo administradores).
- * Todas las pestañas comparten tamaño de icono, espaciado e indicador activo.
+ * Barra inferior de la plataforma.
+ * Artistas: solo dos pestañas, Mi catálogo y Explorar.
+ * Administradores: añaden el acceso al panel de admin.
  */
 export default function MobileBottomNav({ artistId, isAdmin }) {
   const location = useLocation();
@@ -38,22 +38,20 @@ export default function MobileBottomNav({ artistId, isAdmin }) {
   }, []);
 
   const admin = typeof isAdmin === "boolean" ? isAdmin : session.admin;
-  const libraryHref = !session.logged
+  const catalogHref = !session.logged
     ? "/GuestCatalogPreview"
     : artistId
       ? `/ArtistDashboard?artistId=${artistId}`
       : "/ArtistDashboard";
 
   const items = [
-    { icon: Home, label: "Home", href: "/Landing", match: ["/Landing", "/"] },
-    { icon: Music2, label: "Beats", href: "/beats", match: ["/beats"] },
-    { icon: Compass, label: "Explore", href: "/Explorar", match: ["/Explorar"] },
     {
-      icon: Library,
-      label: "Library",
-      href: libraryHref,
-      match: ["/ArtistDashboard", "/GuestCatalogPreview", "/album"],
+      icon: Disc3,
+      label: "Mi catálogo",
+      href: catalogHref,
+      match: ["/ArtistDashboard", "/GuestCatalogPreview"],
     },
+    { icon: Compass, label: "Explorar", href: "/Explorar", match: ["/Explorar"] },
     ...(admin
       ? [
           {
@@ -66,10 +64,7 @@ export default function MobileBottomNav({ artistId, isAdmin }) {
       : []),
   ];
 
-  const isActive = (item) =>
-    item.match.some((m) =>
-      m === "/" ? location.pathname === "/" : location.pathname.startsWith(m)
-    );
+  const isActive = (item) => item.match.some((m) => location.pathname.startsWith(m));
 
   return (
     <nav

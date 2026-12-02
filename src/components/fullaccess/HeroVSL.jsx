@@ -155,7 +155,7 @@ export default function HeroVSL({ settings, unlocked, onUnlock, onOpenForm, susp
             <video
               ref={previewRef}
               src={previewUrl}
-              poster={poster || undefined}
+              poster={settings.hero_image_url || poster || undefined}
               autoPlay
               muted
               loop
