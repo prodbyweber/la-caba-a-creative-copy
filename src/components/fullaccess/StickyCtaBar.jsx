@@ -12,6 +12,19 @@ const prefersReduced = () =>
 export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClick }) {
   const [visible, setVisible] = useState(false);
   const [bannerHeight, setBannerHeight] = useState(0);
+  const [atEnd, setAtEnd] = useState(false);
+
+  // Junto al botón del cierre la pastilla desaparece: nunca dos botones iguales.
+  useEffect(() => {
+    const target = document.getElementById("end-cta");
+    if (!target) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setAtEnd(entry.isIntersecting),
+      { threshold: 0.5 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -56,7 +69,7 @@ export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClic
     };
   }, []);
 
-  const active = visible;
+  const active = visible && !atEnd;
 
   return (
     <div
@@ -71,7 +84,7 @@ export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClic
         tabIndex={active ? 0 : -1}
         onClick={unlocked ? onOpenForm : onLockedClick}
       >
-        Envía tu proyecto
+        Enviar mi proyecto
         {unlocked ? <ArrowRight size={17} /> : <Lock size={15} />}
       </button>
     </div>

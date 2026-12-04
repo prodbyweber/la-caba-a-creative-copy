@@ -5,7 +5,11 @@ import { ArrowRight, Lock } from "lucide-react";
 export default function UnlockModule({ progress, unlocked, pulse, onOpenForm, onLockedClick }) {
   return (
     <div className="fa-unlockmod">
-      <p className="fa-unlockmod__hint">Mira el vídeo y envía tu proyecto</p>
+      <p className="fa-unlockmod__hint">
+        {unlocked
+          ? "Ya puedes enviar tu proyecto"
+          : "Al terminar el vídeo se desbloquea el envío de tu proyecto"}
+      </p>
 
       <div className="fa-progress" aria-hidden="true">
         <span
@@ -20,7 +24,7 @@ export default function UnlockModule({ progress, unlocked, pulse, onOpenForm, on
         aria-disabled={!unlocked}
         onClick={unlocked ? onOpenForm : onLockedClick}
       >
-        Envía tu proyecto
+        Enviar mi proyecto
         {unlocked ? <ArrowRight size={17} /> : <Lock size={15} />}
       </button>
     </div>

@@ -172,19 +172,15 @@ export default function Start() {
         <footer className="fa-wrap">
           <div className="fa-endcta">
             <button
+              id="end-cta"
               type="button"
               className={`fa-cta${unlocked ? " is-open" : ""}`}
               aria-disabled={!unlocked}
               onClick={unlocked ? openBrief : scrollToVideo}
             >
-              Envía tu proyecto
+              Enviar mi proyecto
               {unlocked ? <ArrowRight size={17} /> : <Lock size={15} />}
             </button>
-          </div>
-
-          <div className="fa-foot">
-            <span>Cabaña Creative · Madrid</span>
-            <span>Full Access · Programa de desarrollo artístico</span>
           </div>
         </footer>
       </Zone>

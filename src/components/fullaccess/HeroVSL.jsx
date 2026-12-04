@@ -76,6 +76,9 @@ export default function HeroVSL({
   const playing = hasVimeo ? vimeo.playing : previewPlaying;
   const progress = hasVimeo ? vimeo.progress : previewProgress;
   const started = hasVimeo && vimeo.started;
+  // El texto solo se ve antes de empezar y cuando el vídeo ha terminado.
+  // En pausa se queda únicamente el icono de play.
+  const introVisible = hasVimeo ? !vimeo.started : !previewStarted;
 
   useEffect(() => {
     if (onPlayingChange) onPlayingChange(playing);
@@ -267,7 +270,7 @@ export default function HeroVSL({
           <span className={`fa-cover__vignette${playing ? " is-hidden" : ""}`} aria-hidden="true" />
         </div>
 
-        <div className={`fa-cover__content${playing ? " is-hidden" : ""}`}>
+        <div className={`fa-cover__content${introVisible ? "" : " is-hidden"}`}>
           <div className="fa-wrap">
             <div className="fa-cover__text">
               <h1 className="fa-display fa-cover__title">{settings.hero_title}</h1>
