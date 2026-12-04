@@ -118,6 +118,43 @@
       },
       "description": "URLs de logos de marcas"
     },
+    "brand_logos_layout": {
+      "type": "array",
+      "description": "Posici\u00f3n y tama\u00f1o de cada logo en el \u00e1rea de colaboraciones (porcentajes del \u00e1rea)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL del logo al que corresponde la posici\u00f3n"
+          },
+          "dx": {
+            "type": "number",
+            "description": "Centro horizontal en escritorio (%)"
+          },
+          "dy": {
+            "type": "number",
+            "description": "Centro vertical en escritorio (%)"
+          },
+          "dw": {
+            "type": "number",
+            "description": "Ancho en escritorio (%)"
+          },
+          "mx": {
+            "type": "number",
+            "description": "Centro horizontal en m\u00f3vil (%)"
+          },
+          "my": {
+            "type": "number",
+            "description": "Centro vertical en m\u00f3vil (%)"
+          },
+          "mw": {
+            "type": "number",
+            "description": "Ancho en m\u00f3vil (%)"
+          }
+        }
+      }
+    },
     "testimonials": {
       "type": "array",
       "items": {
