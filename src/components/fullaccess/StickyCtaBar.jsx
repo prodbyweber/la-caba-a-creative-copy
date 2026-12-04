@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Lock } from "lucide-react";
 
-const SHOW_AT = 0.7;
+const SHOW_AT = 0.8;
 const HIDE_AT = 0.5;
 
 const prefersReduced = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** CTA fija inferior: aparece al 70 % de la página y solo se oculta por debajo del 50 %. */
+/** CTA fija inferior: aparece al 80 % de la página y solo se oculta por debajo del 50 %. */
 export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClick }) {
   const [visible, setVisible] = useState(false);
   const [bannerHeight, setBannerHeight] = useState(0);

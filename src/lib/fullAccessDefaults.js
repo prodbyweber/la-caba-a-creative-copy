@@ -21,17 +21,23 @@ export const FA_DEFAULTS = {
   stats_intro:
     "Music Producer · Songwriter · Creative Director · Founder of Cabaña Creative.",
   artists_eyebrow: "Respaldo",
-  artists_title: "Artistas que confiaron en nosotros.",
+  artists_title: "Artistas que han confiado en mí",
+  artists_subtitle: "Del primer demo al master final",
   demo_eyebrow: "Demo & Master",
+  brands_title: "Colaboraciones",
   collabs_title: "Marcas con las que he colaborado",
+  behind_title: "Quién está detrás",
+  behind_bio:
+    "Cada canción cuenta una historia. Soy Santiago Weber, productor musical, compositor y artista radicado en Madrid. Trabajo el storytelling, el songwriting, la dirección creativa y la estrategia de lanzamiento. Mi especialidad es la música urbana y la fusión de géneros: afrobeat, pop, trap, R&B, house y reggaetón. Acompaño a cada artista desde la primera idea hasta el lanzamiento.",
   demo_title: "Del demo al master",
   demo_subtitle: "Escucha cómo una idea se convierte en una producción terminada.",
-  projects_title: "Trabajos seleccionados",
+  testimonials_title: "Experiencias que dejan huella",
+  testimonials_subtitle: "Lo que dicen los artistas",
+  projects_title: "Selected Projects",
   projects_subtitle:
     "Una selección de proyectos en los que he participado desde la producción musical y la composición.",
-  method_title: "Las tres etapas de Cabaña Full Access",
-  method_subtitle:
-    "Una experiencia de desarrollo artístico para explorar tu sonido, descubrir tu identidad y lanzar tu catálogo.",
+  method_title: "Cómo trabajo contigo",
+  method_subtitle: "Tres etapas, de tu sonido a tu lanzamiento",
   form_intro:
     "Tu proyecto merece una dirección propia. El siguiente paso es conocer tu música.",
   booking_duration: 30,

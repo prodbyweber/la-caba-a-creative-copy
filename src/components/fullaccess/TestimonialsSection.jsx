@@ -5,7 +5,11 @@ import TestimonialCard from "@/components/fullaccess/TestimonialCard";
 const PER_ROUND = 3;
 
 /** Testimonios estilo Netflix: carrusel horizontal que avanza de 3 en 3. */
-export default function TestimonialsSection({ items = [] }) {
+export default function TestimonialsSection({
+  items = [],
+  title = "Experiencias que dejan huella",
+  subtitle = "Lo que dicen los artistas",
+}) {
   const railRef = useRef(null);
   const list = items.filter((item) => item.is_visible !== false && item.video_url);
 
@@ -28,8 +32,8 @@ export default function TestimonialsSection({ items = [] }) {
         <div className="fa-testis__wrap">
           <div className="fa-testis__head">
             <div>
-              <h2 className="fa-display fa-h2 fa-testis__title">Experiencias que dejan huella</h2>
-              <p className="fa-testis__sub">Lo que dicen los artistas</p>
+              <h2 className="fa-display fa-h2 fa-testis__title">{title}</h2>
+              <p className="fa-testis__sub">{subtitle}</p>
             </div>
             <div className="fa-testis__nav">
               <button

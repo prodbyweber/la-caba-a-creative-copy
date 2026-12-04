@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import SettingsPanel from "@/components/fullaccess/admin/SettingsPanel";
 import ListPanel from "@/components/fullaccess/admin/ListPanel";
+import StagesPanel from "@/components/fullaccess/admin/StagesPanel";
 import SortablePanel from "@/components/fullaccess/admin/SortablePanel";
 import SectionOrderPanel from "@/components/fullaccess/admin/SectionOrderPanel";
 import PodcastPanel from "@/components/fullaccess/admin/PodcastPanel";
@@ -112,26 +113,7 @@ export default function FullAccessAdmin() {
             />
           )}
 
-          {tab === "etapas" && (
-            <ListPanel
-              title="Metodología"
-              description="Cada etapa con su número, titular, puntos y resultado."
-              entity="FullAccessStage"
-              defaults={{ num: "", title: "", items: [], order: 0, is_visible: true }}
-              fields={[
-                { key: "num", label: "Número" },
-                { key: "key", label: "Identificador (explorar / descubrir / lanzar)" },
-                { key: "title", label: "Titular", wide: true },
-                { key: "text", label: "Descripción", type: "textarea", wide: true },
-                { key: "items", label: "Puntos (separados por coma)", type: "list", wide: true },
-                { key: "result", label: "Resultado", type: "textarea", wide: true },
-                { key: "video_url", label: "Vídeo en loop", wide: true },
-                { key: "image_url", label: "Imagen o póster", wide: true },
-                { key: "order", label: "Orden", type: "number" },
-                { key: "is_visible", label: "Visible", type: "bool" },
-              ]}
-            />
-          )}
+          {tab === "etapas" && <StagesPanel />}
 
           {tab === "artistas" && (
             <SortablePanel

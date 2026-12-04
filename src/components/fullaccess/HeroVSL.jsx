@@ -30,8 +30,14 @@ const EMBED = {
   transparent: "0",
 };
 
-// El CTA se abre al 65 % del vídeo visto.
-const UNLOCK_RATIO = 0.65;
+// El CTA se abre en el segundo configurado (4:09 por defecto).
+// La barra de carga recorre el vídeo completo (4:22).
+const DEFAULT_UNLOCK_SECONDS = 249;
+
+const unlockAt = (settings) => {
+  const value = Number(settings?.unlock_seconds);
+  return value > 0 ? value : DEFAULT_UNLOCK_SECONDS;
+};
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
@@ -64,6 +70,7 @@ export default function HeroVSL({
   const hasVimeo = Boolean(settings.vimeo_url);
   const previewUrl = settings.preview_video_url || "";
   const previewMode = !hasVimeo && Boolean(previewUrl) && !previewFailed;
+  const unlockSeconds = unlockAt(settings);
   const reduce = reducedMotion();
 
   const { ratio, ratioValue } = useVimeoThumb(
@@ -120,10 +127,12 @@ export default function HeroVSL({
   const handleTimeUpdate = (event) => {
     if (!previewStartedRef.current) return;
     const el = event.currentTarget;
-    if (!el.duration) return;
-    const value = Math.min(1, el.currentTime / el.duration);
-    setPreviewProgress(value);
-    if (value >= UNLOCK_RATIO && !unlockedRef.current) onUnlock();
+    const total = el.duration || 0;
+    if (!total) return;
+    // La barra avanza durante todo el vídeo.
+    setPreviewProgress(Math.min(1, el.currentTime / total));
+    // El botón se abre exactamente en el segundo configurado.
+    if (el.currentTime >= Math.min(unlockSeconds, total) && !unlockedRef.current) onUnlock();
   };
 
   const handlePreviewPlay = () => {
@@ -140,6 +149,7 @@ export default function HeroVSL({
     setPreviewPlaying(false);
     setPreviewStarted(false);
     setPreviewProgress(1);
+    if (!unlockedRef.current) onUnlock();
     if (el) {
       el.muted = true;
       el.loop = true;

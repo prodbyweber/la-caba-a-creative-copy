@@ -8,15 +8,19 @@ import { projectCover } from "@/lib/fullAccess";
 const DESCRIPTION =
   "Una selección de proyectos en los que he participado desde la producción musical y la composición.";
 
-export default function SelectedProjects({ projects }) {
+export default function SelectedProjects({
+  projects,
+  title = "Selected Projects",
+  subtitle = DESCRIPTION,
+}) {
   const [open, setOpen] = useState(null);
 
   return (
     <section className="fa-block" id="proyectos">
       <div className="fa-wrap">
         <div className="fa-sec-head">
-          <h2 className="fa-display fa-h2">Selected Projects</h2>
-          <p className="fa-lead">{DESCRIPTION}</p>
+          <h2 className="fa-display fa-h2">{title}</h2>
+          <p className="fa-lead">{subtitle}</p>
         </div>
 
         <div className="fa-projects">

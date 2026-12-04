@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { loadVimeoPlayer } from "@/lib/vimeoPlayer";
 import { claimPlayback, releasePlayback } from "@/lib/videoBus";
 
-// El CTA se abre al 65 % del vídeo visto.
-const UNLOCK_RATIO = 0.65;
+// El CTA se abre en el segundo configurado (4:09 por defecto) y la barra
+// recorre el vídeo completo (4:22).
+const DEFAULT_UNLOCK_SECONDS = 249;
 const JUMP_TOLERANCE = 1.5;
 const PLAYER_ID = "vsl";
 
@@ -38,6 +39,9 @@ export default function useVimeoPlayer({ settings, unlocked, onUnlock, suspended
   const immersiveRef = useRef(false);
   const endedRef = useRef(() => {});
   const markRef = useRef(() => {});
+
+  const unlockSeconds =
+    Number(settings?.unlock_seconds) > 0 ? Number(settings.unlock_seconds) : DEFAULT_UNLOCK_SECONDS;
 
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -223,9 +227,10 @@ export default function useVimeoPlayer({ settings, unlocked, onUnlock, suspended
             }
             if (now > maxRef.current) maxRef.current = now;
 
-            const point = duration > 0 ? duration * UNLOCK_RATIO : 0;
-            if (point > 0) setProgress(Math.min(1, now / point));
-            if (point > 0 && now >= point) markRef.current();
+            if (duration > 0) {
+              setProgress(Math.min(1, now / duration));
+              if (now >= Math.min(unlockSeconds, duration)) markRef.current();
+            }
           });
 
           // Solo cuando el vídeo empieza de verdad se descubre el reproductor.

@@ -31,8 +31,19 @@ const FIELDS = [
   { key: "gate_text", label: "Texto de la captura", wide: true },
   { key: "stats_title", label: "Título de trayectoria" },
   { key: "stats_intro", label: "Descripción de trayectoria", wide: true },
+  { key: "brands_title", label: "Título de colaboraciones (logos)" },
+  { key: "behind_title", label: "Título de quién está detrás" },
+  {
+    key: "behind_bio",
+    label: "Biografía de quién está detrás",
+    type: "textarea",
+    wide: true,
+  },
   { key: "artists_eyebrow", label: "Antetítulo de artistas" },
   { key: "artists_title", label: "Titular de artistas", wide: true },
+  { key: "artists_subtitle", label: "Subtítulo de artistas", wide: true },
+  { key: "testimonials_title", label: "Título de experiencias" },
+  { key: "testimonials_subtitle", label: "Subtítulo de experiencias", wide: true },
   {
     key: "artists_autoplay",
     label: "Avance automático del carrusel de artistas",
@@ -133,6 +144,13 @@ export default function SettingsPanel() {
                 value={settings[field.key]}
                 onChange={(next) => setSettings({ ...settings, [field.key]: next })}
                 hint={field.hint}
+              />
+            ) : field.type === "textarea" ? (
+              <textarea
+                rows={4}
+                value={settings[field.key] ?? ""}
+                onChange={(e) => setSettings({ ...settings, [field.key]: e.target.value })}
+                className="w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-[#ff5833]"
               />
             ) : field.type === "bool" ? (
               <label className="flex items-center gap-2 rounded-md border border-white/10 bg-black/40 px-3 py-2 text-sm text-white">

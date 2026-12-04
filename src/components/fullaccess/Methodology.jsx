@@ -1,21 +1,45 @@
 import React from "react";
 import MethodologyStage from "@/components/fullaccess/MethodologyStage";
-import { METHOD_STAGES, METHOD_TITLE, METHOD_SUBTITLE } from "@/lib/methodologyStages";
+import { METHOD_STAGES } from "@/lib/methodologyStages";
 
-export default function Methodology({ settings = {} }) {
+/**
+ * Mezcla el contenido editable desde el panel (FullAccessStage) con el diseño
+ * de cada etapa: el texto y los chips vienen de la base de datos y la parte
+ * visual (géneros, vídeo del estudio) se mantiene por el identificador.
+ */
+const buildStages = (saved = []) => {
+  if (!saved.length) return METHOD_STAGES;
+  return saved.map((stage, index) => {
+    const design =
+      METHOD_STAGES.find(
+        (item) => item.key.toLowerCase() === String(stage.key || "").toLowerCase()
+      ) ||
+      METHOD_STAGES[index] ||
+      {};
+    return {
+      ...design,
+      num: stage.num || design.num || String(index + 1).padStart(2, "0"),
+      title: stage.title || design.title,
+      text: stage.text || design.text,
+      items: stage.items?.length ? stage.items : design.items,
+    };
+  });
+};
+
+export default function Methodology({ settings = {}, stages = [] }) {
   return (
     <section className="fa-method" id="metodologia">
       <div className="fa-wrap">
         <div className="fa-sec-head">
           <span className="fa-eyebrow">Workflow</span>
-          <h2 className="fa-display fa-h2">{METHOD_TITLE}</h2>
-          <p className="fa-lead">{METHOD_SUBTITLE}</p>
+          <h2 className="fa-display fa-h2">{settings.method_title}</h2>
+          <p className="fa-lead">{settings.method_subtitle}</p>
         </div>
 
         <div className="fa-mstages">
-          {METHOD_STAGES.map((stage) => (
+          {buildStages(stages).map((stage, index) => (
             <MethodologyStage
-              key={stage.num}
+              key={`${stage.num}-${index}`}
               stage={stage}
               studioUrl={settings.studio_video_url}
             />

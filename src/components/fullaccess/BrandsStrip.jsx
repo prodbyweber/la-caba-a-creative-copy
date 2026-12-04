@@ -14,7 +14,7 @@ const logoAlt = (url, index) => {
 };
 
 /** Colaboraciones: una fila grande en escritorio y carrusel deslizable en móvil. */
-export default function BrandsStrip() {
+export default function BrandsStrip({ title = "Colaboraciones" }) {
   const { data: logos = [] } = useQuery({
     queryKey: ["landing-brand-logos"],
     queryFn: async () => {
@@ -33,7 +33,7 @@ export default function BrandsStrip() {
     <section className="fa-brands" aria-labelledby="colaboraciones-title">
       <div className="fa-wrap">
         <h2 className="fa-brands__label" id="colaboraciones-title">
-          Colaboraciones
+          {title}
         </h2>
       </div>
 

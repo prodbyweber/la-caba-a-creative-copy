@@ -35,7 +35,7 @@ const Zone = ({ tone, children }) => (
 );
 
 export default function Start() {
-  const { settings, projects, demos, artists, podcast, testimonials, loading } =
+  const { settings, projects, demos, artists, podcast, testimonials, stages, loading } =
     useFullAccessContent();
   const navigate = useNavigate();
 
@@ -139,33 +139,46 @@ export default function Start() {
       </Zone>
 
       <Zone tone="clean">
-        <BrandsStrip />
+        <BrandsStrip title={settings.brands_title} />
       </Zone>
 
       <Zone tone="mid">
-        <BehindSection photoUrl={santiagoPhoto} podcast={podcast} />
+        <BehindSection
+          photoUrl={santiagoPhoto}
+          podcast={podcast}
+          title={settings.behind_title}
+          bio={settings.behind_bio}
+        />
       </Zone>
 
       <Zone tone="impact">
-        <Methodology settings={settings} />
+        <Methodology settings={settings} stages={stages} />
       </Zone>
 
       <Zone tone="clean">
         <ArtistsCarousel
           artists={artists}
           settings={settings}
-          title="Artistas que han confiado en mí"
-          subtitle="Del primer demo al master final"
+          title={settings.artists_title}
+          subtitle={settings.artists_subtitle}
         />
         <DemoMasterSection demos={demos} />
       </Zone>
 
       <Zone tone="mid">
-        <TestimonialsSection items={testimonials} />
+        <TestimonialsSection
+          items={testimonials}
+          title={settings.testimonials_title}
+          subtitle={settings.testimonials_subtitle}
+        />
       </Zone>
 
       <Zone tone="mid">
-        <SelectedProjects projects={projects} />
+        <SelectedProjects
+          projects={projects}
+          title={settings.projects_title}
+          subtitle={settings.projects_subtitle}
+        />
       </Zone>
 
       <Zone tone="impact">
