@@ -4,7 +4,7 @@ import useVimeoThumb from "@/hooks/useVimeoThumb";
 import useInlinePlayer from "@/hooks/useInlinePlayer";
 import { parseVideoSource } from "@/lib/videoEmbed";
 
-/** Podcast: portada cinematográfica con play, vídeo 16:9 sin controles y créditos. */
+/** Podcast: portada cinematográfica con play y vídeo 16:9 sin controles. */
 export default function PodcastSection({ podcast }) {
   const source = parseVideoSource(podcast.video_url);
   const vimeoForThumb = !podcast.cover_url && source?.kind === "vimeo" ? podcast.video_url : "";
@@ -29,7 +29,7 @@ export default function PodcastSection({ podcast }) {
     <section className="fa-block fa-podcast" id="podcast">
       <div className="fa-wrap">
         <div className="fa-podcast__head">
-          <h2 className="fa-display fa-h2">{podcast.title}</h2>
+          <h3 className="fa-display fa-h3">{podcast.title}</h3>
           {podcast.description ? <p className="fa-lead">{podcast.description}</p> : null}
         </div>
 
@@ -72,9 +72,15 @@ export default function PodcastSection({ podcast }) {
               type="button"
               className="fa-podcast__cover"
               onClick={play}
-              aria-label="Reproducir el vídeo del podcast"
+              aria-label={`Reproducir el vídeo del podcast ${podcast.title || ""}`.trim()}
             >
-              {poster ? <img src={poster} alt="" loading="lazy" /> : null}
+              {poster ? (
+                <img
+                  src={poster}
+                  alt={podcast.title ? `Vídeo del podcast ${podcast.title}` : ""}
+                  loading="lazy"
+                />
+              ) : null}
               <span className="fa-podcast__veil" aria-hidden="true" />
               <span className="fa-glass fa-podcast__play" aria-hidden="true">
                 <Play size={26} fill="currentColor" strokeWidth={0} />
@@ -82,23 +88,6 @@ export default function PodcastSection({ podcast }) {
             </button>
           )}
         </div>
-
-        {podcast.credits || podcast.logo_jbl_url || podcast.logo_academy_url ? (
-          <p className="fa-podcast__credits">
-            {podcast.credits ? <span>{podcast.credits}</span> : null}
-            {podcast.logo_jbl_url ? (
-              <img className="fa-podcast__logo" src={podcast.logo_jbl_url} alt="JBL" loading="lazy" />
-            ) : null}
-            {podcast.logo_academy_url ? (
-              <img
-                className="fa-podcast__logo"
-                src={podcast.logo_academy_url}
-                alt="Martin Garrix Academy"
-                loading="lazy"
-              />
-            ) : null}
-          </p>
-        ) : null}
       </div>
     </section>
   );

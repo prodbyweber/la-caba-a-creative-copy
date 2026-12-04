@@ -26,7 +26,6 @@ const FIELDS = [
     wide: true,
     hint: "Etapa Descubrir",
   },
-  { key: "unlock_seconds", label: "Segundo de desbloqueo del CTA", type: "number" },
   { key: "gate_seconds", label: "Segundo de la captura", type: "number" },
   { key: "gate_title", label: "Título de la captura" },
   { key: "gate_text", label: "Texto de la captura", wide: true },

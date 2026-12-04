@@ -30,32 +30,56 @@ const EMBED = {
   transparent: "0",
 };
 
+// El CTA se abre al 65 % del vídeo visto.
+const UNLOCK_RATIO = 0.65;
+
 const reducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function HeroVSL({ settings, unlocked, onUnlock, onOpenForm, suspended }) {
+export default function HeroVSL({
+  settings,
+  unlocked,
+  pulse,
+  onUnlock,
+  onOpenForm,
+  onLockedClick,
+  onPlayingChange,
+  suspended,
+}) {
   const previewRef = useRef(null);
   const [previewFailed, setPreviewFailed] = useState(false);
+  const [previewStarted, setPreviewStarted] = useState(false);
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+  const [previewProgress, setPreviewProgress] = useState(0);
   const [viewport, setViewport] = useState(0);
 
-  const { poster, ratio, ratioValue } = useVimeoThumb(
-    settings.vimeo_url,
+  const unlockedRef = useRef(unlocked);
+  unlockedRef.current = unlocked;
+
+  // Ref sincronizada: el evento play llega antes de que React repinte el estado.
+  const previewStartedRef = useRef(false);
+
+  // Sin VSL configurado, el vídeo de portada es el vídeo que se ve y se escucha.
+  const hasVimeo = Boolean(settings.vimeo_url);
+  const previewUrl = settings.preview_video_url || "";
+  const previewMode = !hasVimeo && Boolean(previewUrl) && !previewFailed;
+  const reduce = reducedMotion();
+
+  const { ratio, ratioValue } = useVimeoThumb(
+    hasVimeo ? settings.vimeo_url : "",
     settings.vimeo_poster_url || settings.hero_image_url
   );
-  const {
-    wrapperRef,
-    iframeRef,
-    started,
-    playing,
-    loading,
-    progress,
-    immersive,
-    isFullscreen,
-    activate,
-    togglePlay,
-    toggleFullscreen,
-  } = useVimeoPlayer({ settings, unlocked, onUnlock, suspended });
+
+  const vimeo = useVimeoPlayer({ settings, unlocked, onUnlock, suspended });
+
+  const playing = hasVimeo ? vimeo.playing : previewPlaying;
+  const progress = hasVimeo ? vimeo.progress : previewProgress;
+  const started = hasVimeo && vimeo.started;
+
+  useEffect(() => {
+    if (onPlayingChange) onPlayingChange(playing);
+  }, [playing, onPlayingChange]);
 
   // Altura real del vídeo: ancho de la ventana dividido por su relación de aspecto.
   useEffect(() => {
@@ -69,17 +93,12 @@ export default function HeroVSL({ settings, unlocked, onUnlock, onOpenForm, susp
     };
   }, []);
 
-  const previewUrl = settings.preview_video_url || "";
-  const showPreview = Boolean(previewUrl) && !previewFailed && !reducedMotion();
   const videoHeight = viewport && ratioValue ? `${Math.round(viewport / ratioValue)}px` : "56.25vw";
 
+  // Portada en bucle silencioso: solo suena si el visitante pulsa play.
   useEffect(() => {
     const el = previewRef.current;
-    if (!el) return undefined;
-    if (started || !showPreview) {
-      el.pause();
-      return undefined;
-    }
+    if (!el || !previewMode || previewStarted) return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) el.play().catch(() => {});
@@ -90,9 +109,85 @@ export default function HeroVSL({ settings, unlocked, onUnlock, onOpenForm, susp
     observer.observe(el);
     return () => {
       observer.disconnect();
-      el.pause();
+      // Solo detiene el bucle de ambiente, nunca la reproducción del visitante.
+      if (!previewStartedRef.current) el.pause();
     };
-  }, [started, showPreview]);
+  }, [previewMode, previewStarted]);
+
+  const handleTimeUpdate = (event) => {
+    if (!previewStartedRef.current) return;
+    const el = event.currentTarget;
+    if (!el.duration) return;
+    const value = Math.min(1, el.currentTime / el.duration);
+    setPreviewProgress(value);
+    if (value >= UNLOCK_RATIO && !unlockedRef.current) onUnlock();
+  };
+
+  const handlePreviewPlay = () => {
+    if (previewStartedRef.current) setPreviewPlaying(true);
+  };
+
+  const handlePreviewPause = () => {
+    if (previewStartedRef.current) setPreviewPlaying(false);
+  };
+
+  const handlePreviewEnded = () => {
+    const el = previewRef.current;
+    previewStartedRef.current = false;
+    setPreviewPlaying(false);
+    setPreviewStarted(false);
+    setPreviewProgress(1);
+    if (el) {
+      el.muted = true;
+      el.loop = true;
+      try {
+        el.currentTime = 0;
+      } catch {
+        /* noop */
+      }
+      el.play().catch(() => {});
+    }
+  };
+
+  // Primer fotograma visible aunque el vídeo no arranque solo.
+  const handlePreviewMeta = (event) => {
+    const el = event.currentTarget;
+    if (previewStarted || el.currentTime > 0.05) return;
+    try {
+      el.currentTime = 0.05;
+    } catch {
+      /* noop */
+    }
+  };
+
+  const startPreview = () => {
+    const el = previewRef.current;
+    if (!el) return;
+    el.loop = false;
+    el.muted = false;
+    el.volume = 1;
+    try {
+      el.currentTime = 0;
+    } catch {
+      /* noop */
+    }
+    previewStartedRef.current = true;
+    setPreviewStarted(true);
+    setPreviewPlaying(true);
+    el.play().catch(() => setPreviewPlaying(false));
+  };
+
+  const resumePreview = () => {
+    const el = previewRef.current;
+    if (!el) return;
+    el.play()
+      .then(() => setPreviewPlaying(true))
+      .catch(() => setPreviewPlaying(false));
+  };
+
+  const pausePreview = () => {
+    previewRef.current?.pause();
+  };
 
   return (
     <section className="fa-hero">
@@ -101,75 +196,78 @@ export default function HeroVSL({ settings, unlocked, onUnlock, onOpenForm, susp
         style={{ "--vsl-ratio": ratio, "--video-h": videoHeight }}
         onContextMenu={(event) => event.preventDefault()}
       >
-        <div
-          ref={wrapperRef}
-          className={`fa-cover__frame${immersive ? " is-immersive" : ""}`}
-        >
-          <iframe
-            ref={iframeRef}
-            className="fa-cover__vsl"
-            src={vimeoEmbedUrl(settings.vimeo_url, EMBED)}
-            title="Cabaña Full Access"
-            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+        {hasVimeo ? (
+          <div
+            ref={vimeo.wrapperRef}
+            className={`fa-cover__frame${vimeo.immersive ? " is-immersive" : ""}`}
+          >
+            <iframe
+              ref={vimeo.iframeRef}
+              className="fa-cover__vsl"
+              src={vimeoEmbedUrl(settings.vimeo_url, EMBED)}
+              title="Cabaña Full Access"
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
 
-          {started ? (
-            <>
-              {/* Escudo transparente: cualquier clic o toque pausa o reanuda. */}
-              <button
-                type="button"
-                className="fa-cover__tap"
-                onClick={togglePlay}
-                aria-label={playing ? "Pausar el vídeo" : "Reproducir el vídeo"}
-              />
-
-              {!playing ? (
+            {vimeo.started ? (
+              <>
                 <button
                   type="button"
-                  className="fa-glass fa-cover__play"
-                  onClick={togglePlay}
-                  aria-label="Reproducir el vídeo"
-                >
-                  <Play size={26} fill="currentColor" strokeWidth={0} />
-                </button>
-              ) : null}
+                  className="fa-cover__tap"
+                  onClick={vimeo.togglePlay}
+                  aria-label={vimeo.playing ? "Pausar el vídeo" : "Reproducir el vídeo"}
+                />
 
-              <div className="fa-cover__tools">
-                <button
-                  type="button"
-                  className="fa-glass fa-glass--sm"
-                  onClick={toggleFullscreen}
-                  aria-label={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
-                >
-                  {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                </button>
-              </div>
-            </>
-          ) : null}
-        </div>
+                {!vimeo.playing ? (
+                  <button
+                    type="button"
+                    className="fa-glass fa-cover__play"
+                    onClick={vimeo.togglePlay}
+                    aria-label="Reproducir el vídeo"
+                  >
+                    <Play size={26} fill="currentColor" strokeWidth={0} />
+                  </button>
+                ) : null}
+
+                <div className="fa-cover__tools">
+                  <button
+                    type="button"
+                    className="fa-glass fa-glass--sm"
+                    onClick={vimeo.toggleFullscreen}
+                    aria-label={vimeo.isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+                  >
+                    {vimeo.isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                  </button>
+                </div>
+              </>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className={`fa-cover__media${started ? " is-hidden" : ""}`} aria-hidden={started}>
-          {showPreview ? (
+          {previewUrl && !previewFailed ? (
             <video
               ref={previewRef}
               src={previewUrl}
-              poster={settings.hero_image_url || poster || undefined}
-              autoPlay
+              autoPlay={!reduce}
               muted
               loop
               playsInline
               preload="auto"
+              onLoadedMetadata={handlePreviewMeta}
+              onTimeUpdate={handleTimeUpdate}
+              onPlay={handlePreviewPlay}
+              onPause={handlePreviewPause}
+              onEnded={handlePreviewEnded}
               onError={() => setPreviewFailed(true)}
             />
-          ) : poster ? (
-            <img src={poster} alt="" />
           ) : null}
-          <span className="fa-cover__vignette" aria-hidden="true" />
+          <span className={`fa-cover__vignette${playing ? " is-hidden" : ""}`} aria-hidden="true" />
         </div>
 
-        <div className={`fa-cover__content${started ? " is-hidden" : ""}`}>
+        <div className={`fa-cover__content${playing ? " is-hidden" : ""}`}>
           <div className="fa-wrap">
             <div className="fa-cover__text">
               <h1 className="fa-display fa-cover__title">{settings.hero_title}</h1>
@@ -178,14 +276,36 @@ export default function HeroVSL({ settings, unlocked, onUnlock, onOpenForm, susp
           </div>
         </div>
 
-        {!started ? (
+        {previewMode ? (
+          <>
+            {previewPlaying ? (
+              <button
+                type="button"
+                className="fa-cover__tap"
+                onClick={pausePreview}
+                aria-label="Pausar el vídeo"
+              />
+            ) : (
+              <button
+                type="button"
+                className="fa-glass fa-cover__play"
+                onClick={previewStarted ? resumePreview : startPreview}
+                aria-label="Reproducir el vídeo"
+              >
+                <Play size={28} fill="currentColor" strokeWidth={0} />
+              </button>
+            )}
+          </>
+        ) : null}
+
+        {hasVimeo && !vimeo.started ? (
           <button
             type="button"
             className="fa-glass fa-cover__play"
-            onClick={activate}
+            onClick={vimeo.activate}
             aria-label="Reproducir el vídeo"
           >
-            {loading ? (
+            {vimeo.loading ? (
               <Loader2 className="fa-spin" size={26} />
             ) : (
               <Play size={28} fill="currentColor" strokeWidth={0} />
@@ -194,7 +314,13 @@ export default function HeroVSL({ settings, unlocked, onUnlock, onOpenForm, susp
         ) : null}
       </div>
 
-      <UnlockModule progress={progress} unlocked={unlocked} onOpenForm={onOpenForm} />
+      <UnlockModule
+        progress={progress}
+        unlocked={unlocked}
+        pulse={pulse}
+        onOpenForm={onOpenForm}
+        onLockedClick={onLockedClick}
+      />
     </section>
   );
 }

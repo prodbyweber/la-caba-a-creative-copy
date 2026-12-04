@@ -2,7 +2,18 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 
-/** "Con quienes hemos colaborado": mismos logos que /landing, a color y sin pausas. */
+/** Nombres conocidos de los logos para que el alt sea descriptivo. */
+const KNOWN = [
+  { match: /jbl/i, name: "JBL" },
+  { match: /wmusic|warner/i, name: "Warner Music Spain" },
+];
+
+const logoAlt = (url, index) => {
+  const known = KNOWN.find((item) => item.match.test(url));
+  return known ? `Logo de ${known.name}` : `Logo de una marca colaboradora (${index + 1})`;
+};
+
+/** Colaboraciones: una fila grande en escritorio y carrusel deslizable en móvil. */
 export default function BrandsStrip() {
   const { data: logos = [] } = useQuery({
     queryKey: ["landing-brand-logos"],
@@ -13,30 +24,25 @@ export default function BrandsStrip() {
     staleTime: 60000,
   });
 
-  if (!logos.length) return null;
+  // Sin duplicados: cada logo se pinta una sola vez.
+  const unique = Array.from(new Set(logos.filter(Boolean)));
+
+  if (!unique.length) return null;
 
   return (
-    <section className="fa-brands" aria-label="Marcas colaboradoras">
+    <section className="fa-brands" aria-labelledby="colaboraciones-title">
       <div className="fa-wrap">
-        <span className="fa-brands__label">Con quienes hemos colaborado</span>
+        <h2 className="fa-brands__label" id="colaboraciones-title">
+          Colaboraciones
+        </h2>
       </div>
 
-      <div className="fa-brands__viewport">
-        <div className="fa-brands__track">
-          {[0, 1].map((group) => (
-            <div className="fa-brands__cell-group" key={group} style={{ display: "contents" }}>
-              {logos.map((logo, index) => (
-                <div
-                  className="fa-brands__cell"
-                  key={`${group}-${logo}-${index}`}
-                  aria-hidden={group === 1}
-                >
-                  <img src={logo} alt="Marca colaboradora" loading="lazy" draggable={false} />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
+      <div className="fa-brands__rail">
+        {unique.map((logo, index) => (
+          <div className="fa-brands__cell" key={logo}>
+            <img src={logo} alt={logoAlt(logo, index)} loading="lazy" draggable={false} />
+          </div>
+        ))}
       </div>
     </section>
   );

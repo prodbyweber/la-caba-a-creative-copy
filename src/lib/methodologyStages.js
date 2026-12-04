@@ -1,13 +1,15 @@
-// Metodología de Cabaña Full Access (/start).
-// Tres bloques compactos: titular, una frase y tres puntos clave.
-export const METHOD_TITLE = "Las tres etapas de Cabaña Full Access";
+// Cómo trabajo contigo (/start).
+// Tres etapas: titular, una frase y los puntos clave de cada una.
+export const METHOD_TITLE = "Cómo trabajo contigo";
+
+export const METHOD_SUBTITLE = "Tres etapas, de tu sonido a tu lanzamiento";
 
 export const METHOD_STAGES = [
   {
     num: "01",
     key: "EXPLORAR",
     title: "Explorar",
-    text: "Probamos géneros, fusiones y referencias hasta definir una dirección sonora propia.",
+    text: "Encontramos tu sonido. Probamos géneros, fusiones y referencias hasta definir una dirección sonora que suene a ti.",
     items: ["Beatmaking", "Instrumentales exclusivas", "Dirección sonora"],
     media: "genres",
   },
@@ -15,7 +17,7 @@ export const METHOD_STAGES = [
     num: "02",
     key: "DESCUBRIR",
     title: "Descubrir",
-    text: "Sesiones presenciales uno a uno con Santiago Weber para convertir tus ideas en canciones.",
+    text: "Convertimos tus ideas en canciones. Sesiones presenciales uno a uno conmigo, en el estudio, para elegir qué canciones valen la pena y producirlas.",
     items: ["Sesiones presenciales", "FLOW CAMP", "Producción y songwriting"],
     media: "studio",
     youtubeId: "vxwLBrTLOVM",
@@ -24,19 +26,13 @@ export const METHOD_STAGES = [
     num: "03",
     key: "LANZAR",
     title: "Lanzar",
-    text: "Definimos cómo presentar tu proyecto, diferenciamos tu identidad artística y trazamos el camino para conectar tu música con el público adecuado.",
+    text: "Te acompaño en cómo presentar tu música: qué lanzar, en qué orden y con qué identidad, para que llegue al público adecuado.",
     items: [
       "Selección y organización de canciones",
       "Dirección artística e identidad visual",
       "Estrategia de posicionamiento",
-      "Marketing y planificación de lanzamientos",
+      "Planificación de lanzamientos",
     ],
     media: null,
   },
 ];
-
-export const METHOD_CLOSING =
-  "Primero encontramos lo que te hace diferente, después lo convertimos en música y finalmente construimos la dirección necesaria para llevarlo al mundo.";
-
-export const METHOD_NOTE =
-  "La inversión en publicidad, los presupuestos de campañas y los costes de producción audiovisual o servicios externos no están incluidos automáticamente en esta metodología.";

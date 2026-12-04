@@ -1,27 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { ArrowRight, Lock } from "lucide-react";
 
-export default function UnlockModule({ progress, unlocked, onOpenForm }) {
-  const wasUnlocked = useRef(unlocked);
-  const [pulse, setPulse] = useState(false);
-
-  // Un solo latido, y solo cuando el CTA se abre en esta visita.
-  useEffect(() => {
-    if (unlocked && !wasUnlocked.current) {
-      wasUnlocked.current = true;
-      setPulse(true);
-      const timer = setTimeout(() => setPulse(false), 1500);
-      return () => clearTimeout(timer);
-    }
-    wasUnlocked.current = unlocked;
-    return undefined;
-  }, [unlocked]);
-
+/** CTA del hero: mismo estado que la pastilla inferior y el cierre. */
+export default function UnlockModule({ progress, unlocked, pulse, onOpenForm, onLockedClick }) {
   return (
     <div className="fa-unlockmod">
-      <p className="fa-unlockmod__hint">
-        Termina de ver el video para desbloquear el acceso y enviarnos tu proyecto
-      </p>
+      <p className="fa-unlockmod__hint">Mira el vídeo y envía tu proyecto</p>
 
       <div className="fa-progress" aria-hidden="true">
         <span
@@ -34,8 +18,7 @@ export default function UnlockModule({ progress, unlocked, onOpenForm }) {
         type="button"
         className={`fa-cta${unlocked ? " is-open" : ""}${pulse ? " is-pulse" : ""}`}
         aria-disabled={!unlocked}
-        disabled={!unlocked}
-        onClick={unlocked ? onOpenForm : undefined}
+        onClick={unlocked ? onOpenForm : onLockedClick}
       >
         Envía tu proyecto
         {unlocked ? <ArrowRight size={17} /> : <Lock size={15} />}

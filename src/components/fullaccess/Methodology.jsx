@@ -1,11 +1,6 @@
 import React from "react";
 import MethodologyStage from "@/components/fullaccess/MethodologyStage";
-import {
-  METHOD_STAGES,
-  METHOD_TITLE,
-  METHOD_CLOSING,
-  METHOD_NOTE,
-} from "@/lib/methodologyStages";
+import { METHOD_STAGES, METHOD_TITLE, METHOD_SUBTITLE } from "@/lib/methodologyStages";
 
 export default function Methodology({ settings = {} }) {
   return (
@@ -14,6 +9,7 @@ export default function Methodology({ settings = {} }) {
         <div className="fa-sec-head">
           <span className="fa-eyebrow">Workflow</span>
           <h2 className="fa-display fa-h2">{METHOD_TITLE}</h2>
+          <p className="fa-lead">{METHOD_SUBTITLE}</p>
         </div>
 
         <div className="fa-mstages">
@@ -25,9 +21,6 @@ export default function Methodology({ settings = {} }) {
             />
           ))}
         </div>
-
-        <p className="fa-method__closing">{METHOD_CLOSING}</p>
-        <p className="fa-method__note">{METHOD_NOTE}</p>
       </div>
     </section>
   );

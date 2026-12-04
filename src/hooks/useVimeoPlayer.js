@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { unlockKey } from "@/lib/fullAccess";
 import { loadVimeoPlayer } from "@/lib/vimeoPlayer";
 import { claimPlayback, releasePlayback } from "@/lib/videoBus";
 
-const DEFAULT_UNLOCK = 249;
+// El CTA se abre al 65 % del vídeo visto.
+const UNLOCK_RATIO = 0.65;
 const JUMP_TOLERANCE = 1.5;
 const PLAYER_ID = "vsl";
 
@@ -37,7 +37,6 @@ export default function useVimeoPlayer({ settings, unlocked, onUnlock, suspended
   const scrollRef = useRef(0);
   const immersiveRef = useRef(false);
   const endedRef = useRef(() => {});
-  const settingsRef = useRef(settings);
   const markRef = useRef(() => {});
 
   const [started, setStarted] = useState(false);
@@ -46,8 +45,6 @@ export default function useVimeoPlayer({ settings, unlocked, onUnlock, suspended
   const [progress, setProgress] = useState(unlocked ? 1 : 0);
   const [nativeFs, setNativeFs] = useState(false);
   const [immersive, setImmersive] = useState(false);
-
-  settingsRef.current = settings;
 
   useEffect(() => {
     unlockedRef.current = unlocked;
@@ -61,11 +58,6 @@ export default function useVimeoPlayer({ settings, unlocked, onUnlock, suspended
   const markUnlocked = useCallback(() => {
     if (unlockedRef.current) return;
     unlockedRef.current = true;
-    try {
-      localStorage.setItem(unlockKey(settings.vimeo_url), "1");
-    } catch {
-      /* almacenamiento no disponible */
-    }
     setProgress(1);
     onUnlock();
   }, [onUnlock, settings.vimeo_url]);
@@ -231,11 +223,9 @@ export default function useVimeoPlayer({ settings, unlocked, onUnlock, suspended
             }
             if (now > maxRef.current) maxRef.current = now;
 
-            const target = Number(settingsRef.current.unlock_seconds) || DEFAULT_UNLOCK;
-            const fullLength = duration > 0 && target >= duration - 1;
-            const point = fullLength ? duration : target;
+            const point = duration > 0 ? duration * UNLOCK_RATIO : 0;
             if (point > 0) setProgress(Math.min(1, now / point));
-            if (!fullLength && now >= target) markRef.current();
+            if (point > 0 && now >= point) markRef.current();
           });
 
           // Solo cuando el vídeo empieza de verdad se descubre el reproductor.

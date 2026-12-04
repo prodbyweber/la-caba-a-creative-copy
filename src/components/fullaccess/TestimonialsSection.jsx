@@ -27,7 +27,10 @@ export default function TestimonialsSection({ items = [] }) {
       <div className="fa-wrap">
         <div className="fa-testis__wrap">
           <div className="fa-testis__head">
-            <h2 className="fa-display fa-h2 fa-testis__title">Experiencias que dejan huella</h2>
+            <div>
+              <h2 className="fa-display fa-h2 fa-testis__title">Experiencias que dejan huella</h2>
+              <p className="fa-testis__sub">Lo que dicen los artistas</p>
+            </div>
             <div className="fa-testis__nav">
               <button
                 type="button"

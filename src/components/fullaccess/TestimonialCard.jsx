@@ -71,7 +71,13 @@ export default function TestimonialCard({ item }) {
           onClick={play}
           aria-label={item.name ? `Reproducir el testimonio de ${item.name}` : "Reproducir testimonio"}
         >
-          {poster ? <img src={poster} alt="" loading="lazy" /> : null}
+          {poster ? (
+            <img
+              src={poster}
+              alt={item.name ? `Testimonio de ${item.name}` : ""}
+              loading="lazy"
+            />
+          ) : null}
           <span className="fa-tcard__veil" aria-hidden="true" />
           <span className="fa-glass fa-tcard__play" aria-hidden="true">
             <Play size={20} fill="currentColor" strokeWidth={0} />

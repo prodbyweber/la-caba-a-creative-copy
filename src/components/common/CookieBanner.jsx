@@ -23,7 +23,7 @@ export default function CookieBanner() {
   return (
     <>
       {/* Banner */}
-      <div style={{
+      <div data-cookie-banner="true" style={{
         position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 9999,
         background: "#141414", borderTop: "1px solid rgba(255,255,255,0.08)",
         padding: "16px 24px", display: "flex", flexWrap: "wrap",

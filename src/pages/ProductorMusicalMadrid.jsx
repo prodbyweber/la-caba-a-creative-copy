@@ -53,6 +53,15 @@ export default function ProductorMusicalMadrid() {
     window.scrollTo(0, 0);
   }, []);
 
+  // Página descartada: se mantiene fuera de los buscadores.
+  useEffect(() => {
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex, nofollow";
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, []);
+
   // Un solo pulso, y solo en el momento de desbloquearse.
   const wasUnlocked = useRef(unlocked);
   useEffect(() => {

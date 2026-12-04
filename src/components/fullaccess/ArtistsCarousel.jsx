@@ -12,7 +12,7 @@ const prefersReduced = () =>
  * Artistas que confiaron en nosotros: una imagen horizontal completa por paso,
  * con scroll-snap, flechas en escritorio y avance automático.
  */
-export default function ArtistsCarousel({ artists, settings = {} }) {
+export default function ArtistsCarousel({ artists, settings = {}, title, subtitle }) {
   const railRef = useRef(null);
   const touchRef = useRef(null);
   const [index, setIndex] = useState(0);
@@ -85,8 +85,9 @@ export default function ArtistsCarousel({ artists, settings = {} }) {
       <div className="fa-wrap">
         <div className="fa-artists__head">
           <h2 className="fa-display fa-artists__title">
-            {(settings.artists_title || "Artistas que confiaron en nosotros").replace(/\.\s*$/, "")}
+            {title || (settings.artists_title || "Artistas que confiaron en nosotros").replace(/\.\s*$/, "")}
           </h2>
+          {subtitle ? <p className="fa-artists__sub">{subtitle}</p> : null}
         </div>
       </div>
 
@@ -100,7 +101,11 @@ export default function ArtistsCarousel({ artists, settings = {} }) {
         <div className="fa-artcar__rail" ref={railRef} onScroll={onScroll}>
           {slides.map((slide, i) => (
             <figure className="fa-artcar__item" key={`${slide.image_url}-${i}`}>
-              <img src={slide.image_url} alt={slide.name || ""} loading="lazy" />
+              <img
+                src={slide.image_url}
+                alt={slide.name ? `${slide.name}, artista producida por Santiago Weber` : ""}
+                loading="lazy"
+              />
             </figure>
           ))}
         </div>
