@@ -17,9 +17,9 @@ const M = {
 };
 
 export const DEFAULT_SETTINGS = {
-  seo_title: "Cabaña Creative — El centro de control para artistas que producen",
+  seo_title: "Cabaña Creative | Producción musical y audiovisual en Madrid",
   seo_description:
-    "Cabaña Creative es la plataforma para artistas y creadores: producción musical, mezcla y master, beatmaking personalizado y desarrollo de catálogo.",
+    "Compañía creativa radicada en Madrid. Producción musical, producción audiovisual y desarrollo de artistas, del sonido a la identidad visual.",
   og_image_url: M.still,
   brand_strip_title: "Han confiado en nosotros",
   login_label: "Acceder",
@@ -43,10 +43,10 @@ export const DEFAULT_SETTINGS = {
   hero_final_top: "La",
   hero_final_word: "Cabaña",
   hero_final_hold_ms: 3500,
-  hero_subtitle: "Más que lo que se escucha.",
-  hero_eyebrow: "Para artistas y creadores",
-  hero_lead:
-    "Empieza con una canción, construye tu catálogo, conecta con creadores y lánzalo al mundo.",
+  hero_subtitle:
+    "Producción musical, producción audiovisual y desarrollo de artistas: del sonido a la identidad visual.",
+  hero_eyebrow: "Para artistas · Radicados en Madrid",
+  hero_lead: "Más que lo que se escucha.",
   journey_media_url: M.journeyVideo,
   access_card_image_url: M.accessCard,
   weber_name: "Weber",

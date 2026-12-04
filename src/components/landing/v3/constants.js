@@ -5,13 +5,16 @@ export const LOGO =
 
 export const SECTIONS = [
   { id: "top", label: "Inicio" },
-  { id: "roadmap", label: "Roadmap" },
+  { id: "marcas", label: "Colaboraciones" },
+  { id: "que_hacemos", label: "Qué hacemos" },
+  { id: "proceso", label: "Cómo lo hacemos" },
   { id: "generos", label: "Géneros" },
-  { id: "comunidad", label: "Comunidad" },
-  { id: "proceso", label: "Cómo funciona" },
-  { id: "comenzar", label: "Empezar" },
+  { id: "casa", label: "Fundador" },
+  { id: "comunidad", label: "Artistas" },
+  { id: "cifras", label: "Cifras" },
   { id: "antes_despues", label: "Antes / Después" },
-  { id: "final", label: "Lanzar" },
+  { id: "comenzar", label: "Tu brief" },
+  { id: "final", label: "Cierre" },
 ];
 
 export const STATS = [

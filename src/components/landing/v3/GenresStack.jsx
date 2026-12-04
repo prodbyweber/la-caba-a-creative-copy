@@ -7,11 +7,10 @@ import FusionCards from "./FusionCards";
 const figureFormat = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 });
 
 function Figure({ item }) {
-  const facts = (item.facts || []).filter(Boolean).slice(0, 3);
   const hasFigure = item.figure_text || Number(item.figure_value) > 0;
   const source = [item.source, item.source_year].filter(Boolean).join(" · ");
 
-  if (!hasFigure && !item.figure_label && facts.length === 0 && !source) return null;
+  if (!hasFigure && !item.figure_label && !source) return null;
 
   return (
     <>
@@ -32,19 +31,7 @@ function Figure({ item }) {
           </div>
         )}
         {item.figure_label && <span className="ccl-gfig__label">{item.figure_label}</span>}
-        {item.figure_note && <span className="ccl-gfig__note">{item.figure_note}</span>}
       </div>
-
-      {facts.length > 0 && (
-        <>
-          <span className="ccl-gcard__dotted" />
-          <ul className="ccl-gfacts">
-            {facts.map((fact) => (
-              <li key={fact}>{fact}</li>
-            ))}
-          </ul>
-        </>
-      )}
 
       {source && <span className="ccl-gsrc">Fuente: {source}</span>}
     </>
@@ -76,14 +63,19 @@ export default function GenresStack({ section, items = [] }) {
                 {isVideoFile(item.video_url) ? (
                   <AmbientVideo src={item.video_url} poster={item.image_url} />
                 ) : item.image_url ? (
-                  <img className="ccl-media__el" src={item.image_url} alt="" loading="lazy" />
+                  <img
+                    className="ccl-media__el"
+                    src={item.image_url}
+                    alt={`Imagen del género ${item.name}`}
+                    loading="lazy"
+                  />
                 ) : null}
                 <span className="ccl-media__tint" />
                 <span className="ccl-media__veil" />
               </div>
 
               <div className="ccl-wrap ccl-gcard__body">
-                <h2 className="ccl-display ccl-gcard__name">{item.name}</h2>
+                <h3 className="ccl-display ccl-gcard__name">{item.name}</h3>
                 {item.subgenres && <p className="ccl-gcard__sub">{item.subgenres}</p>}
                 <Figure item={item} />
               </div>

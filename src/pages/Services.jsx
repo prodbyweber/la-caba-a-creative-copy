@@ -224,7 +224,7 @@ export default function Services() {
               fontSize: "clamp(0.95rem, 2vw, 1.15rem)",
             }}
           >
-            Soluciones integrales para artistas y creadores que buscan elevar su proyecto al siguiente nivel.
+            Soluciones integrales para artistas que buscan elevar su proyecto al siguiente nivel.
           </p>
         </motion.div>
       </div>

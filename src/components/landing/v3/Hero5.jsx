@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { isVideoFile } from "@/lib/landingMedia";
 import AmbientVideo from "./AmbientVideo";
 import HeroRotator, { normalizeFrames } from "./HeroRotator";
+import { PROJECT_CTA } from "./constants";
+import { scrollToSection } from "./scrollToSection";
 
 const ROTATE_MS = 8000;
 const IS_MP4 = /\.mp4(\?|$)/i;
@@ -41,12 +45,8 @@ export default function Hero5({ settings }) {
   const headline = lastFrame
     ? `${lastFrame.top} ${lastFrame.prefix} ${lastFrame.word}`.replace(/\s+/g, " ").trim()
     : "";
-  const subtitleSentence = subtitle
-    ? `${subtitle.charAt(0).toLowerCase()}${subtitle.slice(1)}`
-    : "";
-  const hiddenTitle = `${headline} ${finalTop} ${finalWord}: ${subtitleSentence}`
-    .replace(/\s+/g, " ")
-    .trim();
+  // Un único H1 para toda la home.
+  const hiddenTitle = headline || "Todo comienza con tu catálogo.";
 
   return (
     <section className="ccl-snap ccl-hero5" id="top">
@@ -56,7 +56,7 @@ export default function Hero5({ settings }) {
             <AmbientVideo src={src} poster={poster} />
           </div>
         ) : poster ? (
-          <img className="ccl-media__el" src={poster} alt="" aria-hidden="true" />
+          <img className="ccl-media__el" src={poster} alt="Estudio de Cabaña Creative en Madrid" />
         ) : null}
         <span className="ccl-hero5__shade" aria-hidden="true" />
         <span className="ccl-hero5__vignette" aria-hidden="true" />
@@ -73,6 +73,19 @@ export default function Hero5({ settings }) {
           eyebrow={settings?.hero_eyebrow}
           lead={settings?.hero_lead}
         />
+
+        <div className="ccl-hero5__ctas">
+          <Link to={PROJECT_CTA} className="ccl-btn ccl-btn--primary">
+            Enviar mi proyecto <ArrowRight size={14} />
+          </Link>
+          <button
+            type="button"
+            className="ccl-btn ccl-btn--ghost"
+            onClick={() => scrollToSection("proceso")}
+          >
+            Ver cómo trabajamos
+          </button>
+        </div>
       </div>
     </section>
   );

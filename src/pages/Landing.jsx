@@ -7,6 +7,7 @@ import Nav3 from "@/components/landing/v3/Nav3";
 import Hero5 from "@/components/landing/v3/Hero5";
 import CountriesSection from "@/components/landing/v3/CountriesSection";
 import BrandsSection from "@/components/landing/v3/BrandsSection";
+import QueHacemos3 from "@/components/landing/v3/QueHacemos3";
 import GenresStack from "@/components/landing/v3/GenresStack";
 import CommunitySection from "@/components/landing/v3/CommunitySection";
 import ProcessSection from "@/components/landing/v3/ProcessSection";
@@ -22,6 +23,7 @@ const ANCHORS = {
   hero: "top",
   paises: "paises",
   marcas: "marcas",
+  que_hacemos: "que_hacemos",
   generos: "generos",
   comunidad: "comunidad",
   proceso: "proceso",
@@ -36,16 +38,17 @@ const ANCHORS = {
 const DOT_LABELS = {
   hero: "Inicio",
   paises: "Países",
-  marcas: "Marcas",
+  marcas: "Colaboraciones",
+  que_hacemos: "Qué hacemos",
   generos: "Géneros",
-  comunidad: "Comunidad",
-  proceso: "Cómo funciona",
-  comenzar: "Empezar",
+  comunidad: "Artistas",
+  proceso: "Cómo lo hacemos",
+  comenzar: "Tu brief",
   antes_despues: "Antes / Después",
-  casa: "Qué es",
+  casa: "Fundador",
   cifras: "Cifras",
   tendencia: "Explorar",
-  final: "Contacto",
+  final: "Cierre",
 };
 
 function setMeta(attr, key, content) {
@@ -162,17 +165,14 @@ export default function Landing() {
       case "paises":
         return <CountriesSection key={section.key} section={section} flags={content.flags} />;
       case "marcas":
-        return <BrandsSection key={section.key} />;
+        return <BrandsSection key={section.key} section={section} />;
+      case "que_hacemos":
+        return <QueHacemos3 key={section.key} section={section} />;
       case "generos":
         return <GenresStack key={section.key} section={section} items={content.genres} />;
       case "comunidad":
         return (
-          <CommunitySection
-            key={section.key}
-            section={section}
-            creators={content.creators}
-            stats={content.stats}
-          />
+          <CommunitySection key={section.key} section={section} creators={content.creators} />
         );
       case "proceso":
         return <ProcessSection key={section.key} section={section} steps={content.process} />;

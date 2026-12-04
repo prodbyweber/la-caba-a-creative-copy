@@ -1009,3 +1009,153 @@
   border: 0;
   border-radius: 18px;
 }
+
+/* ---------- hero: texto animado a todo el ancho + CTAs ---------- */
+.ccl-hero5__stage {
+  width: 100%;
+}
+.ccl-hero5__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+@media (min-width: 900px) {
+  .ccl-hero5__line {
+    font-size: min(10.6vw, 7.6rem);
+  }
+  .ccl-hero5__ctas {
+    margin-top: 34px;
+  }
+}
+
+/* ---------- colaboraciones: una fila de logos grandes ---------- */
+.ccl-brands__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+.ccl-marcas .ccl-brands__grid .ccl-brands__cell {
+  width: auto;
+  height: 84px;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  background: rgba(241, 239, 232, 0.03);
+}
+.ccl-marcas .ccl-brands__grid .ccl-brands__cell img {
+  max-height: 56%;
+  max-width: 74%;
+  object-fit: contain;
+  opacity: 0.95;
+}
+@media (min-width: 900px) {
+  .ccl-brands__grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .ccl-marcas .ccl-brands__grid .ccl-brands__cell {
+    height: 128px;
+    width: auto;
+    border-radius: 22px;
+  }
+  .ccl-marcas .ccl-brands__grid .ccl-brands__cell img {
+    max-height: 52%;
+    max-width: 78%;
+  }
+}
+
+/* ---------- qué hacemos ---------- */
+.ccl-hacemos__grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+}
+.ccl-hacemos__card {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(241, 239, 232, 0.04);
+  padding: 22px 20px;
+}
+.ccl-hacemos__num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--orange);
+}
+.ccl-hacemos__title {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 4.6vw, 1.5rem);
+  letter-spacing: -0.02em;
+}
+.ccl-hacemos__text {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(241, 239, 232, 0.72);
+}
+.ccl-hacemos__points {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+.ccl-hacemos__points li {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(241, 239, 232, 0.55);
+}
+@media (min-width: 900px) {
+  .ccl-hacemos__grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .ccl-hacemos__card {
+    padding: 26px 24px;
+  }
+}
+
+/* ---------- artistas: canción en la tarjeta ---------- */
+.ccl-comm__song {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: rgba(241, 239, 232, 0.72);
+}
+
+/* ---------- cifras: número fijo, aparición visual ---------- */
+.ccl-cifras .ccl-stat {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ccl-cifras.is-in .ccl-stat {
+  opacity: 1;
+  transform: none;
+}
+.ccl-cifras.is-in .ccl-stat:nth-child(2) {
+  transition-delay: 0.08s;
+}
+.ccl-cifras.is-in .ccl-stat:nth-child(3) {
+  transition-delay: 0.16s;
+}
+.ccl-cifras.is-in .ccl-stat:nth-child(4) {
+  transition-delay: 0.24s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ccl-cifras .ccl-stat {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

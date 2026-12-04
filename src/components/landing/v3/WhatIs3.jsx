@@ -23,16 +23,16 @@ export default function WhatIs3() {
   return (
     <section className="ccl-snap ccl-snap--dark" id="casa">
       <div className="ccl-wrap ccl-snap__inner">
-        <span className="ccl-eyebrow">Founder</span>
+        <span className="ccl-eyebrow">Fundador</span>
 
         <h2 className="ccl-display ccl-h2" style={{ marginTop: 12 }}>
           Santiago Weber
         </h2>
 
         <p className="ccl-lead">
-          Soy Santiago Weber, productor musical y fundador de Cabaña Creative. Llevo años convirtiendo
-          canciones sueltas en catálogos con identidad: composición, producción, mezcla y master. Yo
-          pongo el sonido. Tú pones la voz.
+          Soy Santiago Weber, productor musical y fundador de Cabaña Creative. Llevo más de 7 años
+          convirtiendo canciones sueltas en catálogos con identidad, con proyectos junto a Universal
+          Music, Warner Music Spain y JBL. Yo pongo el sonido. Tú pones la voz.
         </p>
 
         {src ? (

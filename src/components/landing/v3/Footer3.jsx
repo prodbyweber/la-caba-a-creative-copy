@@ -70,7 +70,7 @@ export default function Footer3({ settings }) {
 
         <div className="ccl-foot__bottom">
           <span>© 2026 Cabaña Creative</span>
-          <span>Producción musical y desarrollo creativo</span>
+          <span>Producción musical y audiovisual · Madrid</span>
         </div>
       </div>
     </footer>

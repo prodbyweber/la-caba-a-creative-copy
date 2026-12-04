@@ -64,7 +64,7 @@ export default function FusionCards({ items = [] }) {
                   key={item.key}
                   className="ccl-fcard__img"
                   src={item.image_url}
-                  alt=""
+                  alt={`Fusión de géneros: ${item.name}`}
                   loading="lazy"
                 />
               )}

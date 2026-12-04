@@ -15,7 +15,7 @@ const DEFAULT_CONFIG = {
   hero_btn2_label: "Explorar trabajos",
   hero_btn2_link: "/Explorar",
   // Artists section
-  artists_headline: "Servicios para artistas y creadores.",
+  artists_headline: "Servicios para artistas.",
   artists_subtext: "Desarrollamos proyectos musicales y visuales desde la identidad hasta el lanzamiento.",
   artists_cta_label: "Agenda un diagnóstico creativo",
   artists_cta_link: "#cta",
