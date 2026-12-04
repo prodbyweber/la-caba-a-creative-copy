@@ -10,7 +10,7 @@ const claim = (el) => {
 
 const clamp01 = (n) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
 
-export default function DemoMasterCard({ demo }) {
+export default function DemoMasterCard({ demo, compact = false }) {
   const demoRef = useRef(null);
   const masterRef = useRef(null);
   const barRef = useRef(null);
@@ -18,6 +18,7 @@ export default function DemoMasterCard({ demo }) {
   const [version, setVersion] = useState("demo");
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [expanded, setExpanded] = useState(false);
 
   const versionRef = useRef("demo");
   const scrubbing = useRef(false);
@@ -222,15 +223,40 @@ export default function DemoMasterCard({ demo }) {
   const percent = clamp01(progress) * 100;
 
   return (
-    <article className="fa-dmcard">
+    <article className={`fa-dmcard${compact ? " is-compact" : ""}`}>
       <div className="fa-dmcard__media">
-        {demo.cover_url ? <img src={demo.cover_url} alt="" loading="lazy" /> : null}
+        {demo.cover_url ? (
+          <img
+            src={demo.cover_url}
+            alt={`Portada de ${demo.song || demo.artist}`}
+            loading="lazy"
+          />
+        ) : null}
       </div>
 
       <div className="fa-dmcard__body">
         <h3 className="fa-dmcard__artist">{demo.artist}</h3>
         {demo.song ? <p className="fa-dmcard__song">{demo.song}</p> : null}
-        {demo.description ? <p className="fa-dmcard__desc">{demo.description}</p> : null}
+        {compact && demo.genre ? (
+          <span className="fa-dmcard__genre">{demo.genre}</span>
+        ) : null}
+        {demo.description ? (
+          compact ? (
+            <>
+              <p className={`fa-dmcard__desc${expanded ? " is-open" : ""}`}>{demo.description}</p>
+              <button
+                type="button"
+                className="fa-dmcard__more"
+                onClick={() => setExpanded((value) => !value)}
+                aria-expanded={expanded}
+              >
+                {expanded ? "Leer menos" : "Leer más"}
+              </button>
+            </>
+          ) : (
+            <p className="fa-dmcard__desc">{demo.description}</p>
+          )
+        ) : null}
 
         <div className="fa-dmcard__switch" role="group" aria-label="Versión">
           <button

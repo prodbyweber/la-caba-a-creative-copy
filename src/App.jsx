@@ -22,6 +22,7 @@ import CookieBanner from './components/common/CookieBanner';
 import StudioSession from './pages/StudioSession';
 import Meeting from './pages/Meeting';
 import Start from './pages/Start';
+import ProductorMusicalMadrid from './pages/ProductorMusicalMadrid';
 import Admision from './pages/Admision';
 import ContactLeads from './pages/ContactLeads';
 import CatalogoAdmin from './pages/CatalogoAdmin.jsx';
@@ -166,6 +167,7 @@ const AuthenticatedApp = () => {
 
       {/* Public pages (no auth required) */}
       <Route path="/start" element={<Start />} />
+      <Route path="/productor-musical-madrid" element={<ProductorMusicalMadrid />} />
       <Route path="/admision" element={<Admision />} />
       <Route path="/Marcas" element={<Marcas />} />
       <Route path="/gracias" element={<Gracias />} />

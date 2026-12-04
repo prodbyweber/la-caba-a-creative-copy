@@ -144,7 +144,7 @@ function Section({ title, children }) {
 function BackLink() {
   return (
     <div style={{ marginTop: "48px", borderTop: "1px solid rgba(255,255,255,0.07)", paddingTop: "24px" }}>
-      <a href="/start" style={{ fontFamily: "Arial, sans-serif", fontSize: "0.85rem", color: "#666", textDecoration: "none" }}>
+      <a href="/productor-musical-madrid" style={{ fontFamily: "Arial, sans-serif", fontSize: "0.85rem", color: "#666", textDecoration: "none" }}>
         ← Volver al inicio
       </a>
     </div>
