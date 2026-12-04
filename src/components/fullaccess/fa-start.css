@@ -57,7 +57,7 @@
 /* ---------- colaboraciones: rejilla completa, sin recortes ni scroll ---------- */
 .fa-brands {
   border-top: 0;
-  padding: clamp(34px, 7vw, 62px) 0 clamp(40px, 8vw, 76px);
+  padding: clamp(48px, 10vw, 82px) 0 clamp(56px, 11vw, 96px);
 }
 .fa-brands__label {
   display: block;
@@ -74,18 +74,18 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(20px, 6vw, 32px) clamp(16px, 5vw, 34px);
-  margin: clamp(20px, 4vw, 36px) auto 0;
-  padding: 0 clamp(18px, 5vw, 40px);
+  gap: clamp(36px, 11vw, 54px) clamp(26px, 8vw, 46px);
+  margin: clamp(28px, 6vw, 46px) auto 0;
+  padding: 0 clamp(16px, 4vw, 40px);
   max-width: 1180px;
 }
 .fa-brands__cell {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: clamp(112px, 34vw, 150px);
-  height: clamp(38px, 10vw, 54px);
-  padding: 0;
+  width: clamp(104px, 31vw, 146px);
+  height: clamp(44px, 12vw, 62px);
+  padding: 6px 10px;
 }
 .fa-brands__cell img {
   display: block;
@@ -99,11 +99,12 @@
 }
 @media (min-width: 900px) {
   .fa-brands__rail {
-    gap: clamp(30px, 4vw, 64px);
+    gap: clamp(40px, 5vw, 78px);
   }
   .fa-brands__cell {
-    width: clamp(170px, 18vw, 240px);
-    height: clamp(64px, 7vw, 88px);
+    width: clamp(160px, 17vw, 228px);
+    height: clamp(72px, 8vw, 98px);
+    padding: 8px 12px;
   }
 }
 
