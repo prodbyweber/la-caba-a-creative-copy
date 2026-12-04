@@ -91,16 +91,21 @@ export default function useInlinePlayer(rawUrl) {
     runPromise(player.setMuted(false));
     runPromise(player.setVolume(1));
     const result = player.play();
-    if (result && typeof result.catch === "function") {
-      result.catch(() => {
-        mutedStartRef.current = true;
-        player
-          .setMuted(true)
-          .then(() => player.play())
-          .catch(() => {
-            mutedStartRef.current = false;
-          });
-      });
+    if (result && typeof result.then === "function") {
+      result
+        .then(() => {
+          runPromise(player.setMuted(false));
+          runPromise(player.setVolume(1));
+        })
+        .catch(() => {
+          mutedStartRef.current = true;
+          player
+            .setMuted(true)
+            .then(() => player.play())
+            .catch(() => {
+              mutedStartRef.current = false;
+            });
+        });
     }
   }, []);
 
@@ -136,6 +141,7 @@ export default function useInlinePlayer(rawUrl) {
     if (!mounted || !loaded || !interactive || !iframeRef.current) return undefined;
     let cancelled = false;
     let player;
+    const soundTimers = [];
 
     loadVimeoPlayer()
       .then((Vimeo) => {
@@ -143,27 +149,41 @@ export default function useInlinePlayer(rawUrl) {
         player = new Vimeo.Player(iframeRef.current);
         playerRef.current = player;
 
+        // El audio queda siempre activo: además de desilenciar al arrancar, se
+        // insiste durante los primeros segundos por si el navegador lo revierte.
+        const ensureSound = () => {
+          runPromise(player.setMuted(false));
+          runPromise(player.setVolume(1));
+        };
+        const clearSoundTimers = () => {
+          soundTimers.forEach((timer) => window.clearTimeout(timer));
+          soundTimers.length = 0;
+        };
+
         player.on("playing", () => {
           startedRef.current = true;
           window.clearTimeout(clickTimerRef.current);
           setPlaying(true);
           setEngaged(true);
           claimPlayback(idRef.current, pause);
-          // Solo si el navegador obligó a arrancar en silencio.
-          if (mutedStartRef.current) {
-            mutedStartRef.current = false;
-            runPromise(player.setMuted(false));
-            runPromise(player.setVolume(1));
-          }
+          mutedStartRef.current = false;
+          clearSoundTimers();
+          ensureSound();
+          [150, 500, 1100, 2000, 3200].forEach((ms) => {
+            soundTimers.push(window.setTimeout(ensureSound, ms));
+          });
         });
 
         player.on("pause", () => {
+          clearSoundTimers();
           setPlaying(false);
           releasePlayback(idRef.current);
         });
 
         // Al terminar: se para, vuelve al inicio y reaparece la portada.
         player.on("ended", () => {
+          soundTimers.forEach((timer) => window.clearTimeout(timer));
+          soundTimers.length = 0;
           setPlaying(false);
           releasePlayback(idRef.current);
           runPromise(player.setCurrentTime(0));
@@ -190,6 +210,8 @@ export default function useInlinePlayer(rawUrl) {
     return () => {
       cancelled = true;
       readyRef.current = false;
+      soundTimers.forEach((timer) => window.clearTimeout(timer));
+      soundTimers.length = 0;
       releasePlayback(idRef.current);
       try {
         player?.destroy?.();

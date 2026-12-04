@@ -19,6 +19,7 @@ import DemoMasterSection from "@/components/fullaccess/DemoMasterSection";
 import TestimonialsSection from "@/components/fullaccess/TestimonialsSection";
 import SelectedProjects from "@/components/fullaccess/SelectedProjects";
 import StickyCtaBar from "@/components/fullaccess/StickyCtaBar";
+import StartFooter from "@/components/fullaccess/StartFooter";
 
 const GATE_KEY = "fa_start_gate";
 
@@ -197,6 +198,8 @@ export default function Start() {
           </div>
         </footer>
       </Zone>
+
+      <StartFooter />
 
       <StickyCtaBar
         unlocked={unlocked}

@@ -14,15 +14,22 @@ export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClic
   const [bannerHeight, setBannerHeight] = useState(0);
   const [atEnd, setAtEnd] = useState(false);
 
-  // Junto al botón del cierre la pastilla desaparece: nunca dos botones iguales.
+  // Junto al botón del cierre y en el pie la pastilla desaparece: nunca dos botones iguales.
   useEffect(() => {
-    const target = document.getElementById("end-cta");
-    if (!target) return undefined;
+    const targets = ["end-cta", "site-foot"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (!targets.length) return undefined;
+
+    const visible = new Map();
     const observer = new IntersectionObserver(
-      ([entry]) => setAtEnd(entry.isIntersecting),
-      { threshold: 0.5 }
+      (entries) => {
+        entries.forEach((entry) => visible.set(entry.target.id, entry.isIntersecting));
+        setAtEnd(Array.from(visible.values()).some(Boolean));
+      },
+      { threshold: 0.15 }
     );
-    observer.observe(target);
+    targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
   }, []);
 

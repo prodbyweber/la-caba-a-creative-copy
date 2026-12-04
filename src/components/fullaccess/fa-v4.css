@@ -458,7 +458,7 @@
   overflow: hidden;
 }
 .fa-dmcard__media {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   background: #101010;
   overflow: hidden;
 }
@@ -469,7 +469,7 @@
   object-fit: cover;
 }
 .fa-dmcard__body {
-  padding: 14px 16px 16px;
+  padding: 12px 14px 14px;
 }
 .fa-dmcard__artist {
   font-family: var(--font-display);
