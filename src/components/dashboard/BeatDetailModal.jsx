@@ -137,6 +137,7 @@ export default function BeatDetailModal({ item, queue, isAdmin, isReadOnly, onCl
                 <span className="text-white/60">{downloading ? "Descargando…" : "Descargar"}</span>
               </button>
             )}
+            {item.type !== "privado" && (
             <button onClick={handleShare} className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all" style={{ background: "rgba(255,255,255,0.06)" }}>
               <Share2 className="w-3.5 h-3.5 text-white/60" /> <span className="text-white/60">Compartir</span>
               <AnimatePresence>
@@ -149,6 +150,7 @@ export default function BeatDetailModal({ item, queue, isAdmin, isReadOnly, onCl
                 )}
               </AnimatePresence>
             </button>
+            )}
             {isAdmin && !isReadOnly && item.type === "privado" && (
               <>
                 <button onClick={(e) => { e.stopPropagation(); onEdit?.(); }} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all" style={{ background: "rgba(255,255,255,0.06)" }}>

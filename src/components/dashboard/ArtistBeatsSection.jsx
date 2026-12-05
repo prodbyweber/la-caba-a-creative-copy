@@ -273,7 +273,7 @@ export default function ArtistBeatsSection({
           <p className="text-xs text-white/25">
             {isAdmin
               ? "Añade un beat privado o asigna beats del catálogo público."
-              : "Tu gestor mostrará aquí tus beats privados, recomendados y guardados."}
+              : "Aquí aparecerán los beats privados y recomendados para ti."}
           </p>
         </div>
       ) : (

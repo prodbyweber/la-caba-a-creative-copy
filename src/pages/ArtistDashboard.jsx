@@ -2,13 +2,12 @@ import React, { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
 import PlatformNav from "@/components/platform/PlatformNav";
 import { ensureUserSetupComplete } from "@/lib/ensureUserProvisioned";
 import ArtistProfileDrawer from "@/components/dashboard/ArtistProfileDrawer";
 import BrandCampaignsSection from "@/components/dashboard/BrandCampaignsSection";
 import CatalogScreen from "@/components/catalog/CatalogScreen";
-import BeatsCatalog from "@/components/beats/BeatsCatalog";
+import ArtistBeatsSection from "@/components/dashboard/ArtistBeatsSection";
 import CinematicOnboarding from "@/components/onboarding/CinematicOnboarding";
 import { DEFAULT_SECTION_ORDER } from "@/components/dashboard/CatalogSectionOrder";
 
@@ -307,20 +306,6 @@ export default function ArtistDashboard() {
             }
           />
 
-          {!isReadOnly && (
-            <div className="mt-6 flex flex-wrap items-center gap-5 text-[11px] text-white/25">
-              <Link to="/beats" className="hover:text-white/60">
-                Mis beats
-              </Link>
-              <Link to="/reservas" className="hover:text-white/60">
-                Reservas
-              </Link>
-              <Link to="/Explorar" className="hover:text-white/60">
-                Explorar
-              </Link>
-            </div>
-          )}
-
           {showCampaignsSection && (
             <div className="mt-10">
               <SectionLabel label="Campañas" />
@@ -328,11 +313,25 @@ export default function ArtistDashboard() {
             </div>
           )}
 
-          <BeatsCatalog
-            className="mt-14"
-            title="Beats"
-            subtitle="El catálogo de beats de la casa."
-          />
+          {/* Solo los beats de este artista: privados, asignados y guardados */}
+          <div className="mt-12 border-t border-white/[0.06] pt-6">
+            <SectionLabel label="Beats" />
+            <p className="mb-4 text-xs text-white/30">
+              {isAdmin
+                ? "Sube un beat privado o asigna beats del catálogo a este artista."
+                : "Tus beats privados y los recomendados para ti."}
+            </p>
+            <ArtistBeatsSection
+              artistId={effectiveArtist?.id || artistId}
+              isAdmin={isAdmin}
+              isReadOnly={isReadOnly}
+              artist={effectiveArtist}
+              assignedById={currentUser?.id}
+              artistUserId={effectiveArtist?.user_id || profileUserId}
+              userProfile={userProfile}
+              profileUserId={profileUserId}
+            />
+          </div>
         </div>
       </main>
 
