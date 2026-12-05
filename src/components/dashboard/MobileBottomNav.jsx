@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
-import { Disc3, Home, LayoutDashboard } from "lucide-react";
+import { Disc3, LayoutDashboard } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const ACCENT = "#ff5833";
@@ -9,7 +9,7 @@ const IDLE = "rgba(255,255,255,0.35)";
 
 /**
  * Barra inferior del área del artista.
- * Artistas: solo dos pestañas, Mi catálogo e Inicio.
+ * Artistas: solo la pestaña Mi catálogo.
  * Administradores: añaden el acceso al panel de admin.
  */
 export default function MobileBottomNav({ artistId, isAdmin }) {
@@ -51,7 +51,6 @@ export default function MobileBottomNav({ artistId, isAdmin }) {
       href: catalogHref,
       match: ["/ArtistDashboard", "/GuestCatalogPreview"],
     },
-    { icon: Home, label: "Inicio", href: "/start", match: ["/start"] },
     ...(admin
       ? [
           {

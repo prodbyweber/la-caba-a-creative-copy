@@ -1,13 +1,13 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Disc3, Home } from "lucide-react";
+import { Disc3 } from "lucide-react";
 import SessionLogo from "@/components/common/SessionLogo";
 import MobileBottomNav from "@/components/dashboard/MobileBottomNav";
 
 const ORANGE = "#ff5833";
 
 /**
- * Navegación del área del artista: solo Mi catálogo e Inicio.
+ * Navegación del área del artista: solo Mi catálogo.
  * Móvil: barra inferior fija. Escritorio: raíl lateral mínimo con el isotipo.
  */
 export default function PlatformNav({ artistId }) {
@@ -16,7 +16,6 @@ export default function PlatformNav({ artistId }) {
 
   const items = [
     { icon: Disc3, label: "Mi catálogo", href: catalogHref, match: "ArtistDashboard" },
-    { icon: Home, label: "Inicio", href: "/start", match: "/start" },
   ];
 
   const isActive = (item) => location.pathname.includes(item.match);
