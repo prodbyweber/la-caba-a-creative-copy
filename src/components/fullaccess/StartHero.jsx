@@ -32,6 +32,20 @@ const EMBED = {
 
 const DEFAULT_NOTE = "Mira hasta el final y descubre lo que podemos crear.";
 
+// El vídeo ocupa siempre el marco del hero: estilos propios para que ninguna
+// regla externa pueda sacarlo del contenedor.
+const MEDIA_STYLE = {
+  position: "absolute",
+  inset: 0,
+  width: "100%",
+  height: "100%",
+  maxWidth: "100%",
+  maxHeight: "100%",
+  objectFit: "cover",
+  objectPosition: "center",
+  display: "block",
+};
+
 /**
  * Portada cinematográfica: el VSL ocupa el fondo y el texto va encima.
  * El botón se abre solo cuando el vídeo ha terminado de verdad.
@@ -125,67 +139,60 @@ export default function StartHero({
   return (
     <section className="fa-hero3" aria-labelledby="vsl-title">
       <div className="fa-vsl">
-        {poster ? (
-          <img
-            className={`fa-vsl__poster${started ? " is-hidden" : ""}`}
-            src={poster}
-            alt=""
-            aria-hidden="true"
-          />
-        ) : null}
-
-        {hasVimeo ? (
-          <iframe
-            ref={vimeo.iframeRef}
-            className="fa-vsl__frame"
-            src={vimeoEmbedUrl(vimeoUrl, EMBED)}
-            title={title || "Vídeo de presentación"}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        ) : videoUrl ? (
-          <video
-            ref={videoRef}
-            className="fa-vsl__frame fa-vsl__video"
-            src={videoUrl}
-            poster={poster || undefined}
-            playsInline
-            preload="metadata"
-            controls={false}
-            disablePictureInPicture
-            controlsList="nodownload noplaybackrate noremoteplayback"
-            onPlay={() => {
-              setLocalPlaying(true);
-              setLocalStarted(true);
-              markPlay();
-            }}
-            onPause={() => setLocalPlaying(false)}
-            onLoadedMetadata={(event) => {
-              // Primer fotograma visible sin descargar el vídeo entero.
-              const el = event.currentTarget;
-              if (el.currentTime === 0) {
-                try {
-                  el.currentTime = 0.05;
-                } catch {
-                  /* el navegador aún no admite búsqueda */
+        <div className="fa-vsl__media">
+          {hasVimeo ? (
+            <iframe
+              ref={vimeo.iframeRef}
+              className="fa-vsl__frame"
+              src={vimeoEmbedUrl(vimeoUrl, EMBED)}
+              title={title || "Vídeo de presentación"}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : videoUrl ? (
+            <video
+              ref={videoRef}
+              className="fa-vsl__video"
+              style={MEDIA_STYLE}
+              src={videoUrl}
+              poster={poster || undefined}
+              playsInline
+              preload="auto"
+              controls={false}
+              disablePictureInPicture
+              controlsList="nodownload noplaybackrate noremoteplayback"
+              onPlay={() => {
+                setLocalPlaying(true);
+                setLocalStarted(true);
+                markPlay();
+              }}
+              onPause={() => setLocalPlaying(false)}
+              onLoadedMetadata={(event) => {
+                // Primer fotograma visible sin descargar el vídeo entero.
+                const el = event.currentTarget;
+                if (el.currentTime === 0) {
+                  try {
+                    el.currentTime = 0.05;
+                  } catch {
+                    /* el navegador aún no admite búsqueda */
+                  }
                 }
-              }
-            }}
-            onTimeUpdate={(event) => {
-              const el = event.currentTarget;
-              if (el.duration) setLocalProgress(Math.min(1, el.currentTime / el.duration));
-            }}
-            onEnded={() => {
-              setLocalPlaying(false);
-              setLocalProgress(1);
-              handleEnded();
-            }}
-            onError={() => onUnlock && onUnlock()}
-            onContextMenu={(event) => event.preventDefault()}
-          />
-        ) : poster ? (
-          <img className="fa-vsl__frame fa-vsl__poster" src={poster} alt="" />
-        ) : null}
+              }}
+              onTimeUpdate={(event) => {
+                const el = event.currentTarget;
+                if (el.duration) setLocalProgress(Math.min(1, el.currentTime / el.duration));
+              }}
+              onEnded={() => {
+                setLocalPlaying(false);
+                setLocalProgress(1);
+                handleEnded();
+              }}
+              onContextMenu={(event) => event.preventDefault()}
+            />
+          ) : poster ? (
+            <img className="fa-vsl__poster" style={MEDIA_STYLE} src={poster} alt="" />
+          ) : null}
+        </div>
 
         <span className="fa-vsl__scrim" aria-hidden="true" />
 
