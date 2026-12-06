@@ -150,5 +150,18 @@ export default function useVslPlayer({ url, onEnded, onError, unlockAt = 0, onUn
     play();
   }, [play, playing]);
 
-  return { iframeRef, ready, loading, playing, started, progress, play, togglePlay };
+  // Vuelve al estado inicial: parado, al principio y sin avance marcado.
+  const reset = useCallback(() => {
+    const player = playerRef.current;
+    releasePlayback(PLAYER_ID);
+    setPlaying(false);
+    setStarted(false);
+    setProgress(0);
+    setLoading(false);
+    if (!player) return;
+    player.pause().catch(() => {});
+    player.setCurrentTime(0).catch(() => {});
+  }, []);
+
+  return { iframeRef, ready, loading, playing, started, progress, play, togglePlay, reset };
 }

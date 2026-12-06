@@ -75,6 +75,7 @@ export default function StartHero({
   // Mientras sea true, el avance en bucle debe estar reproduciéndose.
   const previewRef = useRef(true);
   const timeUnlockedRef = useRef(false);
+  const resetPlayerRef = useRef(() => {});
 
   const [vimeoBlocked, setVimeoBlocked] = useState(false);
   const [stage, setStage] = useState("preview");
@@ -87,11 +88,31 @@ export default function StartHero({
   const [copyBelow, setCopyBelow] = useState(false);
   const [copyFade, setCopyFade] = useState(false);
 
+  // Al terminar, el hero vuelve a la portada: el vídeo se para, vuelve al
+  // principio y el avance en bucle reaparece en lugar de dejar el último
+  // fotograma (y la pantalla final del reproductor).
   const handleEnded = useCallback(() => {
     trackMeta("VideoComplete");
+    resetPlayerRef.current();
+    setStage("preview");
+    previewRef.current = true;
+    const el = videoRef.current;
+    if (el) {
+      try {
+        el.currentTime = 0;
+      } catch {
+        /* el navegador aún no admite búsqueda */
+      }
+      if (hasVimeo) el.play().catch(() => {});
+    }
+    if (!hasVimeo) {
+      setLocalPlaying(false);
+      setLocalStarted(false);
+      setLocalProgress(0);
+    }
     if (onEnded) onEnded();
     else if (onUnlock) onUnlock();
-  }, [onEnded, onUnlock]);
+  }, [hasVimeo, onEnded, onUnlock]);
 
   // El botón se abre en el minuto exacto de desbloqueo o al terminar el vídeo.
   const unlockByTime = useCallback(
@@ -118,6 +139,12 @@ export default function StartHero({
     unlockAt: unlockSeconds,
     onUnlock,
   });
+
+  // El reinicio del reproductor vive en el hook: se guarda en una ref para
+  // poder llamarlo desde el fin del vídeo sin dependencias circulares.
+  useEffect(() => {
+    resetPlayerRef.current = vimeo.reset;
+  }, [vimeo.reset]);
 
   // El iframe se dimensiona para llenar el marco recortando lo que sobra.
   const cover = useCoverSize(mediaRef);

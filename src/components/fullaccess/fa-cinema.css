@@ -1216,6 +1216,25 @@
   line-height: 1.4;
   color: rgba(241, 239, 232, 0.82);
 }
+/* Texto sobre el vídeo: blanco y legible también al volver a la portada. */
+.fa-vsl__copy .fa-vsl__title {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: none !important;
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  opacity: 1;
+  visibility: visible;
+}
+.fa-vsl__copy .fa-vsl__line {
+  color: #d0d0d0 !important;
+  -webkit-text-fill-color: #d0d0d0 !important;
+  text-shadow: none !important;
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  opacity: 1;
+  visibility: visible;
+}
 /* Con el VSL en marcha el marco pasa a 16:9: el vídeo se ve entero, sin
    recortar los lados y sin estirarse a pantalla completa. */
 .fa-vsl.is-vimeo {
