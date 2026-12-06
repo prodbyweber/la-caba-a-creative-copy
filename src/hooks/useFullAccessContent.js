@@ -54,6 +54,7 @@ async function loadContent() {
   // vuelve al valor antiguo por defecto.
   [
     "preview_video_url",
+    "vimeo_url",
     "studio_video_url",
     "hero_title",
     "hero_subtitle",

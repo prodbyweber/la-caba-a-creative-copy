@@ -9,7 +9,7 @@ const PLAYER_ID = "vsl-hero";
  * con el clic del visitante. El estado de carga dura hasta que Vimeo confirma
  * "playing", así el indicador nunca desaparece antes de tiempo.
  */
-export default function useVslPlayer({ url, onEnded, onError }) {
+export default function useVslPlayer({ url, onEnded, onError, unlockAt = 0, onUnlock }) {
   const iframeRef = useRef(null);
   const playerRef = useRef(null);
   const readyRef = useRef(false);
@@ -17,6 +17,9 @@ export default function useVslPlayer({ url, onEnded, onError }) {
   const playRef = useRef(() => {});
   const endedRef = useRef(onEnded);
   const errorRef = useRef(onError);
+  const unlockRef = useRef(onUnlock);
+  const unlockAtRef = useRef(unlockAt);
+  const timeUnlockedRef = useRef(false);
 
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -26,7 +29,9 @@ export default function useVslPlayer({ url, onEnded, onError }) {
   useEffect(() => {
     endedRef.current = onEnded;
     errorRef.current = onError;
-  }, [onEnded, onError]);
+    unlockRef.current = onUnlock;
+    unlockAtRef.current = unlockAt;
+  }, [onEnded, onError, onUnlock, unlockAt]);
 
   const play = useCallback(() => {
     const player = playerRef.current;
@@ -73,6 +78,11 @@ export default function useVslPlayer({ url, onEnded, onError }) {
           player.on("timeupdate", (data) => {
             const total = data?.duration || 0;
             if (total > 0) setProgress(Math.min(1, (data.seconds || 0) / total));
+            const seconds = data?.seconds || 0;
+            if (unlockAtRef.current > 0 && seconds >= unlockAtRef.current && !timeUnlockedRef.current) {
+              timeUnlockedRef.current = true;
+              if (unlockRef.current) unlockRef.current();
+            }
           });
 
           player.on("ended", () => {

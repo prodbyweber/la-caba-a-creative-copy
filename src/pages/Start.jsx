@@ -21,7 +21,6 @@ import SelectedProjects from "@/components/fullaccess/SelectedProjects";
 import BehindSection from "@/components/fullaccess/BehindSection";
 import Reveal from "@/components/fullaccess/Reveal";
 import ProjectForm from "@/components/start/ProjectForm";
-import StickyCtaBar from "@/components/fullaccess/StickyCtaBar";
 import StartFooter from "@/components/fullaccess/StartFooter";
 
 const GATE_KEY = "fa_start_gate";
@@ -137,6 +136,7 @@ export default function Start() {
           vimeoUrl={settings.vimeo_url}
           videoUrl={settings.preview_video_url}
           poster={settings.hero_image_url}
+          unlockSeconds={settings.unlock_seconds}
           unlocked={unlocked}
           pulse={pulse}
           onUnlock={handleUnlock}
@@ -226,13 +226,6 @@ export default function Start() {
 
         <StartFooter />
       </div>
-
-      <StickyCtaBar
-        unlocked={unlocked}
-        pulse={pulse}
-        onOpenForm={handleCtaClick}
-        onLockedClick={handleLockedClick}
-      />
     </div>
   );
 }

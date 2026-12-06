@@ -57,6 +57,7 @@ export default function StartHero({
   vimeoUrl,
   videoUrl,
   poster,
+  unlockSeconds = 0,
   unlocked,
   pulse,
   onUnlock,
@@ -68,6 +69,7 @@ export default function StartHero({
   const hasVimeo = Boolean(vimeoUrl);
   const videoRef = useRef(null);
   const playedRef = useRef(false);
+  const timeUnlockedRef = useRef(false);
 
   const [localProgress, setLocalProgress] = useState(0);
   const [localPlaying, setLocalPlaying] = useState(false);
@@ -80,7 +82,24 @@ export default function StartHero({
     else if (onUnlock) onUnlock();
   }, [onEnded, onUnlock]);
 
-  const vimeo = useVslPlayer({ url: hasVimeo ? vimeoUrl : "", onEnded: handleEnded, onError: onUnlock });
+  // El botón se abre en el minuto exacto de desbloqueo o al terminar el vídeo.
+  const unlockByTime = useCallback(
+    (seconds) => {
+      if (timeUnlockedRef.current) return;
+      if (!unlockSeconds || seconds < unlockSeconds) return;
+      timeUnlockedRef.current = true;
+      if (onUnlock) onUnlock();
+    },
+    [unlockSeconds, onUnlock]
+  );
+
+  const vimeo = useVslPlayer({
+    url: hasVimeo ? vimeoUrl : "",
+    onEnded: handleEnded,
+    onError: onUnlock,
+    unlockAt: unlockSeconds,
+    onUnlock,
+  });
 
   const playing = hasVimeo ? vimeo.playing : localPlaying;
   const started = hasVimeo ? vimeo.started : localStarted;
@@ -181,6 +200,7 @@ export default function StartHero({
               onTimeUpdate={(event) => {
                 const el = event.currentTarget;
                 if (el.duration) setLocalProgress(Math.min(1, el.currentTime / el.duration));
+                unlockByTime(el.currentTime);
               }}
               onEnded={() => {
                 setLocalPlaying(false);

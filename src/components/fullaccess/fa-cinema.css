@@ -149,8 +149,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: clamp(20px, 4.4vw, 30px) clamp(20px, 5vw, 56px) 0;
+  gap: 10px;
+  padding: clamp(10px, 2.6vw, 16px) clamp(20px, 5vw, 56px) 0;
 }
 .fa-wait {
   display: inline-flex;
@@ -297,7 +297,7 @@
 
 /* ---------- colaboraciones ---------- */
 .fa-brands2 {
-  padding: clamp(44px, 9vw, 84px) 0 clamp(30px, 6vw, 54px);
+  padding: clamp(16px, 4vw, 34px) 0 clamp(20px, 5vw, 40px);
 }
 .fa-brands2__title {
   margin: 0;
@@ -306,8 +306,8 @@
 }
 .fa-marquee {
   position: relative;
-  margin-top: clamp(20px, 4vw, 34px);
-  padding: clamp(8px, 2vw, 16px) 0;
+  margin-top: clamp(8px, 2vw, 16px);
+  padding: clamp(4px, 1.4vw, 10px) 0;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
@@ -1019,13 +1019,13 @@
 .fa-vsl {
   position: relative;
   width: 100%;
-  height: min(74svh, 560px);
+  height: min(52svh, 460px);
   overflow: hidden;
   background: #000;
 }
 @media (min-width: 900px) {
   .fa-vsl {
-    height: min(80vh, 760px);
+    height: min(68vh, 640px);
   }
 }
 .fa-vsl__media {
@@ -1170,8 +1170,8 @@
 .fa-vsl__hint {
   box-sizing: border-box;
   margin: 0;
-  min-height: 46px;
-  padding: 14px clamp(20px, 5vw, 56px) 0;
+  min-height: 38px;
+  padding: 10px clamp(20px, 5vw, 56px) 0;
   text-align: center;
   font-size: 13px;
   line-height: 1.4;
