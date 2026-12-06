@@ -152,12 +152,15 @@ export default function StartHero({
     if (copyBelow === detached) return undefined;
     setCopyFade(true);
     const move = window.setTimeout(() => setCopyBelow(detached), 150);
-    const show = window.setTimeout(() => setCopyFade(false), 300);
-    return () => {
-      window.clearTimeout(move);
-      window.clearTimeout(show);
-    };
+    return () => window.clearTimeout(move);
   }, [detached, copyBelow]);
+
+  // El fundido siempre termina en opacidad 1: el texto nunca queda invisible.
+  useEffect(() => {
+    if (!copyFade) return undefined;
+    const show = window.setTimeout(() => setCopyFade(false), 300);
+    return () => window.clearTimeout(show);
+  }, [copyFade]);
 
   // El embed solo se muestra cuando el reproductor ya está listo: nunca dos vídeos a la vez.
   const embedOn = hasVimeo && stage === "vimeo" && vimeo.ready && !vimeoBlocked;
