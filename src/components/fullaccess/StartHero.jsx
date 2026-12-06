@@ -160,6 +160,17 @@ export default function StartHero({
               markPlay();
             }}
             onPause={() => setLocalPlaying(false)}
+            onLoadedMetadata={(event) => {
+              // Primer fotograma visible sin descargar el vídeo entero.
+              const el = event.currentTarget;
+              if (el.currentTime === 0) {
+                try {
+                  el.currentTime = 0.05;
+                } catch {
+                  /* el navegador aún no admite búsqueda */
+                }
+              }
+            }}
             onTimeUpdate={(event) => {
               const el = event.currentTarget;
               if (el.duration) setLocalProgress(Math.min(1, el.currentTime / el.duration));
@@ -209,8 +220,12 @@ export default function StartHero({
           {subtitle ? <p className="fa-vsl__line">{subtitle}</p> : null}
         </div>
 
-        <div className="fa-vsl__bar" aria-hidden="true">
-          <span className="fa-vsl__fill" style={{ transform: `scaleX(${progress})` }} />
+        <div className={`fa-vsl__bar${started ? " is-on" : ""}`} aria-hidden="true">
+          {/* Avance suavizado: arranca con impulso y nunca marca el final antes de tiempo. */}
+          <span
+            className="fa-vsl__fill"
+            style={{ transform: `scaleX(${Math.pow(Math.max(0, progress), 0.62)})` }}
+          />
         </div>
       </div>
 

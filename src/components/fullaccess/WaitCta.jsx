@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowRight, Flame, Lock } from "lucide-react";
 
-export const LOCKED_LABEL = "Espera, termina el vídeo";
+export const LOCKED_LABEL = "Entrar a La Cabaña";
 export const OPEN_LABEL = "Entrar a La Cabaña";
 
 /**

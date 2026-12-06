@@ -147,19 +147,20 @@ export default function Start() {
         />
       </div>
 
+      {/* Colaboraciones: siempre visible, justo debajo del VSL. */}
+      <Zone tone="clean">
+        <LogosMarquee
+          logos={collabLogos}
+          title={settings.brands_title}
+          speed={settings.collab_speed}
+          direction={settings.collab_direction}
+          logoSize={settings.collab_logo_size}
+        />
+      </Zone>
+
       {/* Todo lo demás existe en el HTML desde el primer render: el candado
           solo lo oculta hasta que el vídeo termina. */}
       <div className={`fa-lock${unlocked ? "" : " is-locked"}`}>
-        <Zone tone="clean">
-          <LogosMarquee
-            logos={collabLogos}
-            title={settings.brands_title}
-            speed={settings.collab_speed}
-            direction={settings.collab_direction}
-            logoSize={settings.collab_logo_size}
-          />
-        </Zone>
-
         <Zone tone="mid">
           <ComparisonSection suena={blocks.suena} cabana={blocks.cabana} />
         </Zone>
