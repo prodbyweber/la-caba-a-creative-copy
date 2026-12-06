@@ -1,5 +1,6 @@
 import React from "react";
 import MethodologyStage from "@/components/fullaccess/MethodologyStage";
+import Reveal from "@/components/fullaccess/Reveal";
 import { METHOD_STAGES } from "@/lib/methodologyStages";
 
 /**
@@ -27,24 +28,25 @@ const buildStages = (saved = []) => {
 };
 
 export default function Methodology({ settings = {}, stages = [] }) {
+  const list = buildStages(stages);
+
   return (
     <section className="fa-method" id="metodologia">
       <div className="fa-wrap">
-        <div className="fa-sec-head">
-          <span className="fa-eyebrow">Workflow</span>
-          <h2 className="fa-display fa-h2">{settings.method_title}</h2>
-          <p className="fa-lead">{settings.method_subtitle}</p>
-        </div>
+        <Reveal variant="title" className="fa-sec-head">
+          <h2 className="fa-display fa-h2">{settings.method_title || "Cómo trabajo contigo"}</h2>
+          {settings.method_subtitle ? <p className="fa-lead">{settings.method_subtitle}</p> : null}
+        </Reveal>
 
-        <div className="fa-mstages">
-          {buildStages(stages).map((stage, index) => (
-            <MethodologyStage
-              key={`${stage.num}-${index}`}
-              stage={stage}
-              studioUrl={settings.studio_video_url}
-            />
+        <Reveal className="fa-mstages">
+          <span className="fa-mstages__line" aria-hidden="true" />
+
+          {list.map((stage, index) => (
+            <Reveal key={`${stage.num}-${index}`} delay={index * 80}>
+              <MethodologyStage stage={stage} studioUrl={settings.studio_video_url} />
+            </Reveal>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

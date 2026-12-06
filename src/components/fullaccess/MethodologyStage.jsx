@@ -3,10 +3,11 @@ import StageGenres from "@/components/fullaccess/StageGenres";
 import StageStudio from "@/components/fullaccess/StageStudio";
 import StageVideo from "@/components/fullaccess/StageVideo";
 
-/** Un bloque compacto por etapa: etiqueta, titular, frase y tres puntos clave. */
+/** Un bloque por etapa: número, titular, frase y tres puntos clave. */
 export default function MethodologyStage({ stage, studioUrl }) {
   return (
     <article className="fa-mstage">
+      {stage.num ? <span className="fa-mstage__num">{stage.num}</span> : null}
       <h3 className="fa-display fa-mstage__title">{stage.title}</h3>
       <p className="fa-mstage__p">{stage.text}</p>
 

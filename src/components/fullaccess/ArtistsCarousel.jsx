@@ -85,7 +85,7 @@ export default function ArtistsCarousel({ artists, settings = {}, title, subtitl
       <div className="fa-wrap">
         <div className="fa-artists__head">
           <h2 className="fa-display fa-artists__title">
-            {title || (settings.artists_title || "Artistas que confiaron en nosotros").replace(/\.\s*$/, "")}
+            {title || (settings.artists_title || "Artistas que han confiado en mí").replace(/\.\s*$/, "")}
           </h2>
           {subtitle ? <p className="fa-artists__sub">{subtitle}</p> : null}
         </div>

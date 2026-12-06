@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Lock } from "lucide-react";
+import { LOCKED_LABEL, OPEN_LABEL } from "@/components/fullaccess/WaitCta";
 
 const SHOW_AT = 0.8;
 const HIDE_AT = 0.5;
@@ -16,7 +17,7 @@ export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClic
 
   // Junto al botón del cierre y en el pie la pastilla desaparece: nunca dos botones iguales.
   useEffect(() => {
-    const targets = ["end-cta", "site-foot"]
+    const targets = ["site-foot"]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
     if (!targets.length) return undefined;
@@ -91,8 +92,17 @@ export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClic
         tabIndex={active ? 0 : -1}
         onClick={unlocked ? onOpenForm : onLockedClick}
       >
-        Enviar mi proyecto
-        {unlocked ? <ArrowRight size={17} /> : <Lock size={15} />}
+        {unlocked ? (
+          <>
+            <span>{OPEN_LABEL}</span>
+            <ArrowRight size={17} />
+          </>
+        ) : (
+          <>
+            <Lock size={14} />
+            <span>{LOCKED_LABEL}</span>
+          </>
+        )}
       </button>
     </div>
   );
