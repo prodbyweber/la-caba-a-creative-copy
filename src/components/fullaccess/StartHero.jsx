@@ -74,6 +74,7 @@ export default function StartHero({
   const timeUnlockedRef = useRef(false);
 
   const [vimeoBlocked, setVimeoBlocked] = useState(false);
+  const [stage, setStage] = useState("preview");
 
   const [localProgress, setLocalProgress] = useState(0);
   const [localPlaying, setLocalPlaying] = useState(false);
@@ -116,14 +117,14 @@ export default function StartHero({
   const cover = useCoverSize(mediaRef);
 
   useEffect(() => {
-    if (!hasVimeo) return undefined;
+    if (!hasVimeo || stage !== "vimeo") return undefined;
     if (vimeo.ready) {
       setVimeoBlocked(false);
       return undefined;
     }
     const timer = window.setTimeout(() => setVimeoBlocked(true), 12000);
     return () => window.clearTimeout(timer);
-  }, [hasVimeo, vimeo.ready]);
+  }, [hasVimeo, stage, vimeo.ready]);
 
   const vimeoWatch = (() => {
     const match = String(vimeoUrl || "").match(/vimeo\.com\/(?:video\/)?(\d+)/);
@@ -136,6 +137,14 @@ export default function StartHero({
   const started = hasVimeo ? vimeo.started : localStarted;
   const loading = hasVimeo ? vimeo.loading : localLoading;
   const progress = hasVimeo ? vimeo.progress : localProgress;
+
+  // El avance de portada arranca solo, mudo, para que nunca se vea un fotograma quieto.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !hasVimeo) return;
+    el.muted = true;
+    el.play().catch(() => {});
+  }, [hasVimeo, videoUrl]);
 
   useEffect(() => {
     if (onPlayingChange) onPlayingChange(playing);
@@ -177,6 +186,18 @@ export default function StartHero({
   const activate = hasVimeo ? vimeo.play : playNative;
   const toggle = hasVimeo ? vimeo.togglePlay : toggleNative;
 
+  // El primer clic cambia el avance en bucle por el VSL completo de Vimeo.
+  const handlePlay = () => {
+    markPlay();
+    if (stage === "preview") {
+      setStage("vimeo");
+      activate();
+      return;
+    }
+    if (started) toggle();
+    else activate();
+  };
+
   const handleCta = () => {
     if (unlocked) {
       trackMeta("ClickEnviarProyecto");
@@ -190,38 +211,36 @@ export default function StartHero({
     <section className="fa-hero3" aria-labelledby="vsl-title">
       <div className="fa-vsl">
         <div className="fa-vsl__media" ref={mediaRef}>
-          {hasVimeo ? (
-            <iframe
-              ref={vimeo.iframeRef}
-              className="fa-vsl__frame"
-              style={{ width: cover.width || "100%", height: cover.height || "100%" }}
-              src={vimeoEmbedUrl(vimeoUrl, EMBED)}
-              title={title || "Vídeo de presentación"}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          ) : videoUrl ? (
+          {/* Primer avance: el vídeo subido, en bucle, mudo y a sangre. */}
+          {videoUrl ? (
             <video
               ref={videoRef}
               className="fa-vsl__video"
               style={MEDIA_STYLE}
               src={videoUrl}
               poster={poster || undefined}
+              autoPlay
+              muted={hasVimeo}
+              loop={hasVimeo}
               playsInline
               preload="auto"
               controls={false}
               disablePictureInPicture
               controlsList="nodownload noplaybackrate noremoteplayback"
-              onPlay={() => {
-                setLocalPlaying(true);
-                setLocalStarted(true);
-                markPlay();
-              }}
-              onPause={() => setLocalPlaying(false)}
+              onPlay={
+                hasVimeo
+                  ? undefined
+                  : () => {
+                      setLocalPlaying(true);
+                      setLocalStarted(true);
+                      markPlay();
+                    }
+              }
+              onPause={hasVimeo ? undefined : () => setLocalPlaying(false)}
               onLoadedMetadata={(event) => {
                 // Primer fotograma visible sin descargar el vídeo entero.
                 const el = event.currentTarget;
-                if (el.currentTime === 0) {
+                if (!hasVimeo && el.currentTime === 0) {
                   try {
                     el.currentTime = 0.05;
                   } catch {
@@ -229,20 +248,41 @@ export default function StartHero({
                   }
                 }
               }}
-              onTimeUpdate={(event) => {
-                const el = event.currentTarget;
-                if (el.duration) setLocalProgress(Math.min(1, el.currentTime / el.duration));
-                unlockByTime(el.currentTime);
-              }}
-              onEnded={() => {
-                setLocalPlaying(false);
-                setLocalProgress(1);
-                handleEnded();
-              }}
+              onTimeUpdate={
+                hasVimeo
+                  ? undefined
+                  : (event) => {
+                      const el = event.currentTarget;
+                      if (el.duration) setLocalProgress(Math.min(1, el.currentTime / el.duration));
+                      unlockByTime(el.currentTime);
+                    }
+              }
+              onEnded={
+                hasVimeo
+                  ? undefined
+                  : () => {
+                      setLocalPlaying(false);
+                      setLocalProgress(1);
+                      handleEnded();
+                    }
+              }
               onContextMenu={(event) => event.preventDefault()}
             />
           ) : poster ? (
             <img className="fa-vsl__poster" style={MEDIA_STYLE} src={poster} alt="" />
+          ) : null}
+
+          {/* Vimeo: montado desde el inicio para entrar sin esperas al pulsar play. */}
+          {hasVimeo ? (
+            <iframe
+              ref={vimeo.iframeRef}
+              className={`fa-vsl__frame${stage === "vimeo" && vimeo.ready && !vimeoBlocked ? " is-on" : ""}`}
+              style={{ width: cover.width || "100%", height: cover.height || "100%" }}
+              src={vimeoEmbedUrl(vimeoUrl, EMBED)}
+              title={title || "Vídeo de presentación"}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
           ) : null}
         </div>
 
@@ -272,7 +312,7 @@ export default function StartHero({
           <button
             type="button"
             className="fa-glass fa-vsl__play"
-            onClick={started ? toggle : activate}
+            onClick={handlePlay}
             aria-label="Reproducir el vídeo"
           >
             {loading ? (
