@@ -844,9 +844,27 @@
 .sf-card .adm-phone {
   border-bottom-color: rgba(241, 239, 232, 0.2);
 }
-.sf-card .adm-field .adm-phone input,
 .sf-card .adm-phone__country {
   color: var(--fa-cream);
+}
+/* El teléfono no vive dentro de .adm-field: hereda el color oscuro del sistema
+   y los números se perdían sobre la tarjeta. */
+.sf-card .adm-phone input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 14px 0;
+  font: inherit;
+  font-size: 17px;
+  color: var(--fa-cream);
+  -webkit-text-fill-color: var(--fa-cream);
+  caret-color: var(--fa-orange);
+}
+.sf-card .adm-phone input::placeholder {
+  color: rgba(241, 239, 232, 0.28);
+  -webkit-text-fill-color: rgba(241, 239, 232, 0.28);
 }
 .sf-card .adm-country {
   color: var(--fa-cream);
@@ -1160,6 +1178,24 @@
   font-size: clamp(0.86rem, 3.3vw, 1.05rem);
   line-height: 1.4;
   color: rgba(241, 239, 232, 0.82);
+}
+/* Con el VSL en marcha el texto se reduce al mínimo para no tapar el vídeo. */
+.fa-vsl.is-playing .fa-vsl__scrim {
+  opacity: 0.3;
+  transition: opacity 0.45s ease;
+}
+.fa-vsl.is-playing .fa-vsl__copy {
+  bottom: clamp(14px, 3vw, 24px);
+}
+.fa-vsl.is-playing .fa-vsl__title {
+  max-width: none;
+  font-size: clamp(12px, 3vw, 15px);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  opacity: 0.78;
+}
+.fa-vsl.is-playing .fa-vsl__line {
+  display: none;
 }
 .fa-vsl__bar {
   position: absolute;

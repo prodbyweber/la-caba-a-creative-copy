@@ -15,8 +15,9 @@ export default function useCoverSize(ref, ratio = 16 / 9) {
       const width = el.clientWidth;
       const height = el.clientHeight;
       if (!width || !height) return;
-      const covered = Math.max(height, width / ratio);
-      setSize({ width: Math.round(covered * ratio), height: Math.round(covered) });
+      // Se ajusta a la altura del marco: en horizontal el vídeo se ve entero y
+      // en vertical llena la pantalla recortando los lados.
+      setSize({ width: Math.round(height * ratio), height });
     };
 
     measure();

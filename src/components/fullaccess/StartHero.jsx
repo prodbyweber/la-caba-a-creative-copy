@@ -9,6 +9,7 @@ import { trackMeta } from "@/lib/metaPixel";
 // El reproductor se ve como fondo: sin controles, sin barra y sin pantalla completa.
 const EMBED = {
   autoplay: "0",
+  fullscreen: "0",
   controls: "0",
   title: "0",
   byline: "0",
@@ -222,7 +223,7 @@ export default function StartHero({
 
   return (
     <section className="fa-hero3" aria-labelledby="vsl-title">
-      <div className="fa-vsl">
+      <div className={`fa-vsl${started ? " is-playing" : ""}`}>
         <div className="fa-vsl__media" ref={mediaRef}>
           {/* Primer avance: el vídeo subido, en bucle, mudo y a sangre. */}
           {videoUrl ? (
@@ -231,7 +232,6 @@ export default function StartHero({
               className="fa-vsl__video"
               style={{ ...MEDIA_STYLE, opacity: embedOn ? 0 : 1, transition: "opacity 0.35s ease" }}
               src={videoUrl}
-              poster={poster || undefined}
               autoPlay
               muted={hasVimeo}
               loop={hasVimeo}
