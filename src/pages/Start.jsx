@@ -23,6 +23,16 @@ import Reveal from "@/components/fullaccess/Reveal";
 import ProjectForm from "@/components/start/ProjectForm";
 import StartFooter from "@/components/fullaccess/StartFooter";
 
+const GATE_KEY = "fa_start_gate";
+
+const readGate = () => {
+  try {
+    return window.sessionStorage.getItem(GATE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 const reduceMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -50,9 +60,8 @@ export default function Start() {
     loading,
   } = useFullAccessContent();
 
-  // Cada carga (y cada recarga) arranca bloqueada: la barra vuelve a cero y la
-  // página se abre cuando el vídeo avanza.
-  const [unlocked, setUnlocked] = useState(false);
+  // Un único estado para todos los botones, vigente durante la visita.
+  const [unlocked, setUnlocked] = useState(readGate);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [pulse, setPulse] = useState(false);
 
@@ -83,7 +92,14 @@ export default function Start() {
     return () => window.clearTimeout(timer);
   }, [unlocked]);
 
-  const handleUnlock = useCallback(() => setUnlocked(true), []);
+  const handleUnlock = useCallback(() => {
+    setUnlocked(true);
+    try {
+      window.sessionStorage.setItem(GATE_KEY, "1");
+    } catch {
+      /* almacenamiento no disponible */
+    }
+  }, []);
 
   // Al terminar el vídeo se abre la página y baja hasta la primera sección.
   const handleVideoEnded = useCallback(() => {
