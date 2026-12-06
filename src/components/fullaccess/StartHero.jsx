@@ -279,9 +279,10 @@ export default function StartHero({
               }
               onPause={hasVimeo ? undefined : () => setLocalPlaying(false)}
               onLoadedMetadata={(event) => {
-                // Primer fotograma visible sin descargar el vídeo entero.
+                // Fuerza el primer fotograma: el vídeo se ve aunque el navegador
+                // bloquee la reproducción automática.
                 const el = event.currentTarget;
-                if (!hasVimeo && el.currentTime === 0) {
+                if (el.currentTime === 0) {
                   try {
                     el.currentTime = 0.05;
                   } catch {

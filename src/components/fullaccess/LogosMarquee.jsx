@@ -57,10 +57,16 @@ export default function LogosMarquee({
 
       <div className="fa-marquee" style={style}>
         <div className="fa-marquee__track">
-          <div className="fa-marquee__set">{row()}</div>
-          <div className="fa-marquee__set" aria-hidden="true">
-            {row(true)}
-          </div>
+          {/* Cuatro copias del set: el bucle nunca deja huecos ni se ve vacío. */}
+          {[0, 1, 2, 3].map((copy) => (
+            <div
+              key={copy}
+              className="fa-marquee__set"
+              aria-hidden={copy > 0 ? "true" : undefined}
+            >
+              {row(copy > 0)}
+            </div>
+          ))}
         </div>
       </div>
     </section>
