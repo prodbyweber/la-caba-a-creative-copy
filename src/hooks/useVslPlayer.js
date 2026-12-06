@@ -21,6 +21,7 @@ export default function useVslPlayer({ url, onEnded, onError, unlockAt = 0, onUn
   const unlockAtRef = useRef(unlockAt);
   const timeUnlockedRef = useRef(false);
 
+  const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
@@ -92,9 +93,10 @@ export default function useVslPlayer({ url, onEnded, onError, unlockAt = 0, onUn
             if (endedRef.current) endedRef.current();
           });
 
-          player.on("error", () => {
+          player.on("error", (data) => {
             setLoading(false);
-            if (errorRef.current) errorRef.current();
+            setReady(false);
+            if (errorRef.current) errorRef.current(data);
           });
 
           player
@@ -102,6 +104,7 @@ export default function useVslPlayer({ url, onEnded, onError, unlockAt = 0, onUn
             .then(() => {
               if (cancelled) return;
               readyRef.current = true;
+              setReady(true);
               player.setPlaybackRate(1).catch(() => {});
               if (pendingRef.current) {
                 pendingRef.current = false;
@@ -133,6 +136,7 @@ export default function useVslPlayer({ url, onEnded, onError, unlockAt = 0, onUn
       }
       playerRef.current = null;
       readyRef.current = false;
+      setReady(false);
     };
   }, [url]);
 
@@ -146,5 +150,5 @@ export default function useVslPlayer({ url, onEnded, onError, unlockAt = 0, onUn
     play();
   }, [play, playing]);
 
-  return { iframeRef, loading, playing, started, progress, play, togglePlay };
+  return { iframeRef, ready, loading, playing, started, progress, play, togglePlay };
 }

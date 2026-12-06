@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Play } from "lucide-react";
 import WaitCta from "@/components/fullaccess/WaitCta";
 import useVslPlayer from "@/hooks/useVslPlayer";
+import useCoverSize from "@/hooks/useCoverSize";
 import { vimeoEmbedUrl } from "@/lib/fullAccess";
 import { trackMeta } from "@/lib/metaPixel";
 
@@ -68,8 +69,11 @@ export default function StartHero({
 }) {
   const hasVimeo = Boolean(vimeoUrl);
   const videoRef = useRef(null);
+  const mediaRef = useRef(null);
   const playedRef = useRef(false);
   const timeUnlockedRef = useRef(false);
+
+  const [vimeoBlocked, setVimeoBlocked] = useState(false);
 
   const [localProgress, setLocalProgress] = useState(0);
   const [localPlaying, setLocalPlaying] = useState(false);
@@ -93,13 +97,40 @@ export default function StartHero({
     [unlockSeconds, onUnlock]
   );
 
+  // Un fallo de Vimeo nunca abre el botón: se avisa y el CTA sigue bloqueado.
+  const handleVimeoBlocked = useCallback((error) => {
+    const name = String(error?.name || "");
+    if (name === "NotAllowedError" || name === "AbortError") return;
+    setVimeoBlocked(true);
+  }, []);
+
   const vimeo = useVslPlayer({
     url: hasVimeo ? vimeoUrl : "",
     onEnded: handleEnded,
-    onError: onUnlock,
+    onError: handleVimeoBlocked,
     unlockAt: unlockSeconds,
     onUnlock,
   });
+
+  // El iframe se dimensiona para llenar el marco recortando lo que sobra.
+  const cover = useCoverSize(mediaRef);
+
+  useEffect(() => {
+    if (!hasVimeo) return undefined;
+    if (vimeo.ready) {
+      setVimeoBlocked(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setVimeoBlocked(true), 12000);
+    return () => window.clearTimeout(timer);
+  }, [hasVimeo, vimeo.ready]);
+
+  const vimeoWatch = (() => {
+    const match = String(vimeoUrl || "").match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (!match) return "";
+    const hash = String(vimeoUrl).match(/[?&]h=([a-zA-Z0-9]+)/);
+    return `https://vimeo.com/${match[1]}${hash ? `/${hash[1]}` : ""}`;
+  })();
 
   const playing = hasVimeo ? vimeo.playing : localPlaying;
   const started = hasVimeo ? vimeo.started : localStarted;
@@ -158,11 +189,12 @@ export default function StartHero({
   return (
     <section className="fa-hero3" aria-labelledby="vsl-title">
       <div className="fa-vsl">
-        <div className="fa-vsl__media">
+        <div className="fa-vsl__media" ref={mediaRef}>
           {hasVimeo ? (
             <iframe
               ref={vimeo.iframeRef}
               className="fa-vsl__frame"
+              style={{ width: cover.width || "100%", height: cover.height || "100%" }}
               src={vimeoEmbedUrl(vimeoUrl, EMBED)}
               title={title || "Vídeo de presentación"}
               allow="autoplay; encrypted-media; picture-in-picture"
@@ -216,6 +248,17 @@ export default function StartHero({
 
         <span className="fa-vsl__scrim" aria-hidden="true" />
 
+        {vimeoBlocked ? (
+          <div className="fa-vsl__blocked" role="status">
+            <p>Vimeo no permite incrustar este vídeo en este dominio.</p>
+            {vimeoWatch ? (
+              <a href={vimeoWatch} target="_blank" rel="noreferrer">
+                Ver el vídeo en Vimeo
+              </a>
+            ) : null}
+          </div>
+        ) : null}
+
         {started ? (
           <button
             type="button"
@@ -225,7 +268,7 @@ export default function StartHero({
           />
         ) : null}
 
-        {!playing ? (
+        {!playing && !vimeoBlocked ? (
           <button
             type="button"
             className="fa-glass fa-vsl__play"

@@ -1039,11 +1039,35 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  height: 100%;
-  aspect-ratio: 16 / 9;
-  min-width: 100%;
+  max-width: none;
+  max-height: none;
   transform: translate(-50%, -50%);
   border: 0;
+  background: #000;
+}
+.fa-vsl__blocked {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px clamp(20px, 5vw, 56px) 96px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: clamp(13px, 3.4vw, 15px);
+  line-height: 1.5;
+}
+.fa-vsl__blocked p {
+  margin: 0;
+  max-width: 34ch;
+}
+.fa-vsl__blocked a {
+  color: #ff5833;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .fa-vsl__video,
 .fa-vsl__poster {
