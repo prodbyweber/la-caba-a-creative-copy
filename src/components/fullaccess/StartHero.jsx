@@ -223,7 +223,9 @@ export default function StartHero({
 
   return (
     <section className="fa-hero3" aria-labelledby="vsl-title">
-      <div className={`fa-vsl${started ? " is-playing" : ""}`}>
+      <div
+        className={`fa-vsl${embedOn ? " is-vimeo" : ""}${playing ? " is-playing" : ""}`}
+      >
         <div className="fa-vsl__media" ref={mediaRef}>
           {/* Primer avance: el vídeo subido, en bucle, mudo y a sangre. */}
           {videoUrl ? (
@@ -233,8 +235,8 @@ export default function StartHero({
               style={{ ...MEDIA_STYLE, opacity: embedOn ? 0 : 1, transition: "opacity 0.35s ease" }}
               src={videoUrl}
               autoPlay
-              muted={hasVimeo}
-              loop={hasVimeo}
+              muted
+              loop
               playsInline
               preload="auto"
               controls={false}
@@ -315,7 +317,7 @@ export default function StartHero({
                 }}
                 src={vimeoEmbedUrl(vimeoUrl, EMBED)}
                 title={title || "Vídeo de presentación"}
-                allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                allow="autoplay; picture-in-picture; clipboard-write; encrypted-media; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             </div>

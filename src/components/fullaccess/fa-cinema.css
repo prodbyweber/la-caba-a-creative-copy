@@ -1179,23 +1179,34 @@
   line-height: 1.4;
   color: rgba(241, 239, 232, 0.82);
 }
-/* Con el VSL en marcha el texto se reduce al mínimo para no tapar el vídeo. */
-.fa-vsl.is-playing .fa-vsl__scrim {
-  opacity: 0.3;
-  transition: opacity 0.45s ease;
+/* Con el VSL en marcha el marco pasa a 16:9 centrado: horizontal y sin
+   estirarse a pantalla completa. */
+@media (min-width: 768px) {
+  .fa-vsl.is-vimeo {
+    width: 100%;
+    max-width: calc(min(68vh, 640px) * 16 / 9);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-inline: auto;
+  }
+}
+/* El texto se retira al reproducir y vuelve con entrada cinematográfica al
+   pausar, sobre el sombreado del vídeo. */
+.fa-vsl__copy {
+  transition: opacity 0.55s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s ease;
 }
 .fa-vsl.is-playing .fa-vsl__copy {
-  bottom: clamp(14px, 3vw, 24px);
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(10px);
 }
-.fa-vsl.is-playing .fa-vsl__title {
-  max-width: none;
-  font-size: clamp(12px, 3vw, 15px);
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-  opacity: 0.78;
+.fa-vsl__scrim {
+  z-index: 2;
+  transition: opacity 0.7s ease;
 }
-.fa-vsl.is-playing .fa-vsl__line {
-  display: none;
+.fa-vsl.is-playing .fa-vsl__scrim {
+  opacity: 0.1;
 }
 .fa-vsl__bar {
   position: absolute;
