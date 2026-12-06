@@ -248,7 +248,10 @@ export default function StartHero({
   };
 
   return (
-    <section className="fa-hero3" aria-labelledby="vsl-title">
+    <section
+      className={`fa-hero3${playing ? " is-playing" : ""}`}
+      aria-labelledby="vsl-title"
+    >
       <div
         className={`fa-vsl${embedOn ? " is-vimeo" : ""}${playing ? " is-playing" : ""}`}
       >
@@ -388,13 +391,6 @@ export default function StartHero({
           </button>
         ) : null}
 
-        <div className="fa-vsl__copy">
-          <h1 className="fa-display fa-vsl__title" id="vsl-title">
-            {title}
-          </h1>
-          {subtitle ? <p className="fa-vsl__line">{subtitle}</p> : null}
-        </div>
-
         <div className={`fa-vsl__bar${started ? " is-on" : ""}`} aria-hidden="true">
           {/* Avance suavizado: arranca con impulso y nunca marca el final antes de tiempo. */}
           <span
@@ -402,6 +398,15 @@ export default function StartHero({
             style={{ transform: `scaleX(${Math.pow(Math.max(0, progress), 0.62)})` }}
           />
         </div>
+      </div>
+
+      {/* Título y subtítulo debajo del VSL: el marco conserva su proporción y
+          el botón de play nunca tapa el texto. */}
+      <div className="fa-vsl__copy">
+        <h1 className="fa-display fa-vsl__title" id="vsl-title">
+          {title}
+        </h1>
+        {subtitle ? <p className="fa-vsl__line">{subtitle}</p> : null}
       </div>
 
       <p className={`fa-vsl__hint${started ? " is-in" : ""}`}>{note}</p>

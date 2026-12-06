@@ -1,4 +1,7 @@
-import React from "react";
+import React, { useRef } from "react";
+
+// Un punto más lento que el ajuste del panel: lectura más cinematográfica.
+const PACE = 1.25;
 
 const KNOWN = [
   { match: /jbl/i, name: "JBL" },
@@ -24,18 +27,23 @@ export default function LogosMarquee({
   logoSize = 72,
 }) {
   const list = Array.from(new Set((logos || []).filter(Boolean)));
-  if (!list.length) return null;
+  // Si la lista llega vacía en algún refresco, se mantiene la última buena:
+  // la franja nunca se queda en blanco.
+  const cache = useRef(list);
+  if (list.length) cache.current = list;
+  const items = list.length ? list : cache.current;
+  if (!items.length) return null;
 
   const right = direction === "right";
   const style = {
-    "--marquee-duration": `${Math.max(8, Number(speed) || 40)}s`,
+    "--marquee-duration": `${Math.max(8, Number(speed) || 40) * PACE}s`,
     "--marquee-size": `${Math.max(24, Number(logoSize) || 72)}px`,
     "--marquee-from": right ? "-50%" : "0%",
     "--marquee-to": right ? "0%" : "-50%",
   };
 
   const row = (copy = false) =>
-    list.map((url, index) => (
+    items.map((url, index) => (
       <img
         key={`${copy ? "c" : "o"}-${url}-${index}`}
         className="fa-marquee__logo"

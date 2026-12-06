@@ -1100,7 +1100,7 @@
   justify-content: center;
   gap: clamp(8px, 1.6vw, 14px);
   min-height: calc(100svh - 190px);
-  padding: clamp(60px, 9vw, 84px) 0 clamp(6px, 1.6vw, 12px);
+  padding: clamp(58px, 8vw, 78px) 0 clamp(6px, 1.6vw, 12px);
 }
 @media (max-width: 767px) {
   .fa-hero3 {
@@ -1109,7 +1109,7 @@
   }
 }
 .fa-vsl {
-  --vsl-h: min(42svh, 400px);
+  --vsl-h: clamp(200px, 36svh, 380px);
   position: relative;
   width: min(100%, calc(var(--vsl-h) * 16 / 9));
   height: auto;
@@ -1120,7 +1120,7 @@
 }
 /* Al reproducir, el marco crece y el resto del hero se retira. */
 .fa-vsl.is-playing {
-  --vsl-h: min(50svh, 480px);
+  --vsl-h: clamp(220px, 44svh, 460px);
 }
 .fa-vsl__media {
   position: absolute;
@@ -1280,6 +1280,10 @@
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.35s ease;
+}
+/* El botón conserva su ancho dentro del hero en columna. */
+.fa-hero3 .fa-waitwrap {
+  width: 100%;
 }
 .fa-vsl__scrim {
   z-index: 2;
