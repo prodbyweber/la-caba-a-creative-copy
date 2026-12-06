@@ -138,6 +138,9 @@ export default function StartHero({
   const loading = hasVimeo ? vimeo.loading : localLoading;
   const progress = hasVimeo ? vimeo.progress : localProgress;
 
+  // El embed solo se muestra cuando el reproductor ya está listo: nunca dos vídeos a la vez.
+  const embedOn = hasVimeo && stage === "vimeo" && vimeo.ready && !vimeoBlocked;
+
   // El avance de portada arranca solo, mudo, para que nunca se vea un fotograma quieto.
   useEffect(() => {
     const el = videoRef.current;
@@ -145,6 +148,13 @@ export default function StartHero({
     el.muted = true;
     el.play().catch(() => {});
   }, [hasVimeo, videoUrl]);
+
+  // Si Vimeo falla, el avance vuelve a moverse en lugar de quedarse congelado.
+  useEffect(() => {
+    if (!vimeoBlocked) return;
+    const el = videoRef.current;
+    if (el) el.play().catch(() => {});
+  }, [vimeoBlocked]);
 
   useEffect(() => {
     if (onPlayingChange) onPlayingChange(playing);
@@ -191,6 +201,9 @@ export default function StartHero({
     markPlay();
     if (stage === "preview") {
       setStage("vimeo");
+      // El avance en bucle se detiene para no competir con el VSL.
+      const el = videoRef.current;
+      if (el) el.pause();
       activate();
       return;
     }
@@ -216,7 +229,7 @@ export default function StartHero({
             <video
               ref={videoRef}
               className="fa-vsl__video"
-              style={MEDIA_STYLE}
+              style={{ ...MEDIA_STYLE, opacity: embedOn ? 0 : 1, transition: "opacity 0.35s ease" }}
               src={videoUrl}
               poster={poster || undefined}
               autoPlay
@@ -274,15 +287,38 @@ export default function StartHero({
 
           {/* Vimeo: montado desde el inicio para entrar sin esperas al pulsar play. */}
           {hasVimeo ? (
-            <iframe
-              ref={vimeo.iframeRef}
-              className={`fa-vsl__frame${stage === "vimeo" && vimeo.ready && !vimeoBlocked ? " is-on" : ""}`}
-              style={{ width: cover.width || "100%", height: cover.height || "100%" }}
-              src={vimeoEmbedUrl(vimeoUrl, EMBED)}
-              title={title || "Vídeo de presentación"}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
+            <div
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                width: cover.width || "100%",
+                height: cover.height || "100%",
+                transform: "translate(-50%, -50%)",
+                zIndex: 2,
+                background: "#000",
+                opacity: embedOn ? 1 : 0,
+                pointerEvents: embedOn ? "auto" : "none",
+                transition: "opacity 0.35s ease",
+              }}
+            >
+              <iframe
+                ref={vimeo.iframeRef}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "100%",
+                  height: "100%",
+                  display: "block",
+                  border: 0,
+                }}
+                src={vimeoEmbedUrl(vimeoUrl, EMBED)}
+                title={title || "Vídeo de presentación"}
+                allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
           ) : null}
         </div>
 
