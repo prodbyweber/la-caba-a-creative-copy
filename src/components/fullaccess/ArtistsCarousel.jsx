@@ -12,7 +12,7 @@ const prefersReduced = () =>
  * Artistas que confiaron en nosotros: una imagen horizontal completa por paso,
  * con scroll-snap, flechas en escritorio y avance automático.
  */
-export default function ArtistsCarousel({ artists, settings = {}, title, subtitle, headless = false }) {
+export default function ArtistsCarousel({ artists, settings = {}, title, subtitle }) {
   const railRef = useRef(null);
   const touchRef = useRef(null);
   const [index, setIndex] = useState(0);
@@ -82,17 +82,14 @@ export default function ArtistsCarousel({ artists, settings = {}, title, subtitl
 
   return (
     <section className="fa-artists">
-      {headless ? null : (
-        <div className="fa-wrap">
-          <div className="fa-artists__head">
-            <h2 className="fa-display fa-artists__title">
-              {title ||
-                (settings.artists_title || "Artistas que confiaron en nosotros").replace(/\.\s*$/, "")}
-            </h2>
-            {subtitle ? <p className="fa-artists__sub">{subtitle}</p> : null}
-          </div>
+      <div className="fa-wrap">
+        <div className="fa-artists__head">
+          <h2 className="fa-display fa-artists__title">
+            {title || (settings.artists_title || "Artistas que confiaron en nosotros").replace(/\.\s*$/, "")}
+          </h2>
+          {subtitle ? <p className="fa-artists__sub">{subtitle}</p> : null}
         </div>
-      )}
+      </div>
 
       <div
         className="fa-artcar"

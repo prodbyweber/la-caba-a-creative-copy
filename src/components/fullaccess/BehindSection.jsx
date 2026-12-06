@@ -2,7 +2,7 @@ import React from "react";
 import PodcastSection from "@/components/fullaccess/PodcastSection";
 
 const BIO =
-  "Cada canción cuenta una historia. Soy Santiago Weber, productor musical, compositor y artista radicado en Madrid. Especializado en música urbana y fusión de géneros, te acompaño desde la primera idea hasta el lanzamiento.";
+  "Cada canción cuenta una historia. Soy Santiago Weber, productor musical, compositor y artista radicado en Madrid. Trabajo el storytelling, el songwriting, la dirección creativa y la estrategia de lanzamiento. Mi especialidad es la música urbana y la fusión de géneros: afrobeat, pop, trap, R&B, house y reggaetón. Acompaño a cada artista desde la primera idea hasta el lanzamiento.";
 
 /** Quién está detrás: bio con la foto de Santiago y, debajo, el podcast. */
 export default function BehindSection({

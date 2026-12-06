@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import CtaButton from "@/components/fullaccess/start/CtaButton";
+import { ArrowRight, Lock } from "lucide-react";
 
 const SHOW_AT = 0.8;
 const HIDE_AT = 0.5;
@@ -9,7 +9,7 @@ const prefersReduced = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** CTA fija inferior: aparece al 80 % de la página y solo se oculta por debajo del 50 %. */
-export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClick, ready = true }) {
+export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClick }) {
   const [visible, setVisible] = useState(false);
   const [bannerHeight, setBannerHeight] = useState(0);
   const [atEnd, setAtEnd] = useState(false);
@@ -31,7 +31,7 @@ export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClic
     );
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, [ready]);
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -83,14 +83,17 @@ export default function StickyCtaBar({ unlocked, pulse, onOpenForm, onLockedClic
       className={`fa-stickycta${active ? " is-on" : ""}`}
       style={{ "--banner-h": `${bannerHeight}px` }}
     >
-      <CtaButton
-        unlocked={unlocked}
-        pulse={pulse}
-        onClick={unlocked ? onOpenForm : onLockedClick}
-        size="bar"
-        ariaHidden={!active}
+      <button
+        type="button"
+        className={`fa-cta fa-cta--bar${unlocked ? " is-open" : ""}${pulse ? " is-pulse" : ""}`}
+        aria-disabled={!unlocked}
+        aria-hidden={!active}
         tabIndex={active ? 0 : -1}
-      />
+        onClick={unlocked ? onOpenForm : onLockedClick}
+      >
+        Enviar mi proyecto
+        {unlocked ? <ArrowRight size={17} /> : <Lock size={15} />}
+      </button>
     </div>
   );
 }

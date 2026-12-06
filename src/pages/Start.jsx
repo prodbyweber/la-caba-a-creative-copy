@@ -1,30 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight, Lock } from "lucide-react";
 import "@/components/fullaccess/fa.css";
 import "@/components/fullaccess/fa-landing.css";
 import "@/components/fullaccess/fa-v4.css";
 import "@/components/fullaccess/fa-sections.css";
 import "@/components/fullaccess/fa-start.css";
-import "@/components/fullaccess/start/fa-vsl.css";
 import useFullAccessContent from "@/hooks/useFullAccessContent";
 import useStartSeo from "@/components/fullaccess/useStartSeo";
 import FullAccessNav from "@/components/fullaccess/FullAccessNav";
-import StartHero from "@/components/fullaccess/start/StartHero";
-import TrustStrip from "@/components/fullaccess/start/TrustStrip";
-import CabanaSection from "@/components/fullaccess/start/CabanaSection";
-import SoundsSection from "@/components/fullaccess/start/SoundsSection";
-import TimelineSection from "@/components/fullaccess/start/TimelineSection";
-import CompareSection from "@/components/fullaccess/start/CompareSection";
-import ForWhomSection from "@/components/fullaccess/start/ForWhomSection";
-import ArtistsDemosSection from "@/components/fullaccess/start/ArtistsDemosSection";
-import TestimonialsSection from "@/components/fullaccess/TestimonialsSection";
+import HeroVSL from "@/components/fullaccess/HeroVSL";
+import StatsSection from "@/components/fullaccess/StatsSection";
+import BrandsStrip from "@/components/fullaccess/BrandsStrip";
 import BehindSection from "@/components/fullaccess/BehindSection";
+import Methodology from "@/components/fullaccess/Methodology";
+import ArtistsCarousel from "@/components/fullaccess/ArtistsCarousel";
+import DemoMasterSection from "@/components/fullaccess/DemoMasterSection";
+import TestimonialsSection from "@/components/fullaccess/TestimonialsSection";
 import SelectedProjects from "@/components/fullaccess/SelectedProjects";
-import ClosingSection from "@/components/fullaccess/start/ClosingSection";
 import StickyCtaBar from "@/components/fullaccess/StickyCtaBar";
 import StartFooter from "@/components/fullaccess/StartFooter";
-import { trackCustom } from "@/lib/metaPixel";
-import { BEHIND_BIO } from "@/lib/startVsl";
 
 const GATE_KEY = "fa_start_gate";
 
@@ -36,19 +31,18 @@ const readGate = () => {
   }
 };
 
-const reducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const Zone = ({ tone, children }) => (
+  <div className={`fa-zone fa-zone--${tone}`}>{children}</div>
+);
 
 export default function Start() {
-  const { settings, projects, demos, artists, podcast, testimonials, collabLogos, loading } =
+  const { settings, projects, demos, artists, podcast, testimonials, stages, loading } =
     useFullAccessContent();
   const navigate = useNavigate();
 
-  // Un único estado para todos los botones de la página.
+  // Un único estado para los tres botones, vigente durante toda la visita.
   const [unlocked, setUnlocked] = useState(readGate);
-  const [revealed, setRevealed] = useState(readGate);
-  const [playing, setPlaying] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
   const [pulse, setPulse] = useState(false);
 
   const santiagoPhoto = useMemo(() => {
@@ -78,10 +72,8 @@ export default function Start() {
     return () => window.clearTimeout(timer);
   }, [unlocked]);
 
-  // El vídeo termina: se desbloquea el envío y se despliegan las secciones.
-  const handleEnded = useCallback(() => {
+  const handleUnlock = useCallback(() => {
     setUnlocked(true);
-    setRevealed(true);
     try {
       window.sessionStorage.setItem(GATE_KEY, "1");
     } catch {
@@ -89,34 +81,18 @@ export default function Start() {
     }
   }, []);
 
-  const handlePlayingChange = useCallback((value) => setPlaying(value), []);
+  const handlePlayingChange = useCallback((value) => setVideoPlaying(value), []);
 
   // Botón bloqueado: la página sube suavemente hasta el vídeo.
   const scrollToVideo = useCallback(() => {
     const target = document.getElementById("video");
     if (!target) return;
-    target.scrollIntoView({
-      behavior: reducedMotion() ? "auto" : "smooth",
-      block: "start",
-    });
-  }, []);
-
-  // Quien prefiere leer ve las secciones sin esperar al final del vídeo.
-  const handleReadFirst = useCallback(() => {
-    setRevealed(true);
-    window.setTimeout(() => {
-      const target = document.getElementById("contenido");
-      if (!target) return;
-      target.scrollIntoView({
-        behavior: reducedMotion() ? "auto" : "smooth",
-        block: "start",
-      });
-    }, 80);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }, []);
 
   // Mismo formulario de /admision y mismos parámetros UTM.
   const openBrief = useCallback(() => {
-    trackCustom("ClickEnviarProyecto");
     const current = new URLSearchParams(window.location.search);
     const next = new URLSearchParams({ source: "vsl" });
     ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach((key) => {
@@ -126,15 +102,17 @@ export default function Start() {
     navigate(`/admision?${next.toString()}`);
   }, [navigate]);
 
-  const handleCta = unlocked ? openBrief : scrollToVideo;
-
+  // Mientras llegan los datos reales no se pinta ningún contenido antiguo.
   if (loading) {
     return (
       <div className="fa">
         <FullAccessNav />
-        <div className="vsl-hero" aria-busy="true">
-          <div className="fa-wrap">
-            <div className="vsl-frame" style={{ background: "#0a0a0b" }} />
+        <div id="video" aria-busy="true">
+          <div className="fa-hero">
+            <div
+              className="fa-cover"
+              style={{ background: "#0a0a0b", minHeight: "56.25vw" }}
+            />
           </div>
         </div>
       </div>
@@ -143,61 +121,91 @@ export default function Start() {
 
   return (
     <div className="fa">
-      <FullAccessNav
-        faded={playing}
-        unlocked={unlocked}
-        pulse={pulse}
-        onClick={handleCta}
-      />
+      <FullAccessNav hidden={videoPlaying} />
 
-      <main>
-        <StartHero
+      <div id="video">
+        <HeroVSL
           settings={settings}
           unlocked={unlocked}
           pulse={pulse}
-          revealed={revealed}
-          onEnded={handleEnded}
-          onPlayingChange={handlePlayingChange}
-          onCta={openBrief}
+          onUnlock={handleUnlock}
+          onOpenForm={openBrief}
           onLockedClick={scrollToVideo}
-          onReadFirst={handleReadFirst}
+          onPlayingChange={handlePlayingChange}
         />
+      </div>
 
-        <div id="contenido" className={`vsl-body${revealed ? " is-open" : ""}`}>
-          <TrustStrip logos={collabLogos} />
-          <CabanaSection />
-          <SoundsSection />
-          <TimelineSection settings={settings} />
-          <CompareSection />
-          <ForWhomSection />
-          <ArtistsDemosSection artists={artists} demos={demos} settings={settings} />
-          <TestimonialsSection
-            items={testimonials}
-            title="Experiencias que dejan huella"
-            subtitle="Lo que dicen los artistas"
-          />
-          <BehindSection photoUrl={santiagoPhoto} podcast={podcast} bio={BEHIND_BIO} />
-          <SelectedProjects
-            projects={projects}
-            title={settings.projects_title}
-            subtitle={settings.projects_subtitle}
-          />
-          <ClosingSection
-            unlocked={unlocked}
-            pulse={pulse}
-            onCta={openBrief}
-            onLockedClick={scrollToVideo}
-          />
-          <StartFooter />
-        </div>
-      </main>
+      <Zone tone="mid">
+        <StatsSection />
+      </Zone>
+
+      <Zone tone="clean">
+        <BrandsStrip title={settings.brands_title} />
+      </Zone>
+
+      <Zone tone="mid">
+        <BehindSection
+          photoUrl={santiagoPhoto}
+          podcast={podcast}
+          title={settings.behind_title}
+          bio={settings.behind_bio}
+        />
+      </Zone>
+
+      <Zone tone="impact">
+        <Methodology settings={settings} stages={stages} />
+      </Zone>
+
+      <Zone tone="clean">
+        <ArtistsCarousel
+          artists={artists}
+          settings={settings}
+          title={settings.artists_title}
+          subtitle={settings.artists_subtitle}
+        />
+        <DemoMasterSection demos={demos} />
+      </Zone>
+
+      <Zone tone="mid">
+        <TestimonialsSection
+          items={testimonials}
+          title={settings.testimonials_title}
+          subtitle={settings.testimonials_subtitle}
+        />
+      </Zone>
+
+      <Zone tone="mid">
+        <SelectedProjects
+          projects={projects}
+          title={settings.projects_title}
+          subtitle={settings.projects_subtitle}
+        />
+      </Zone>
+
+      <Zone tone="impact">
+        <footer className="fa-wrap">
+          <div className="fa-endcta">
+            <button
+              id="end-cta"
+              type="button"
+              className={`fa-cta${unlocked ? " is-open" : ""}`}
+              aria-disabled={!unlocked}
+              onClick={unlocked ? openBrief : scrollToVideo}
+            >
+              Enviar mi proyecto
+              {unlocked ? <ArrowRight size={17} /> : <Lock size={15} />}
+            </button>
+          </div>
+        </footer>
+      </Zone>
+
+      <StartFooter />
 
       <StickyCtaBar
         unlocked={unlocked}
         pulse={pulse}
         onOpenForm={openBrief}
         onLockedClick={scrollToVideo}
-        ready={revealed}
       />
     </div>
   );
