@@ -30,7 +30,7 @@ const EMBED = {
   transparent: "0",
 };
 
-const DEFAULT_NOTE = "Al terminar el vídeo se desbloquea el envío de tu proyecto.";
+const DEFAULT_NOTE = "Mira hasta el final y descubre lo que podemos crear.";
 
 /**
  * Portada cinematográfica: el VSL ocupa el fondo y el texto va encima.
@@ -214,7 +214,7 @@ export default function StartHero({
         </div>
       </div>
 
-      <p className="fa-vsl__hint">{note}</p>
+      <p className={`fa-vsl__hint${started ? " is-in" : ""}`}>{note}</p>
 
       <WaitCta unlocked={unlocked} pulse={pulse} onClick={handleCta} withSpots={unlocked} />
     </section>

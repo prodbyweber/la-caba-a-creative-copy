@@ -955,8 +955,13 @@
   .fa-h1wrap,
   .fa-titlebelow,
   .sf-bar span,
-  .fa-mstages__line {
+  .fa-mstages__line,
+  .fa-vsl__hint {
     transition: none;
+  }
+  .fa-vsl__hint {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -1124,12 +1129,21 @@
   background: linear-gradient(90deg, #ff8a5c, #ff5833);
 }
 .fa-vsl__hint {
+  box-sizing: border-box;
   margin: 0;
+  min-height: 46px;
   padding: 14px clamp(20px, 5vw, 56px) 0;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
-  color: rgba(241, 239, 232, 0.5);
+  color: rgba(241, 239, 232, 0.58);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fa-vsl__hint.is-in {
+  opacity: 1;
+  transform: none;
 }
 
 /* ---------- comparativa sin titular: solo los dos bloques ---------- */
