@@ -1225,16 +1225,39 @@
   aspect-ratio: 16 / 9;
   margin-inline: auto;
 }
-/* El texto se retira al reproducir y vuelve con entrada cinematográfica al
-   pausar, sobre el sombreado del vídeo. */
+/* El texto del hero se pinta una sola vez: encima del vídeo en la portada y
+   bajo la barra de avance mientras se reproduce. El cambio es un fundido. */
 .fa-vsl__copy {
-  transition: opacity 0.55s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.55s ease;
+  transition: opacity 0.15s ease;
 }
-.fa-vsl.is-playing .fa-vsl__copy {
+.fa-vsl__copy.is-fade {
   opacity: 0;
-  transform: translateY(22px);
-  filter: blur(10px);
+}
+.fa-vsl__copy.is-below {
+  position: static;
+  padding: clamp(14px, 3vw, 18px) clamp(20px, 5vw, 56px) 0;
+  text-align: left;
+}
+.fa-vsl__copy.is-below.is-vimeo {
+  width: 100%;
+  max-width: calc(min(68vh, 640px) * 16 / 9);
+  margin-inline: auto;
+}
+.fa-vsl__copy.is-below .fa-vsl__title {
+  max-width: none;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--fa-cream);
+  text-wrap: pretty;
+}
+.fa-vsl__copy.is-below .fa-vsl__line {
+  margin: 6px 0 0;
+  max-width: none;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(241, 239, 232, 0.55);
 }
 .fa-vsl__scrim {
   z-index: 2;

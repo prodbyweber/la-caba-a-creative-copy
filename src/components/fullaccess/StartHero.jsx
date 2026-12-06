@@ -83,6 +83,9 @@ export default function StartHero({
   const [localPlaying, setLocalPlaying] = useState(false);
   const [localStarted, setLocalStarted] = useState(false);
   const [localLoading, setLocalLoading] = useState(false);
+  // El texto cambia de sitio con un fundido de 300 ms.
+  const [copyBelow, setCopyBelow] = useState(false);
+  const [copyFade, setCopyFade] = useState(false);
 
   const handleEnded = useCallback(() => {
     trackMeta("VideoComplete");
@@ -140,6 +143,21 @@ export default function StartHero({
   const started = hasVimeo ? vimeo.started : localStarted;
   const loading = hasVimeo ? vimeo.loading : localLoading;
   const progress = hasVimeo ? vimeo.progress : localProgress;
+
+  // Con el vídeo en marcha (o en pausa a medias) el texto baja bajo la barra
+  // de avance; al terminar vuelve a la portada.
+  const detached = started && progress < 1;
+
+  useEffect(() => {
+    if (copyBelow === detached) return undefined;
+    setCopyFade(true);
+    const move = window.setTimeout(() => setCopyBelow(detached), 150);
+    const show = window.setTimeout(() => setCopyFade(false), 300);
+    return () => {
+      window.clearTimeout(move);
+      window.clearTimeout(show);
+    };
+  }, [detached, copyBelow]);
 
   // El embed solo se muestra cuando el reproductor ya está listo: nunca dos vídeos a la vez.
   const embedOn = hasVimeo && stage === "vimeo" && vimeo.ready && !vimeoBlocked;
@@ -246,6 +264,16 @@ export default function StartHero({
       onLockedClick();
     }
   };
+
+  // El texto se pinta una sola vez, en la posición que toque.
+  const copyBlock = (extraClass) => (
+    <div className={`fa-vsl__copy${extraClass}${copyFade ? " is-fade" : ""}`}>
+      <h1 className="fa-display fa-vsl__title" id="vsl-title">
+        {title}
+      </h1>
+      {subtitle ? <p className="fa-vsl__line">{subtitle}</p> : null}
+    </div>
+  );
 
   return (
     <section className="fa-hero3" aria-labelledby="vsl-title">
@@ -388,12 +416,7 @@ export default function StartHero({
           </button>
         ) : null}
 
-        <div className="fa-vsl__copy">
-          <h1 className="fa-display fa-vsl__title" id="vsl-title">
-            {title}
-          </h1>
-          {subtitle ? <p className="fa-vsl__line">{subtitle}</p> : null}
-        </div>
+        {copyBelow ? null : copyBlock("")}
 
         <div className={`fa-vsl__bar${started ? " is-on" : ""}`} aria-hidden="true">
           {/* Avance suavizado: arranca con impulso y nunca marca el final antes de tiempo. */}
@@ -404,7 +427,9 @@ export default function StartHero({
         </div>
       </div>
 
-      <p className={`fa-vsl__hint${started ? " is-in" : ""}`}>{note}</p>
+      {copyBelow ? copyBlock(` is-below${embedOn ? " is-vimeo" : ""}`) : null}
+
+      <p className="fa-vsl__hint is-in">{note}</p>
 
       <WaitCta unlocked={unlocked} pulse={pulse} onClick={handleCta} withSpots={unlocked} />
     </section>
