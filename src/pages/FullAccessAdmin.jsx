@@ -6,7 +6,8 @@ import StagesPanel from "@/components/fullaccess/admin/StagesPanel";
 import SortablePanel from "@/components/fullaccess/admin/SortablePanel";
 import SectionOrderPanel from "@/components/fullaccess/admin/SectionOrderPanel";
 import PodcastPanel from "@/components/fullaccess/admin/PodcastPanel";
-import BrandsLayoutEditor from "@/components/fullaccess/admin/BrandsLayoutEditor";
+import BlocksPanel from "@/components/fullaccess/admin/BlocksPanel";
+import CollabsPanel from "@/components/fullaccess/admin/CollabsPanel";
 import ApplicationsPanel from "@/components/fullaccess/admin/ApplicationsPanel";
 import AdmissionsPanel from "@/components/admision/admin/AdmissionsPanel";
 
@@ -14,8 +15,9 @@ const TABS = [
   { key: "admisiones", label: "Admisiones" },
   { key: "secciones", label: "Secciones" },
   { key: "contenido", label: "Contenido" },
-  { key: "podcast", label: "Podcast" },
-  { key: "logos", label: "Logos" },
+  { key: "bloques", label: "Bloques" },
+  { key: "podcast", label: "Entrevista" },
+  { key: "logos", label: "Colaboraciones" },
   { key: "stats", label: "Estadísticas" },
   { key: "artistas", label: "Artistas" },
   { key: "demos", label: "Demo / Master" },
@@ -76,9 +78,11 @@ export default function FullAccessAdmin() {
 
           {tab === "contenido" && <SettingsPanel />}
 
+          {tab === "bloques" && <BlocksPanel />}
+
           {tab === "podcast" && <PodcastPanel />}
 
-          {tab === "logos" && <BrandsLayoutEditor />}
+          {tab === "logos" && <CollabsPanel />}
 
           {tab === "stats" && (
             <ListPanel

@@ -4,12 +4,21 @@ import { normalizeSectionOrder } from "@/lib/fullAccessSections";
 import { PODCAST_DEFAULTS } from "@/lib/podcastDefaults";
 import {
   FA_DEFAULTS,
+  FA_BLOCKS,
   FA_STATS_FALLBACK,
   FA_PROJECTS_FALLBACK,
   FA_STAGES,
 } from "@/lib/fullAccessDefaults";
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
+
+const fallbackBlocks = (group) =>
+  (FA_BLOCKS[group] || []).map((item, index) => ({
+    id: `fallback-${group}-${index}`,
+    group,
+    order: index,
+    ...(typeof item === "string" ? { text: item } : item),
+  }));
 
 async function loadContent() {
   const [
@@ -22,6 +31,7 @@ async function loadContent() {
     artists,
     testimonials,
     podcastList,
+    blocks,
   ] = await Promise.all([
     base44.entities.FullAccessSettings.list("-created_date", 1),
     base44.entities.FullAccessStat.list("order"),
@@ -32,6 +42,7 @@ async function loadContent() {
     base44.entities.StartArtist.list("order"),
     base44.entities.Testimonial.list("order"),
     base44.entities.FullAccessPodcast.list("-created_date", 1),
+    base44.entities.StartBlock.list("order"),
   ]);
 
   const saved = settingsList?.[0] || {};
@@ -46,7 +57,10 @@ async function loadContent() {
     "studio_video_url",
     "hero_title",
     "hero_subtitle",
+    "hero_note",
     "hero_eyebrow",
+    "behind_bio",
+    "behind_credit",
   ].forEach((key) => {
     if (saved[key] !== undefined && saved[key] !== null) settings[key] = saved[key] || "";
   });
@@ -57,6 +71,12 @@ async function loadContent() {
   const visibleStages = (stages || []).filter((s) => s.is_visible !== false).sort(byOrder);
   const visibleArtists = (artists || []).filter((a) => a.is_visible !== false).sort(byOrder);
 
+  const visibleBlocks = (blocks || []).filter((b) => b.is_visible !== false).sort(byOrder);
+  const group = (key) => {
+    const list = visibleBlocks.filter((b) => b.group === key);
+    return list.length ? list : fallbackBlocks(key);
+  };
+
   return {
     settings,
     stats: visibleStats.length ? visibleStats : FA_STATS_FALLBACK,
@@ -64,6 +84,11 @@ async function loadContent() {
     demos: visibleDemos,
     stages: visibleStages.length ? visibleStages : FA_STAGES,
     artists: visibleArtists,
+    blocks: {
+      suena: group("suena"),
+      cabana: group("cabana"),
+      caracteristica: group("caracteristica"),
+    },
     collabLogos: settings.collab_logos?.length > 0 ? settings.collab_logos : configs?.[0]?.brand_logos || [],
     testimonials: (testimonials || []).filter((item) => item.is_visible !== false).sort(byOrder),
     podcast: podcastList?.[0] || null,
@@ -88,6 +113,11 @@ export default function useFullAccessContent() {
     demos: data?.demos || [],
     stages: data?.stages || FA_STAGES,
     artists: data?.artists || [],
+    blocks: data?.blocks || {
+      suena: fallbackBlocks("suena"),
+      cabana: fallbackBlocks("cabana"),
+      caracteristica: fallbackBlocks("caracteristica"),
+    },
     collabLogos: data?.collabLogos || [],
     testimonials: data?.testimonials || [],
     podcast: { ...PODCAST_DEFAULTS, ...(data?.podcast || {}) },

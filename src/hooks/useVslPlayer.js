@@ -1,0 +1,140 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { loadVimeoPlayer } from "@/lib/vimeoPlayer";
+import { claimPlayback, releasePlayback } from "@/lib/videoBus";
+
+const PLAYER_ID = "vsl-hero";
+
+/**
+ * VSL de la portada: el vídeo va de fondo, sin controles propios, y solo arranca
+ * con el clic del visitante. El estado de carga dura hasta que Vimeo confirma
+ * "playing", así el indicador nunca desaparece antes de tiempo.
+ */
+export default function useVslPlayer({ url, onEnded, onError }) {
+  const iframeRef = useRef(null);
+  const playerRef = useRef(null);
+  const readyRef = useRef(false);
+  const pendingRef = useRef(false);
+  const playRef = useRef(() => {});
+  const endedRef = useRef(onEnded);
+  const errorRef = useRef(onError);
+
+  const [loading, setLoading] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    endedRef.current = onEnded;
+    errorRef.current = onError;
+  }, [onEnded, onError]);
+
+  const play = useCallback(() => {
+    const player = playerRef.current;
+    setLoading(true);
+    if (!player || !readyRef.current) {
+      pendingRef.current = true;
+      return;
+    }
+    player.setMuted(false).catch(() => {});
+    player.setVolume(1).catch(() => {});
+    claimPlayback(PLAYER_ID, () => player.pause().catch(() => {}));
+    player.play().catch(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    playRef.current = play;
+  }, [play]);
+
+  useEffect(() => {
+    if (!url) return undefined;
+    let cancelled = false;
+    let player;
+
+    const boot = () => {
+      loadVimeoPlayer()
+        .then((Vimeo) => {
+          if (cancelled || !iframeRef.current) return;
+          player = new Vimeo.Player(iframeRef.current);
+          playerRef.current = player;
+
+          player.on("playing", () => {
+            setLoading(false);
+            setPlaying(true);
+            setStarted(true);
+            player.setMuted(false).catch(() => {});
+            player.setVolume(1).catch(() => {});
+          });
+
+          player.on("pause", () => {
+            setPlaying(false);
+            releasePlayback(PLAYER_ID);
+          });
+
+          player.on("timeupdate", (data) => {
+            const total = data?.duration || 0;
+            if (total > 0) setProgress(Math.min(1, (data.seconds || 0) / total));
+          });
+
+          player.on("ended", () => {
+            setPlaying(false);
+            setProgress(1);
+            releasePlayback(PLAYER_ID);
+            if (endedRef.current) endedRef.current();
+          });
+
+          player.on("error", () => {
+            setLoading(false);
+            if (errorRef.current) errorRef.current();
+          });
+
+          player
+            .ready()
+            .then(() => {
+              if (cancelled) return;
+              readyRef.current = true;
+              player.setPlaybackRate(1).catch(() => {});
+              if (pendingRef.current) {
+                pendingRef.current = false;
+                playRef.current();
+              }
+            })
+            .catch(() => setLoading(false));
+        })
+        .catch(() => {
+          setLoading(false);
+          if (errorRef.current) errorRef.current();
+        });
+    };
+
+    const handle =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(boot, { timeout: 1500 })
+        : window.setTimeout(boot, 300);
+
+    return () => {
+      cancelled = true;
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+      releasePlayback(PLAYER_ID);
+      try {
+        player?.destroy?.();
+      } catch {
+        /* el reproductor ya no existe */
+      }
+      playerRef.current = null;
+      readyRef.current = false;
+    };
+  }, [url]);
+
+  const togglePlay = useCallback(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    if (playing) {
+      player.pause().catch(() => {});
+      return;
+    }
+    play();
+  }, [play, playing]);
+
+  return { iframeRef, loading, playing, started, progress, play, togglePlay };
+}

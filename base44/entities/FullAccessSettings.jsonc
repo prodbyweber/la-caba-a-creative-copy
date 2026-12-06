@@ -18,6 +18,10 @@
       "type": "string",
       "description": "Subt\u00edtulo descriptivo"
     },
+    "hero_note": {
+      "type": "string",
+      "description": "Aviso bajo el v\u00eddeo del hero"
+    },
     "vimeo_url": {
       "type": "string",
       "description": "URL del VSL de Vimeo"
@@ -65,13 +69,32 @@
       "type": "string",
       "description": "T\u00edtulo de la secci\u00f3n de marcas colaboradoras"
     },
+    "collab_speed": {
+      "type": "number",
+      "default": 40,
+      "description": "Segundos que tarda el carrusel de logos en dar una vuelta completa"
+    },
+    "collab_direction": {
+      "type": "string",
+      "default": "left",
+      "description": "Sentido del carrusel de logos: left o right"
+    },
+    "collab_logo_size": {
+      "type": "number",
+      "default": 72,
+      "description": "Altura de cada logo en p\u00edxeles"
+    },
     "behind_title": {
       "type": "string",
-      "description": "T\u00edtulo de la secci\u00f3n Qui\u00e9n est\u00e1 detr\u00e1s"
+      "description": "T\u00edtulo de la secci\u00f3n Qui\u00e9n soy"
     },
     "behind_bio": {
       "type": "string",
-      "description": "Biograf\u00eda de la secci\u00f3n Qui\u00e9n est\u00e1 detr\u00e1s"
+      "description": "Biograf\u00eda de la secci\u00f3n Qui\u00e9n soy"
+    },
+    "behind_credit": {
+      "type": "string",
+      "description": "Cr\u00e9dito institucional bajo la entrevista"
     },
     "artists_eyebrow": {
       "type": "string",
@@ -187,7 +210,7 @@
       "items": {
         "type": "string"
       },
-      "description": "Orden de las secciones de /start: stats, brands, artists, projects, methodology, closing"
+      "description": "Orden de las secciones de /start"
     }
   },
   "required": [],

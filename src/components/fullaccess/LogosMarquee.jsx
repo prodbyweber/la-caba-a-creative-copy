@@ -12,10 +12,27 @@ const logoAlt = (url, index) => {
   return known ? `Logo de ${known.name}` : `Logo de una marca colaboradora (${index + 1})`;
 };
 
-/** Colaboraciones: carrusel continuo y lento, con los logos a color. */
-export default function LogosMarquee({ logos = [], title = "Colaboraciones" }) {
+/**
+ * Colaboraciones: carrusel continuo. No se detiene nunca con el ratón:
+ * solo cambia de velocidad o de sentido desde el panel.
+ */
+export default function LogosMarquee({
+  logos = [],
+  title = "Colaboraciones",
+  speed = 40,
+  direction = "left",
+  logoSize = 72,
+}) {
   const list = Array.from(new Set((logos || []).filter(Boolean)));
   if (!list.length) return null;
+
+  const right = direction === "right";
+  const style = {
+    "--marquee-duration": `${Math.max(8, Number(speed) || 40)}s`,
+    "--marquee-size": `${Math.max(24, Number(logoSize) || 72)}px`,
+    "--marquee-from": right ? "-50%" : "0%",
+    "--marquee-to": right ? "0%" : "-50%",
+  };
 
   const row = (copy = false) =>
     list.map((url, index) => (
@@ -38,7 +55,7 @@ export default function LogosMarquee({ logos = [], title = "Colaboraciones" }) {
         </h2>
       </div>
 
-      <div className="fa-marquee">
+      <div className="fa-marquee" style={style}>
         <div className="fa-marquee__track">
           <div className="fa-marquee__set">{row()}</div>
           <div className="fa-marquee__set" aria-hidden="true">

@@ -4,8 +4,9 @@ export const FA_DEFAULTS = {
   hero_eyebrow: "Cabaña Full Access",
   hero_kicker: "Programa de desarrollo artístico",
   hero_title:
-    "De canciones sueltas a un catálogo con identidad y estrategia en cada lanzamiento.",
-  hero_subtitle: "Programa de desarrollo artístico",
+    "En 90 días, de canciones sueltas a un catálogo que ponga tu sonido en el mapa.",
+  hero_subtitle: "Producción musical, dirección creativa y estrategia de lanzamiento.",
+  hero_note: "Al terminar el vídeo se desbloquea el envío de tu proyecto.",
   vimeo_url: "https://player.vimeo.com/video/1250103284?h=1204b00d26",
   vimeo_poster_url:
     "https://base44.app/api/apps/6966ddf48947f217e81ea27c/files/mp/public/6966ddf48947f217e81ea27c/de2d3f461_Still2026-05-24133616_241.jpg",
@@ -17,18 +18,22 @@ export const FA_DEFAULTS = {
   gate_title: "Antes de continuar, queremos conocerte.",
   gate_text:
     "Déjanos tu nombre y tu correo para guardar tu progreso y abrirte la sesión de admisión.",
-  stats_title: "Santiago Weber",
+  stats_title: "Trayectoria",
   stats_intro:
-    "Music Producer · Songwriter · Creative Director · Founder of Cabaña Creative.",
+    "Music producer, songwriter, creative director y fundador de Cabaña Creative.",
   artists_eyebrow: "Respaldo",
   artists_title: "Artistas que han confiado en mí",
   artists_subtitle: "Del primer demo al master final",
   demo_eyebrow: "Demo & Master",
   brands_title: "Colaboraciones",
+  collab_speed: 40,
+  collab_direction: "left",
+  collab_logo_size: 72,
   collabs_title: "Marcas con las que he colaborado",
-  behind_title: "Quién está detrás",
+  behind_title: "Quién soy",
   behind_bio:
-    "Cada canción cuenta una historia. Soy Santiago Weber, productor musical, compositor y artista radicado en Madrid. Trabajo el storytelling, el songwriting, la dirección creativa y la estrategia de lanzamiento. Mi especialidad es la música urbana y la fusión de géneros: afrobeat, pop, trap, R&B, house y reggaetón. Acompaño a cada artista desde la primera idea hasta el lanzamiento.",
+    "Soy productor musical, artista y songwriter de Venezuela, radicado en Madrid. Mi especialidad es la música urbana y la fusión de géneros como afrobeat, pop, trap, R&B, house y reggaetón.",
+  behind_credit: "JBL x Martin Garrix Academy",
   demo_title: "Del demo al master",
   demo_subtitle: "Escucha cómo una idea se convierte en una producción terminada.",
   testimonials_title: "Experiencias que dejan huella",
@@ -51,11 +56,38 @@ export const FA_DEFAULTS = {
 };
 
 export const FA_STATS_FALLBACK = [
-  { value: 100, prefix: "+", suffix: "", label: "Artistas desarrollados", note: "" },
   { value: 7, prefix: "+", suffix: "", label: "Años de experiencia", note: "" },
-  { value: 1, prefix: "+", suffix: "M", label: "Reproducciones acumuladas", note: "" },
-  { value: 30, prefix: "+", suffix: "", label: "Países alcanzados", note: "" },
+  { value: 100, prefix: "+", suffix: "", label: "Artistas desarrollados", note: "" },
+  { value: 1, prefix: "+", suffix: "M", label: "Reproducciones", note: "" },
+  { value: 30, prefix: "+", suffix: "", label: "Países", note: "" },
 ];
+
+export const FA_BLOCKS = {
+  suena: [
+    "Usas beats genéricos de YouTube y tu sonido se parece al de todos.",
+    "Quieres mezclar géneros, pero no sabes cómo hacerlo sin perder tu identidad.",
+    "Tu imagen no cuenta lo que cuenta tu música: no tienes una identidad visual editorial.",
+    "Creces solo: sin una red de artistas y creadores con quien conectar, tu proyecto no avanza.",
+  ],
+  cabana: [
+    "Un sonido propio, producido contigo uno a uno.",
+    "Fusión de géneros con criterio, sin perder quién eres.",
+    "Identidad artística y visual con dirección editorial.",
+    "Una red de artistas y creadores con quien conectar y crecer.",
+  ],
+  caracteristica: [
+    { icon: "compass", text: "Desarrollo artístico con estrategia a tu medida" },
+    {
+      icon: "grid",
+      text: "Tu panel de artista para gestionar tu catálogo y desarrollar tu sonido",
+    },
+    { icon: "users", text: "Una red de artistas y creadores para conectar y crecer" },
+    {
+      icon: "layers",
+      text: "Tres etapas, de tu sonido a tu lanzamiento: explorar, descubrir y lanzar",
+    },
+  ],
+};
 
 export const FA_PROJECTS_FALLBACK = [
   {

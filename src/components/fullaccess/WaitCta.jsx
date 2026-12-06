@@ -1,12 +1,12 @@
 import React from "react";
 import { ArrowRight, Flame, Lock } from "lucide-react";
 
-export const LOCKED_LABEL = "ESPERA… TERMINA EL VÍDEO";
-export const OPEN_LABEL = "ENVIAR MI PROYECTO";
+export const LOCKED_LABEL = "Espera, termina el vídeo";
+export const OPEN_LABEL = "Entrar a La Cabaña";
 
 /**
  * Único botón de envío de la página: cerrado mientras el vídeo no termina y
- * abierto después. La pastilla de plazas va siempre debajo.
+ * abierto después. Las plazas solo se anuncian cuando ya está abierto.
  */
 export default function WaitCta({
   unlocked,
@@ -41,7 +41,7 @@ export default function WaitCta({
       {withSpots ? (
         <p className="fa-plazas">
           <Flame size={12} aria-hidden="true" />
-          PLAZAS LIMITADAS
+          Plazas limitadas
         </p>
       ) : null}
     </div>

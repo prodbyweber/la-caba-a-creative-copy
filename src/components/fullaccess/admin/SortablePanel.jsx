@@ -5,14 +5,22 @@ import { base44 } from "@/api/base44Client";
 import MediaField from "@/components/fullaccess/admin/MediaField";
 
 /** Lista editable con orden por arrastre, subida de archivos y visibilidad. */
-export default function SortablePanel({ title, description, entity, fields, defaults = {} }) {
+export default function SortablePanel({
+  title,
+  description,
+  entity,
+  fields,
+  defaults = {},
+  filter,
+  fixed,
+}) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
 
   const load = async () => {
     const list = await base44.entities[entity].list("order");
-    setItems(list || []);
+    setItems((list || []).filter(filter || (() => true)));
     setLoading(false);
   };
 
@@ -35,7 +43,11 @@ export default function SortablePanel({ title, description, entity, fields, defa
   };
 
   const add = async () => {
-    const created = await base44.entities[entity].create({ ...defaults, order: items.length });
+    const created = await base44.entities[entity].create({
+      ...defaults,
+      ...(fixed || {}),
+      order: items.length,
+    });
     setItems((prev) => [...prev, created]);
   };
 

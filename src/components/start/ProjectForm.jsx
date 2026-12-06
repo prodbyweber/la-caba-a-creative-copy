@@ -193,7 +193,7 @@ export default function ProjectForm({ settings }) {
             <>
               <header className="sf-head">
                 <span className="sf-step">
-                  PREGUNTA {step + 1} DE {TOTAL_STEPS}
+                  Pregunta {step + 1} de {TOTAL_STEPS}
                 </span>
                 <span className="sf-pct">{percent}%</span>
               </header>
@@ -215,7 +215,7 @@ export default function ProjectForm({ settings }) {
                     </h3>
 
                     {current.required ? (
-                      <p className="sf-reqnote">CAMPO OBLIGATORIO</p>
+                      <p className="sf-reqnote">Campo obligatorio</p>
                     ) : (
                       <p className="sf-reqnote sf-reqnote--soft">CAMPO OPCIONAL</p>
                     )}
@@ -265,7 +265,7 @@ export default function ProjectForm({ settings }) {
           <div className="sf-foot">
             <p className="fa-plazas">
               <Flame size={12} aria-hidden="true" />
-              PLAZAS LIMITADAS
+              Plazas limitadas
             </p>
             <p className="sf-foot__note">Solo agendo videollamada con los proyectos que encajan.</p>
             <p className="sf-legal">

@@ -10,6 +10,7 @@ const FIELDS = [
   { key: "hero_kicker", label: "Descriptor del programa" },
   { key: "hero_title", label: "Titular principal", wide: true },
   { key: "hero_subtitle", label: "Subtítulo", wide: true },
+  { key: "hero_note", label: "Aviso bajo el vídeo", wide: true },
   { key: "vimeo_url", label: "URL del VSL (Vimeo)", wide: true },
   { key: "vimeo_poster_url", label: "Portada del vídeo", wide: true },
   {
@@ -32,12 +33,18 @@ const FIELDS = [
   { key: "stats_title", label: "Título de trayectoria" },
   { key: "stats_intro", label: "Descripción de trayectoria", wide: true },
   { key: "brands_title", label: "Título de colaboraciones (logos)" },
-  { key: "behind_title", label: "Título de quién está detrás" },
+  { key: "behind_title", label: "Título de Quién soy" },
   {
     key: "behind_bio",
-    label: "Biografía de quién está detrás",
+    label: "Biografía de Quién soy",
     type: "textarea",
     wide: true,
+  },
+  {
+    key: "behind_credit",
+    label: "Crédito de la entrevista",
+    wide: true,
+    hint: "Se muestra en pequeño bajo el texto de la entrevista",
   },
   { key: "artists_eyebrow", label: "Antetítulo de artistas" },
   { key: "artists_title", label: "Titular de artistas", wide: true },

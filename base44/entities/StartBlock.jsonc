@@ -1,0 +1,65 @@
+{
+  "name": "StartBlock",
+  "type": "object",
+  "properties": {
+    "group": {
+      "type": "string",
+      "enum": [
+        "suena",
+        "cabana",
+        "caracteristica"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "blue"
+      ],
+      "default": "suena",
+      "description": "Bloque al que pertenece: \u00bfTe suena?, Con La Caba\u00f1a o Caracter\u00edsticas"
+    },
+    "text": {
+      "type": "string",
+      "description": "Texto del elemento"
+    },
+    "title": {
+      "type": "string",
+      "description": "T\u00edtulo opcional (solo se usa en Caracter\u00edsticas)"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Icono de Caracter\u00edsticas: compass, grid, users, layers, spark, mic, music, rocket"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "Orden dentro del bloque"
+    },
+    "is_visible": {
+      "type": "boolean",
+      "default": true,
+      "description": "Si el elemento se muestra"
+    }
+  },
+  "required": [
+    "group",
+    "text"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

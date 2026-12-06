@@ -1,139 +1,117 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Play } from "lucide-react";
 import WaitCta from "@/components/fullaccess/WaitCta";
-import AuthorityStrip from "@/components/fullaccess/AuthorityStrip";
+import useVslPlayer from "@/hooks/useVslPlayer";
+import { vimeoEmbedUrl } from "@/lib/fullAccess";
 import { trackMeta } from "@/lib/metaPixel";
 
-const captionFor = (t) => {
-  if (t <= 0.0001) return "Dale play para empezar";
-  if (t < 0.6) return "Mira el vídeo completo para desbloquear EL ACCESO";
-  if (t < 0.9) return "Ya casi, se desbloquea al terminar";
-  return "Último tramo…";
+// El reproductor se ve como fondo: sin controles, sin barra y sin pantalla completa.
+const EMBED = {
+  autoplay: "0",
+  controls: "0",
+  title: "0",
+  byline: "0",
+  portrait: "0",
+  speed: "0",
+  pip: "0",
+  keyboard: "0",
+  dnt: "1",
+  playsinline: "1",
+  muted: "0",
+  like: "0",
+  share: "0",
+  watch_later: "0",
+  badge: "0",
+  logo: "0",
+  outro: "0",
+  cards: "0",
+  cc: "0",
+  chapters: "0",
+  transparent: "0",
 };
 
-const clock = (seconds) => {
-  const total = Math.max(0, Math.ceil(seconds || 0));
-  return `-${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-};
+const DEFAULT_NOTE = "Al terminar el vídeo se desbloquea el envío de tu proyecto.";
 
 /**
- * Portada con el VSL en línea: mismo marco, sin modal ni pantalla completa.
- * El titular vive arriba y baja debajo del vídeo mientras se reproduce.
+ * Portada cinematográfica: el VSL ocupa el fondo y el texto va encima.
+ * El botón se abre solo cuando el vídeo ha terminado de verdad.
  */
 export default function StartHero({
   title,
+  subtitle,
+  note = DEFAULT_NOTE,
+  vimeoUrl,
   videoUrl,
   poster,
-  artists = [],
   unlocked,
   pulse,
   onUnlock,
   onEnded,
   onLockedClick,
   onCtaClick,
+  onPlayingChange,
 }) {
+  const hasVimeo = Boolean(vimeoUrl);
   const videoRef = useRef(null);
-  const fillRef = useRef(null);
   const playedRef = useRef(false);
 
-  const [playing, setPlaying] = useState(false);
-  const [starting, setStarting] = useState(false);
-  const [remaining, setRemaining] = useState(0);
-  const [caption, setCaption] = useState("Dale play para empezar");
+  const [localProgress, setLocalProgress] = useState(0);
+  const [localPlaying, setLocalPlaying] = useState(false);
+  const [localStarted, setLocalStarted] = useState(false);
+  const [localLoading, setLocalLoading] = useState(false);
 
-  // La barra se interpola con rAF y se pinta con transform: cero saltos.
-  useEffect(() => {
-    let frame = 0;
-    let stamp = 0;
-    let lastP = -1;
-
-    const loop = (now) => {
-      const el = videoRef.current;
-      if (el) {
-        const duration = el.duration || 0;
-        if (duration > 0) {
-          const t = Math.min(1, Math.max(0, el.currentTime / duration));
-          const p = Math.pow(t, 0.7);
-          if (fillRef.current && p !== lastP) {
-            fillRef.current.style.transform = `scaleX(${p})`;
-            lastP = p;
-          }
-          if (now - stamp > 200) {
-            stamp = now;
-            setRemaining(Math.max(0, duration - el.currentTime));
-            setCaption(captionFor(t));
-          }
-        }
-      }
-      frame = window.requestAnimationFrame(loop);
-    };
-
-    frame = window.requestAnimationFrame(loop);
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  // Primer fotograma visible sin arrancar el vídeo.
-  const handleMeta = (event) => {
-    const el = event.currentTarget;
-    if (el.currentTime > 0.05) return;
-    try {
-      el.currentTime = 0.05;
-    } catch {
-      /* noop */
-    }
-  };
-
-  const play = useCallback(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    setStarting(true);
-    el.muted = false;
-    el.volume = 1;
-    el.play()
-      .then(() => setStarting(false))
-      .catch(() => {
-        // Si el navegador exige silencio, se reproduce igualmente.
-        el.muted = true;
-        el.play()
-          .then(() => setStarting(false))
-          .catch(() => {
-            // Un vídeo que no arranca no puede dejar la página cerrada.
-            setStarting(false);
-            if (onUnlock) onUnlock();
-          });
-      });
-  }, []);
-
-  const toggle = () => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (el.paused) play();
-    else el.pause();
-  };
-
-  const handlePlay = () => {
-    setPlaying(true);
-    setStarting(false);
-    if (!playedRef.current) {
-      playedRef.current = true;
-      trackMeta("VideoPlay");
-    }
-  };
-
-  const handleEnded = () => {
-    setPlaying(false);
-    setRemaining(0);
-    setCaption(captionFor(1));
-    if (fillRef.current) fillRef.current.style.transform = "scaleX(1)";
+  const handleEnded = useCallback(() => {
     trackMeta("VideoComplete");
     if (onEnded) onEnded();
     else if (onUnlock) onUnlock();
+  }, [onEnded, onUnlock]);
+
+  const vimeo = useVslPlayer({ url: hasVimeo ? vimeoUrl : "", onEnded: handleEnded, onError: onUnlock });
+
+  const playing = hasVimeo ? vimeo.playing : localPlaying;
+  const started = hasVimeo ? vimeo.started : localStarted;
+  const loading = hasVimeo ? vimeo.loading : localLoading;
+  const progress = hasVimeo ? vimeo.progress : localProgress;
+
+  useEffect(() => {
+    if (onPlayingChange) onPlayingChange(playing);
+  }, [playing, onPlayingChange]);
+
+  const markPlay = () => {
+    if (playedRef.current) return;
+    playedRef.current = true;
+    trackMeta("VideoPlay");
   };
 
-  const handleError = () => {
-    // Sin vídeo reproducible la página no puede quedarse cerrada.
-    if (onUnlock) onUnlock();
+  // Vídeo propio (solo si no hay VSL de Vimeo configurado).
+  const playNative = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    setLocalLoading(true);
+    el.muted = false;
+    el.volume = 1;
+    el.play()
+      .then(() => setLocalLoading(false))
+      .catch(() => {
+        el.muted = true;
+        el.play()
+          .then(() => setLocalLoading(false))
+          .catch(() => {
+            setLocalLoading(false);
+            if (onUnlock) onUnlock();
+          });
+      });
   };
+
+  const toggleNative = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.paused) playNative();
+    else el.pause();
+  };
+
+  const activate = hasVimeo ? vimeo.play : playNative;
+  const toggle = hasVimeo ? vimeo.togglePlay : toggleNative;
 
   const handleCta = () => {
     if (unlocked) {
@@ -145,67 +123,100 @@ export default function StartHero({
   };
 
   return (
-    <section className="fa-hero fa-hero2" aria-labelledby="vsl-title">
-      <div className={`fa-h1wrap${playing ? " is-out" : ""}`}>
-        <div className="fa-wrap">
-          <h1 className="fa-display fa-herotitle" id="vsl-title">
+    <section className="fa-hero3" aria-labelledby="vsl-title">
+      <div className="fa-vsl">
+        {poster ? (
+          <img
+            className={`fa-vsl__poster${started ? " is-hidden" : ""}`}
+            src={poster}
+            alt=""
+            aria-hidden="true"
+          />
+        ) : null}
+
+        {hasVimeo ? (
+          <iframe
+            ref={vimeo.iframeRef}
+            className="fa-vsl__frame"
+            src={vimeoEmbedUrl(vimeoUrl, EMBED)}
+            title={title || "Vídeo de presentación"}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : videoUrl ? (
+          <video
+            ref={videoRef}
+            className="fa-vsl__frame fa-vsl__video"
+            src={videoUrl}
+            poster={poster || undefined}
+            playsInline
+            preload="metadata"
+            controls={false}
+            disablePictureInPicture
+            controlsList="nodownload noplaybackrate noremoteplayback"
+            onPlay={() => {
+              setLocalPlaying(true);
+              setLocalStarted(true);
+              markPlay();
+            }}
+            onPause={() => setLocalPlaying(false)}
+            onTimeUpdate={(event) => {
+              const el = event.currentTarget;
+              if (el.duration) setLocalProgress(Math.min(1, el.currentTime / el.duration));
+            }}
+            onEnded={() => {
+              setLocalPlaying(false);
+              setLocalProgress(1);
+              handleEnded();
+            }}
+            onError={() => onUnlock && onUnlock()}
+            onContextMenu={(event) => event.preventDefault()}
+          />
+        ) : poster ? (
+          <img className="fa-vsl__frame fa-vsl__poster" src={poster} alt="" />
+        ) : null}
+
+        <span className="fa-vsl__scrim" aria-hidden="true" />
+
+        {started ? (
+          <button
+            type="button"
+            className="fa-vsl__tap"
+            onClick={toggle}
+            aria-label={playing ? "Pausar el vídeo" : "Reproducir el vídeo"}
+          />
+        ) : null}
+
+        {!playing ? (
+          <button
+            type="button"
+            className="fa-glass fa-vsl__play"
+            onClick={started ? toggle : activate}
+            aria-label="Reproducir el vídeo"
+          >
+            {loading ? (
+              <Loader2 className="fa-spin" size={26} />
+            ) : (
+              <Play size={26} fill="currentColor" strokeWidth={0} />
+            )}
+          </button>
+        ) : null}
+
+        <div className="fa-vsl__copy">
+          <h1 className="fa-display fa-vsl__title" id="vsl-title">
             {title}
           </h1>
+          {subtitle ? <p className="fa-vsl__line">{subtitle}</p> : null}
+        </div>
+
+        <div className="fa-vsl__bar" aria-hidden="true">
+          <span className="fa-vsl__fill" style={{ transform: `scaleX(${progress})` }} />
         </div>
       </div>
 
-      <div className="fa-player">
-        <video
-          ref={videoRef}
-          className="fa-player__video"
-          src={videoUrl || undefined}
-          poster={poster || undefined}
-          playsInline
-          preload="metadata"
-          muted
-          controls={false}
-          disablePictureInPicture
-          controlsList="nodownload noplaybackrate noremoteplayback"
-          onLoadedMetadata={handleMeta}
-          onPlay={handlePlay}
-          onPause={() => setPlaying(false)}
-          onEnded={handleEnded}
-          onError={handleError}
-          onContextMenu={(event) => event.preventDefault()}
-        />
+      <p className="fa-vsl__hint">{note}</p>
 
-        <button
-          type="button"
-          className="fa-player__tap"
-          onClick={toggle}
-          aria-label={playing ? "Pausar el vídeo" : "Reproducir el vídeo"}
-        />
-
-        {!playing ? (
-          <span className="fa-glass fa-player__play" aria-hidden="true">
-            {starting ? <Loader2 className="fa-spin" size={26} /> : <Play size={26} fill="currentColor" strokeWidth={0} />}
-          </span>
-        ) : null}
-      </div>
-
-      <div className="fa-player__bar" aria-hidden="true">
-        <span ref={fillRef} className="fa-player__fill" />
-      </div>
-
-      <div className="fa-player__meta">
-        <p className="fa-player__caption" aria-live="polite">
-          {caption}
-        </p>
-        <span className="fa-player__time">{clock(remaining)}</span>
-      </div>
-
-      <div className={`fa-titlebelow${playing ? " is-in" : ""}`} aria-hidden={!playing}>
-        <p className="fa-titlebelow__text">{title}</p>
-      </div>
-
-      <WaitCta unlocked={unlocked} pulse={pulse} onClick={handleCta} />
-
-      <AuthorityStrip artists={artists} />
+      <WaitCta unlocked={unlocked} pulse={pulse} onClick={handleCta} withSpots={unlocked} />
     </section>
   );
 }

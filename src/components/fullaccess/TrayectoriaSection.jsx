@@ -1,38 +1,38 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Reveal from "@/components/fullaccess/Reveal";
-
-const ROWS = [
-  { value: 100, prefix: "+", suffix: "", label: "Artistas desarrollados" },
-  { value: 1, prefix: "+", suffix: "M", label: "Reproducciones" },
-  { value: 30, prefix: "+", suffix: "", label: "Países" },
-];
 
 const reduced = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const finalText = (row) => `${row.prefix}${row.value}${row.suffix}`;
+const isNumber = (value) =>
+  value !== "" && value !== null && value !== undefined && Number.isFinite(Number(value));
 
 /**
- * Trayectoria: tres cifras fijas. El texto final siempre está en el HTML;
- * el conteo es solo un adorno y nunca arranca en cero.
+ * Trayectoria: las cifras reales de la trayectoria. El número final está siempre
+ * en el HTML; el conteo solo acompaña cuando la sección entra en pantalla.
  */
-export default function TrayectoriaSection() {
+export default function TrayectoriaSection({ stats = [] }) {
   const boxRef = useRef(null);
-  const [values, setValues] = useState(() => ROWS.map((row) => row.value));
+  const targets = useMemo(() => stats.map((row) => (isNumber(row.value) ? Number(row.value) : 0)), [stats]);
+  const targetsRef = useRef(targets);
+  targetsRef.current = targets;
+
+  const [values, setValues] = useState(targets);
 
   useEffect(() => {
     const box = boxRef.current;
     if (!box || reduced() || typeof IntersectionObserver === "undefined") return undefined;
 
     let frame = 0;
-    const start = (values) => {
-      const from = values.map((value) => Math.round(value * 0.62));
+    const run = () => {
+      const final = targetsRef.current;
+      const from = final.map((value) => Math.round(value * 0.6));
       const begin = performance.now();
       const tick = (now) => {
-        const k = Math.min(1, (now - begin) / 900);
+        const k = Math.min(1, (now - begin) / 1100);
         const eased = 1 - Math.pow(1 - k, 3);
-        setValues(values.map((value, i) => Math.round(from[i] + (value - from[i]) * eased)));
+        setValues(final.map((value, i) => Math.round(from[i] + (value - from[i]) * eased)));
         if (k < 1) frame = window.requestAnimationFrame(tick);
       };
       frame = window.requestAnimationFrame(tick);
@@ -42,9 +42,9 @@ export default function TrayectoriaSection() {
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        start(ROWS.map((row) => row.value));
+        run();
       },
-      { threshold: 0.4 }
+      { threshold: 0.35 }
     );
     observer.observe(box);
     return () => {
@@ -52,6 +52,8 @@ export default function TrayectoriaSection() {
       window.cancelAnimationFrame(frame);
     };
   }, []);
+
+  if (!stats.length) return null;
 
   return (
     <section className="fa-traj" id="trayectoria" aria-labelledby="trayectoria-title">
@@ -63,15 +65,15 @@ export default function TrayectoriaSection() {
         </Reveal>
 
         <div className="fa-traj__row" ref={boxRef}>
-          {ROWS.map((row, index) => (
-            <Reveal className="fa-traj__cell" key={row.label} delay={index * 80}>
+          {stats.map((row, index) => (
+            <Reveal className="fa-traj__cell" key={row.id || row.label} delay={index * 80}>
               <span className="fa-traj__value">
-                {row.prefix}
-                {values[index]}
-                {row.suffix}
+                {row.prefix || ""}
+                {isNumber(row.value) ? values[index] ?? row.value : row.value}
+                {row.suffix || ""}
               </span>
               <span className="fa-traj__label">{row.label}</span>
-              <span className="sr-only">{finalText(row)}</span>
+              {row.note ? <span className="fa-traj__note">{row.note}</span> : null}
             </Reveal>
           ))}
         </div>

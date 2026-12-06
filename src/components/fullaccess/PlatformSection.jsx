@@ -1,34 +1,35 @@
 import React from "react";
-import { Compass, LayoutGrid, Layers, Users } from "lucide-react";
+import {
+  Compass,
+  Layers,
+  LayoutGrid,
+  Mic,
+  Music,
+  Rocket,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import Reveal from "@/components/fullaccess/Reveal";
 
-const ITEMS = [
-  {
-    icon: Compass,
-    text: "Desarrollo artístico con estrategia a tu medida",
-  },
-  {
-    icon: LayoutGrid,
-    text: "Tu panel de artista para gestionar tu catálogo y desarrollar tu sonido",
-  },
-  {
-    icon: Users,
-    text: "Una red de artistas y creadores para conectar y crecer",
-  },
-  {
-    icon: Layers,
-    text: "Tres etapas, de tu sonido a tu lanzamiento: explorar, descubrir y lanzar",
-  },
-];
+const ICONS = {
+  compass: Compass,
+  grid: LayoutGrid,
+  users: Users,
+  layers: Layers,
+  spark: Sparkles,
+  mic: Mic,
+  music: Music,
+  rocket: Rocket,
+};
 
 /** Qué es La Cabaña: la plataforma que acompaña al talento. */
-export default function PlatformSection() {
+export default function PlatformSection({ items = [] }) {
   return (
     <section className="fa-plat" id="la-cabana">
       <div className="fa-wrap">
         <Reveal variant="title" className="fa-plat__head">
           <h2 className="fa-display fa-plat__title">
-            NO ES UN CURSO. NO ES UN ESTUDIO MÁS. ES <span className="fa-grad">LA CABAÑA</span>.
+            No es un estudio más. Es <span className="fa-grad">La Cabaña</span>.
           </h2>
           <p className="fa-plat__sub">
             La plataforma donde desarrollas tu sonido y tu catálogo.
@@ -36,10 +37,10 @@ export default function PlatformSection() {
         </Reveal>
 
         <ul className="fa-plat__list">
-          {ITEMS.map((item, index) => {
-            const Icon = item.icon;
+          {items.map((item, index) => {
+            const Icon = ICONS[item.icon] || Sparkles;
             return (
-              <Reveal as="li" key={item.text} className="fa-plat__item" delay={index * 80}>
+              <Reveal as="li" key={item.id} className="fa-plat__item" delay={index * 80}>
                 <span className="fa-plat__icon" aria-hidden="true">
                   <Icon size={18} strokeWidth={1.6} />
                 </span>
@@ -48,10 +49,6 @@ export default function PlatformSection() {
             );
           })}
         </ul>
-
-        <Reveal className="fa-plat__close" delay={120}>
-          La Cabaña pone la plataforma. Tú pones el talento.
-        </Reveal>
       </div>
     </section>
   );

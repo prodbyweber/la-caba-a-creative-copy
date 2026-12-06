@@ -1,39 +1,49 @@
 import React from "react";
-import PodcastSection from "@/components/fullaccess/PodcastSection";
+import InterviewVideo from "@/components/fullaccess/InterviewVideo";
+import Reveal from "@/components/fullaccess/Reveal";
 
 const BIO =
-  "Cada canción cuenta una historia. Soy Santiago Weber, productor musical, compositor y artista radicado en Madrid. Trabajo el storytelling, el songwriting, la dirección creativa y la estrategia de lanzamiento. Mi especialidad es la música urbana y la fusión de géneros: afrobeat, pop, trap, R&B, house y reggaetón. Acompaño a cada artista desde la primera idea hasta el lanzamiento.";
+  "Soy productor musical, artista y songwriter de Venezuela, radicado en Madrid. Mi especialidad es la música urbana y la fusión de géneros como afrobeat, pop, trap, R&B, house y reggaetón.";
 
-/** Quién está detrás: bio con la foto de Santiago y, debajo, el podcast. */
+/**
+ * Quién soy: la bio, la entrevista y su pie editorial. Es la última sección
+ * de la página, justo antes del pie legal.
+ */
 export default function BehindSection({
-  photoUrl,
   podcast,
-  title = "Quién está detrás",
+  title = "Quién soy",
   bio = BIO,
+  credit = "JBL x Martin Garrix Academy",
 }) {
   return (
-    <section className="fa-block fa-behind" id="quien-esta-detras">
+    <section className="fa-block fa-behind fa-behind2" id="quien-soy">
       <div className="fa-wrap">
-        <div className="fa-sec-head">
+        <Reveal variant="title" className="fa-sec-head">
           <h2 className="fa-display fa-h2">{title}</h2>
-        </div>
+        </Reveal>
 
-        <div className="fa-behind__grid">
+        <Reveal delay={60}>
           <p className="fa-behind__p">{bio}</p>
+        </Reveal>
 
-          {photoUrl ? (
-            <figure className="fa-behind__photo">
-              <img
-                src={photoUrl}
-                alt="Santiago Weber, productor musical en Madrid"
-                loading="lazy"
-              />
-            </figure>
-          ) : null}
-        </div>
+        {podcast?.video_url ? (
+          <Reveal delay={90} className="fa-behind__video">
+            <InterviewVideo
+              videoUrl={podcast.video_url}
+              coverUrl={podcast.cover_url}
+              title={podcast.title}
+            />
+          </Reveal>
+        ) : null}
+
+        {podcast?.video_url ? (
+          <Reveal delay={120} className="fa-behind__caption">
+            {podcast.title ? <h3 className="fa-behind__ctitle">{podcast.title}</h3> : null}
+            {podcast.description ? <p className="fa-behind__ctext">{podcast.description}</p> : null}
+            {credit ? <p className="fa-behind__credit">{credit}</p> : null}
+          </Reveal>
+        ) : null}
       </div>
-
-      <PodcastSection podcast={podcast} />
     </section>
   );
 }

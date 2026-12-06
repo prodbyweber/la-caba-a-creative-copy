@@ -12,13 +12,13 @@ import StartHero from "@/components/fullaccess/StartHero";
 import LogosMarquee from "@/components/fullaccess/LogosMarquee";
 import ComparisonSection from "@/components/fullaccess/ComparisonSection";
 import PlatformSection from "@/components/fullaccess/PlatformSection";
-import BehindSection from "@/components/fullaccess/BehindSection";
 import Methodology from "@/components/fullaccess/Methodology";
 import TrayectoriaSection from "@/components/fullaccess/TrayectoriaSection";
 import ArtistsCarousel from "@/components/fullaccess/ArtistsCarousel";
 import DemoMasterSection from "@/components/fullaccess/DemoMasterSection";
 import TestimonialsSection from "@/components/fullaccess/TestimonialsSection";
 import SelectedProjects from "@/components/fullaccess/SelectedProjects";
+import BehindSection from "@/components/fullaccess/BehindSection";
 import Reveal from "@/components/fullaccess/Reveal";
 import ProjectForm from "@/components/start/ProjectForm";
 import StickyCtaBar from "@/components/fullaccess/StickyCtaBar";
@@ -47,8 +47,19 @@ const scrollTo = (id) => {
 const Zone = ({ tone, children }) => <div className={`fa-zone fa-zone--${tone}`}>{children}</div>;
 
 export default function Start() {
-  const { settings, projects, demos, artists, podcast, testimonials, stages, collabLogos, loading } =
-    useFullAccessContent();
+  const {
+    settings,
+    stats,
+    projects,
+    demos,
+    artists,
+    podcast,
+    testimonials,
+    stages,
+    blocks,
+    collabLogos,
+    loading,
+  } = useFullAccessContent();
 
   // Un único estado para todos los botones, vigente durante la visita.
   const [unlocked, setUnlocked] = useState(readGate);
@@ -106,8 +117,8 @@ export default function Start() {
       <div className="fa">
         <FullAccessNav />
         <div id="video" aria-busy="true">
-          <div className="fa-hero fa-hero2">
-            <div className="fa-player" style={{ background: "#0a0a0b" }} />
+          <div className="fa-hero3">
+            <div className="fa-vsl" style={{ background: "#0a0a0b" }} />
           </div>
         </div>
       </div>
@@ -121,15 +132,18 @@ export default function Start() {
       <div id="video">
         <StartHero
           title={settings.hero_title}
+          subtitle={settings.hero_subtitle}
+          note={settings.hero_note}
+          vimeoUrl={settings.vimeo_url}
           videoUrl={settings.preview_video_url}
           poster={settings.hero_image_url}
-          artists={artists}
           unlocked={unlocked}
           pulse={pulse}
           onUnlock={handleUnlock}
           onEnded={handleVideoEnded}
           onLockedClick={handleLockedClick}
           onCtaClick={handleCtaClick}
+          onPlayingChange={setVideoPlaying}
         />
       </div>
 
@@ -137,24 +151,21 @@ export default function Start() {
           solo lo oculta hasta que el vídeo termina. */}
       <div className={`fa-lock${unlocked ? "" : " is-locked"}`}>
         <Zone tone="clean">
-          <LogosMarquee logos={collabLogos} title={settings.brands_title} />
+          <LogosMarquee
+            logos={collabLogos}
+            title={settings.brands_title}
+            speed={settings.collab_speed}
+            direction={settings.collab_direction}
+            logoSize={settings.collab_logo_size}
+          />
         </Zone>
 
         <Zone tone="mid">
-          <ComparisonSection />
+          <ComparisonSection suena={blocks.suena} cabana={blocks.cabana} />
         </Zone>
 
         <Zone tone="clean">
-          <PlatformSection />
-        </Zone>
-
-        <Zone tone="mid">
-          <BehindSection
-            photoUrl={santiagoPhoto}
-            podcast={podcast}
-            title={settings.behind_title}
-            bio={settings.behind_bio}
-          />
+          <PlatformSection items={blocks.caracteristica} />
         </Zone>
 
         <Zone tone="impact">
@@ -162,7 +173,7 @@ export default function Start() {
         </Zone>
 
         <Zone tone="clean">
-          <TrayectoriaSection />
+          <TrayectoriaSection stats={stats} />
         </Zone>
 
         <Zone tone="mid">
@@ -201,6 +212,15 @@ export default function Start() {
 
         <Zone tone="clean">
           <ProjectForm settings={settings} />
+        </Zone>
+
+        <Zone tone="mid">
+          <BehindSection
+            podcast={podcast}
+            title={settings.behind_title}
+            bio={settings.behind_bio}
+            credit={settings.behind_credit}
+          />
         </Zone>
 
         <StartFooter />
