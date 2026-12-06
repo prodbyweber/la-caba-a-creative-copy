@@ -6,7 +6,7 @@ import LegalModal from "@/components/admision/LegalModal";
 import Reveal from "@/components/fullaccess/Reveal";
 import ProjectFormResult from "@/components/start/ProjectFormResult";
 import { STEPS } from "@/components/start/ProjectFormSteps";
-import { createEmptyAdmission } from "@/lib/admissionScreens";
+import { QUALIFIED_STATUS, createEmptyAdmission } from "@/lib/admissionScreens";
 import { browserCountryCode } from "@/lib/phoneCountries";
 import { BACKEND_STEP, TOTAL_STEPS, validateStartStep } from "@/lib/startForm";
 import { trackMeta } from "@/lib/metaPixel";
@@ -47,6 +47,9 @@ export default function ProjectForm({ settings }) {
 
   const current = STEPS[step];
   const percent = Math.round(((step + 1) / TOTAL_STEPS) * 100);
+  // Solo al terminar (y con proyecto apto) la cabecera pasa a la reserva.
+  const done = phase === "result" && result?.qualification_status === QUALIFIED_STATUS;
+  const spots = Number(settings?.available_spots || 7);
 
   // El campo activo siempre queda por encima del teclado, sin capas negras.
   useEffect(() => {
@@ -169,12 +172,33 @@ export default function ProjectForm({ settings }) {
     <section className="fa-formsec" id="solicitud" aria-labelledby="solicitud-title">
       <div className="fa-wrap">
         <Reveal variant="title" className="fa-formsec__head">
-          <h2 className="fa-display fa-h2" id="solicitud-title">
-            Cuéntame tu proyecto.
-          </h2>
-          <p className="fa-lead">
-            Cuéntame en qué punto está tu música. Si encaja, agendamos una videollamada.
-          </p>
+          {done ? (
+            <>
+              <h2 className="fa-display fa-h2" id="solicitud-title">
+                Tu proyecto ha pasado a la siguiente etapa.
+              </h2>
+              <p className="fa-lead">Tu propuesta encaja con lo que buscamos.</p>
+              <p className="fa-formsec__spots">
+                <strong>{spots} plazas disponibles</strong>
+              </p>
+              <h3 className="fa-display fa-formsec__book">
+                Reserva tu videollamada de descubrimiento
+              </h3>
+              <p className="fa-lead">
+                Una conversación 1 a 1 para conocer tu música y valorar si Cabaña Full Access es
+                el camino adecuado para ti.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="fa-display fa-h2" id="solicitud-title">
+                Cuéntame tu proyecto.
+              </h2>
+              <p className="fa-lead">
+                Cuéntame en qué punto está tu música. Si encaja, agendamos una videollamada.
+              </p>
+            </>
+          )}
         </Reveal>
 
         <form className="sf-card" onSubmit={handleSubmit} noValidate ref={cardRef}>

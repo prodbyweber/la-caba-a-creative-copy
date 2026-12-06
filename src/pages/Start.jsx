@@ -173,10 +173,6 @@ export default function Start() {
           <Methodology settings={settings} stages={stages} />
         </Zone>
 
-        <Zone tone="clean">
-          <TrayectoriaSection stats={stats} />
-        </Zone>
-
         <Zone tone="mid">
           <Reveal>
             <ArtistsCarousel
@@ -222,6 +218,10 @@ export default function Start() {
             bio={settings.behind_bio}
             credit={settings.behind_credit}
           />
+        </Zone>
+
+        <Zone tone="clean">
+          <TrayectoriaSection stats={stats} />
         </Zone>
 
         <StartFooter />

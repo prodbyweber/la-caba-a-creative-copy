@@ -5,7 +5,6 @@ import { QUALIFIED_STATUS } from "@/lib/admissionScreens";
 /** Resultado del formulario: solo el presupuesto decide si se agenda. */
 export default function ProjectFormResult({ qualification, settings, booking, onBook }) {
   const qualified = qualification === QUALIFIED_STATUS;
-  const spots = Number(settings?.available_spots || 7);
 
   if (!qualified) {
     return (
@@ -20,21 +19,15 @@ export default function ProjectFormResult({ qualification, settings, booking, on
     );
   }
 
+  // El texto de la reserva vive en la cabecera: aquí solo el botón y la agenda.
   return (
-    <div className="sf-result">
-      <h3 className="sf-result__title">Tu proyecto ha pasado a la siguiente etapa.</h3>
-      <p className="sf-result__text">Tu propuesta encaja con lo que buscamos.</p>
-
-      <p className="sf-result__spots">
-        <strong>{spots} plazas disponibles</strong>
-      </p>
-
+    <div className="sf-result sf-result--booking">
       {!booking ? (
         <button type="button" className="sf-next sf-result__cta" onClick={onBook}>
           Agendar sesión de descubrimiento
         </button>
       ) : (
-        <BookingScreen settings={settings} />
+        <BookingScreen settings={settings} bare />
       )}
     </div>
   );

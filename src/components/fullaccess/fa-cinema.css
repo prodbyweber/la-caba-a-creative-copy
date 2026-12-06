@@ -917,6 +917,41 @@
 .sf-card .adm-booking iframe {
   height: min(78vh, 760px);
 }
+/* La agenda de Google necesita altura real y scroll propio para poder usarse. */
+.sf-card .adm-booking-screen .adm-booking {
+  display: block;
+  flex: none;
+  min-height: 0;
+  margin-top: 18px;
+}
+.sf-card .adm-booking-screen .adm-booking iframe {
+  display: block;
+  width: 100%;
+  height: min(78vh, 780px);
+  min-height: 620px;
+  border: 0;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 767px) {
+  .sf-card .adm-booking-screen .adm-booking iframe {
+    height: 80vh;
+    min-height: 560px;
+  }
+}
+/* Cierre del formulario: el texto de la reserva vive en la cabecera. */
+.fa-formsec__spots {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fa-orange);
+}
+.fa-formsec__book {
+  margin: clamp(22px, 4vw, 34px) 0 0;
+  font-size: clamp(1.05rem, 3.4vw, 1.35rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--fa-cream);
+}
 
 /* ---------- escritorio ---------- */
 @media (min-width: 900px) {
@@ -1181,16 +1216,14 @@
   line-height: 1.4;
   color: rgba(241, 239, 232, 0.82);
 }
-/* Con el VSL en marcha el marco pasa a 16:9 centrado: horizontal y sin
-   estirarse a pantalla completa. */
-@media (min-width: 768px) {
-  .fa-vsl.is-vimeo {
-    width: 100%;
-    max-width: calc(min(68vh, 640px) * 16 / 9);
-    height: auto;
-    aspect-ratio: 16 / 9;
-    margin-inline: auto;
-  }
+/* Con el VSL en marcha el marco pasa a 16:9: el vídeo se ve entero, sin
+   recortar los lados y sin estirarse a pantalla completa. */
+.fa-vsl.is-vimeo {
+  width: 100%;
+  max-width: calc(min(68vh, 640px) * 16 / 9);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
 }
 /* El texto se retira al reproducir y vuelve con entrada cinematográfica al
    pausar, sobre el sombreado del vídeo. */
