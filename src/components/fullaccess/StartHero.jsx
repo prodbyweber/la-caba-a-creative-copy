@@ -72,6 +72,8 @@ export default function StartHero({
   const videoRef = useRef(null);
   const mediaRef = useRef(null);
   const playedRef = useRef(false);
+  // Mientras sea true, el avance en bucle debe estar reproduciéndose.
+  const previewRef = useRef(true);
   const timeUnlockedRef = useRef(false);
 
   const [vimeoBlocked, setVimeoBlocked] = useState(false);
@@ -142,19 +144,42 @@ export default function StartHero({
   // El embed solo se muestra cuando el reproductor ya está listo: nunca dos vídeos a la vez.
   const embedOn = hasVimeo && stage === "vimeo" && vimeo.ready && !vimeoBlocked;
 
-  // El avance de portada arranca solo, mudo, para que nunca se vea un fotograma quieto.
+  // El avance de portada arranca solo, mudo y en bucle. Si el navegador bloquea
+  // el autoplay (por ejemplo dentro de un iframe) se reintenta al primer gesto.
   useEffect(() => {
     const el = videoRef.current;
-    if (!el || !hasVimeo) return;
+    if (!el) return undefined;
+
     el.muted = true;
-    el.play().catch(() => {});
-  }, [hasVimeo, videoUrl]);
+    el.loop = true;
+
+    const start = () => {
+      if (!previewRef.current || !el.isConnected || !el.paused) return;
+      el.play().catch(() => {});
+    };
+
+    start();
+    el.addEventListener("canplay", start);
+    el.addEventListener("loadeddata", start);
+    const gestures = ["pointerdown", "touchstart", "keydown", "scroll"];
+    gestures.forEach((event) => window.addEventListener(event, start, { passive: true }));
+    const retry = window.setInterval(start, 2000);
+
+    return () => {
+      el.removeEventListener("canplay", start);
+      el.removeEventListener("loadeddata", start);
+      gestures.forEach((event) => window.removeEventListener(event, start));
+      window.clearInterval(retry);
+    };
+  }, [videoUrl]);
 
   // Si Vimeo falla, el avance vuelve a moverse en lugar de quedarse congelado.
   useEffect(() => {
     if (!vimeoBlocked) return;
     const el = videoRef.current;
-    if (el) el.play().catch(() => {});
+    if (!el) return;
+    previewRef.current = true;
+    el.play().catch(() => {});
   }, [vimeoBlocked]);
 
   useEffect(() => {
@@ -203,6 +228,7 @@ export default function StartHero({
     if (stage === "preview") {
       setStage("vimeo");
       // El avance en bucle se detiene para no competir con el VSL.
+      previewRef.current = false;
       const el = videoRef.current;
       if (el) el.pause();
       activate();
