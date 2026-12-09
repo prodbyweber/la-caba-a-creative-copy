@@ -6,6 +6,7 @@ import "@/components/fullaccess/fa-sections.css";
 import "@/components/fullaccess/fa-start.css";
 import "@/components/fullaccess/fa-cinema.css";
 import useFullAccessContent from "@/hooks/useFullAccessContent";
+import { normalizeHiddenSections } from "@/lib/startSections";
 import useStartSeo from "@/components/fullaccess/useStartSeo";
 import FullAccessNav from "@/components/fullaccess/FullAccessNav";
 import StartHero from "@/components/fullaccess/StartHero";
@@ -69,6 +70,14 @@ export default function Start() {
     const found = (artists || []).find((artist) => /santiago/i.test(artist.name || ""));
     return found?.image_url || "";
   }, [artists]);
+
+  // Secciones ocultas desde el panel: se quitan del render para que la página
+  // se recoloca sin huecos.
+  const hiddenSections = useMemo(
+    () => new Set(normalizeHiddenSections(settings?.hidden_sections)),
+    [settings?.hidden_sections]
+  );
+  const show = (key) => !hiddenSections.has(key);
 
   useStartSeo({
     imageUrl: santiagoPhoto,
@@ -147,82 +156,106 @@ export default function Start() {
         />
       </div>
 
-      {/* Colaboraciones: siempre visible, justo debajo del VSL. */}
-      <Zone tone="clean">
-        <LogosMarquee
-          logos={collabLogos}
-          title={settings.brands_title}
-          speed={settings.collab_speed}
-          direction={settings.collab_direction}
-          logoSize={settings.collab_logo_size}
-        />
-      </Zone>
+      {/* Colaboraciones: justo debajo del VSL. */}
+      {show("colaboraciones") ? (
+        <Zone tone="clean">
+          <LogosMarquee
+            logos={collabLogos}
+            title={settings.brands_title}
+            speed={settings.collab_speed}
+            direction={settings.collab_direction}
+            logoSize={settings.collab_logo_size}
+          />
+        </Zone>
+      ) : null}
 
       {/* Todo lo demás existe en el HTML desde el primer render: el candado
           solo lo oculta hasta que el vídeo termina. */}
       <div className={`fa-lock${unlocked ? "" : " is-locked"}`}>
-        <Zone tone="mid">
-          <ComparisonSection suena={blocks.suena} cabana={blocks.cabana} />
-        </Zone>
+        {show("comparativa") ? (
+          <Zone tone="mid">
+            <ComparisonSection suena={blocks.suena} cabana={blocks.cabana} />
+          </Zone>
+        ) : null}
 
-        <Zone tone="clean">
-          <PlatformSection items={blocks.caracteristica} />
-        </Zone>
+        {show("plataforma") ? (
+          <Zone tone="clean">
+            <PlatformSection items={blocks.caracteristica} />
+          </Zone>
+        ) : null}
 
-        <Zone tone="impact">
-          <Methodology settings={settings} stages={stages} />
-        </Zone>
+        {show("metodologia") ? (
+          <Zone tone="impact">
+            <Methodology settings={settings} stages={stages} />
+          </Zone>
+        ) : null}
 
-        <Zone tone="mid">
-          <Reveal>
-            <ArtistsCarousel
-              artists={artists}
-              settings={settings}
-              title={settings.artists_title}
-              subtitle={settings.artists_subtitle}
+        {show("artistas") || show("demos") ? (
+          <Zone tone="mid">
+            {show("artistas") ? (
+              <Reveal>
+                <ArtistsCarousel
+                  artists={artists}
+                  settings={settings}
+                  title={settings.artists_title}
+                  subtitle={settings.artists_subtitle}
+                />
+              </Reveal>
+            ) : null}
+            {show("demos") ? (
+              <Reveal delay={80}>
+                <DemoMasterSection demos={demos} />
+              </Reveal>
+            ) : null}
+          </Zone>
+        ) : null}
+
+        {show("testimonios") ? (
+          <Zone tone="clean">
+            <Reveal>
+              <TestimonialsSection
+                items={testimonials}
+                title={settings.testimonials_title}
+                subtitle={settings.testimonials_subtitle}
+              />
+            </Reveal>
+          </Zone>
+        ) : null}
+
+        {show("proyectos") ? (
+          <Zone tone="mid">
+            <Reveal>
+              <SelectedProjects
+                projects={projects}
+                title={settings.projects_title}
+                subtitle={settings.projects_subtitle}
+              />
+            </Reveal>
+          </Zone>
+        ) : null}
+
+        {show("quien") ? (
+          <Zone tone="clean">
+            <BehindSection
+              podcast={podcast}
+              title={settings.behind_title}
+              bio={settings.behind_bio}
+              credit={settings.behind_credit}
             />
-          </Reveal>
-          <Reveal delay={80}>
-            <DemoMasterSection demos={demos} />
-          </Reveal>
-        </Zone>
+          </Zone>
+        ) : null}
 
-        <Zone tone="clean">
-          <Reveal>
-            <TestimonialsSection
-              items={testimonials}
-              title={settings.testimonials_title}
-              subtitle={settings.testimonials_subtitle}
-            />
-          </Reveal>
-        </Zone>
+        {show("trayectoria") ? (
+          <Zone tone="mid">
+            <TrayectoriaSection stats={stats} />
+          </Zone>
+        ) : null}
 
-        <Zone tone="mid">
-          <Reveal>
-            <SelectedProjects
-              projects={projects}
-              title={settings.projects_title}
-              subtitle={settings.projects_subtitle}
-            />
-          </Reveal>
-        </Zone>
-
-        <Zone tone="clean">
-          <BehindSection
-            podcast={podcast}
-            title={settings.behind_title}
-            bio={settings.behind_bio}
-            credit={settings.behind_credit}
-          />
-        </Zone>
-
-        <Zone tone="mid">
-          <TrayectoriaSection stats={stats} />
-        </Zone>
-
-        <Zone tone="mid">
-          <ProjectForm settings={settings} />
-        </Zone>
+        {show("formulario") ? (
+          <Zone tone="mid">
+            <ProjectForm settings={settings} />
+          </Zone>
+        ) : null}
 
         <StartFooter />
       </div>

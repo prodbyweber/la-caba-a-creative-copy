@@ -4,7 +4,7 @@ import SettingsPanel from "@/components/fullaccess/admin/SettingsPanel";
 import ListPanel from "@/components/fullaccess/admin/ListPanel";
 import StagesPanel from "@/components/fullaccess/admin/StagesPanel";
 import SortablePanel from "@/components/fullaccess/admin/SortablePanel";
-import SectionOrderPanel from "@/components/fullaccess/admin/SectionOrderPanel";
+import StartSectionsPanel from "@/components/fullaccess/admin/StartSectionsPanel";
 import PodcastPanel from "@/components/fullaccess/admin/PodcastPanel";
 import BlocksPanel from "@/components/fullaccess/admin/BlocksPanel";
 import CollabsPanel from "@/components/fullaccess/admin/CollabsPanel";
@@ -74,7 +74,7 @@ export default function FullAccessAdmin() {
         <div className="mt-7">
           {tab === "admisiones" && <AdmissionsPanel />}
 
-          {tab === "secciones" && <SectionOrderPanel />}
+          {tab === "secciones" && <StartSectionsPanel />}
 
           {tab === "contenido" && <SettingsPanel />}
 

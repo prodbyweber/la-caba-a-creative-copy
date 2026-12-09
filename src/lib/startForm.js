@@ -66,11 +66,11 @@ export function validateStartStep(step, data) {
     if (!String(data.last_name || "").trim()) errors.last_name = "Escribe tu apellido.";
   }
   if (step === 1) {
-    const birth = String(data.birth_date || "").trim();
-    if (!birth) errors.birth_date = "Indica tu fecha de nacimiento.";
-    else if (ageFromBirthDate(birth) === null) {
-      errors.birth_date = "Revisa tu fecha de nacimiento.";
-    }
+    const raw = String(data.age ?? "").trim();
+    const age = Number(raw);
+    if (!raw) errors.age = "Indica tu edad.";
+    else if (!Number.isInteger(age) || age < 1 || age > 120) errors.age = "Revisa tu edad.";
+    else if (age < 18) errors.age = "Necesitas tener al menos 18 años para entrar en el programa.";
   }
   if (step === 2 && !EMAIL_RE.test(String(data.email || "").trim())) {
     errors.email = "Revisa tu correo electrónico.";

@@ -163,6 +163,13 @@ function isoDate(value: unknown) {
   return text;
 }
 
+/** Edad declarada directamente: entero entre 0 y 129, o null. */
+function ageNumber(value: unknown): number | null {
+  if (value === null || value === undefined || String(value).trim() === "") return null;
+  const num = Number(value);
+  return Number.isInteger(num) && num >= 0 && num < 130 ? num : null;
+}
+
 /** Edad exacta a partir de la fecha de nacimiento: año, mes y día. */
 export function ageFromDate(iso: string): number | null {
   if (!iso) return null;
@@ -208,7 +215,7 @@ export function validateAdmission(body: any): {
     country: text_of(body?.country, 120),
     city: text_of(body?.city, 120),
     birth_date: birthDate,
-    age: ageFromDate(birthDate),
+    age: ageNumber(body?.age) ?? ageFromDate(birthDate),
     project_stage: pick(body?.project_stage, PROJECT_STAGES),
     commitment,
     commitment_level: commitmentLevel(commitment),
@@ -247,7 +254,7 @@ export function parseAnswers(body: any): AdmissionPayload {
     country: text_of(body?.country, 120),
     city: text_of(body?.city, 120),
     birth_date: birthDate,
-    age: ageFromDate(birthDate),
+    age: ageNumber(body?.age) ?? ageFromDate(birthDate),
     project_stage: pick(body?.project_stage, PROJECT_STAGES),
     commitment,
     commitment_level: commitmentLevel(commitment),
@@ -273,6 +280,7 @@ const STEP_MESSAGES: Record<string, string> = {
   budget: "Elige la opción que mejor refleje tu situación.",
   availability: "Elige cuándo te gustaría comenzar.",
   birth_date: "Indica una fecha de nacimiento válida.",
+  age: "Indica tu edad.",
   commitment: "Elige la opción que mejor te represente.",
   about_project: "Cuéntanos un poco antes de seguir.",
 };
@@ -292,7 +300,7 @@ const STEP_FIELDS: Record<number, string[]> = {
 /** Trece pantallas de /start: las mismas respuestas, repartidas de otra forma. */
 const START_STEP_FIELDS: Record<number, string[]> = {
   1: ["first_name", "last_name"],
-  2: ["birth_date"],
+  2: ["age"],
   3: ["email"],
   4: ["phone"],
   5: ["country"],
@@ -324,6 +332,9 @@ export function validateStep(step: number, data: any, flow?: string) {
   }
   if (String(data?.birth_date ?? "").trim() && ageFromDate(data.birth_date) === null) {
     errors.birth_date = STEP_MESSAGES.birth_date;
+  }
+  if (String(data?.age ?? "").trim() && ageNumber(data.age) === null) {
+    errors.age = STEP_MESSAGES.age;
   }
 
   return errors;

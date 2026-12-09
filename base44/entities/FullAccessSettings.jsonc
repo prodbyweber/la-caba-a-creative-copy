@@ -211,6 +211,13 @@
         "type": "string"
       },
       "description": "Orden de las secciones de /start"
+    },
+    "hidden_sections": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Secciones de /start ocultas: desaparecen de la p\u00e1gina y el resto se recoloca sin huecos"
     }
   },
   "required": [],

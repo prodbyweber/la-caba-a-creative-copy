@@ -412,7 +412,11 @@ async function createNote(token: string, contactId: string, body: string) {
 }
 
 function noteBody(submission: any) {
-  const age = ageFromDate(String(submission.birth_date || ""));
+  const declaredAge = Number(submission.age);
+  const age =
+    Number.isInteger(declaredAge) && declaredAge > 0
+      ? declaredAge
+      : ageFromDate(String(submission.birth_date || ""));
   const lines = [
     "Solicitud de admisión · Cabaña Full Access",
     `Fecha: ${submission.submitted_at || new Date().toISOString()}`,

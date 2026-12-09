@@ -2,7 +2,7 @@ import React from "react";
 import ChoiceList from "@/components/admision/ChoiceList";
 import CountryField from "@/components/admision/CountryField";
 import PhoneField from "@/components/admision/PhoneField";
-import BirthDateField from "@/components/start/BirthDateField";
+import AgeField from "@/components/start/AgeField";
 import LongTextField from "@/components/start/LongTextField";
 import {
   ABOUT_HELP,
@@ -69,18 +69,13 @@ export const STEPS = [
     ),
   },
   {
-    key: "birth",
-    question: "¿Cuál es tu fecha de nacimiento?",
+    key: "age",
+    question: "¿Cuántos años tienes?",
     required: true,
-    hint: "Con tu fecha de nacimiento calculamos la edad exacta.",
     body: ({ data, set, errors }) => (
       <div className="sf-fields">
-        <BirthDateField
-          id="sf-birth"
-          value={data.birth_date}
-          onChange={(value) => set("birth_date", value)}
-        />
-        <Error>{errors.birth_date}</Error>
+        <AgeField id="sf-age" value={data.age} onChange={(value) => set("age", value)} />
+        <Error>{errors.age}</Error>
       </div>
     ),
   },

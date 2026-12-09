@@ -83,6 +83,7 @@ export function createEmptyAdmission(phoneCountry = "ES") {
   return {
     first_name: "",
     last_name: "",
+    age: "",
     birth_date: "",
     email: "",
     phone: "",

@@ -168,9 +168,11 @@ export default function StartHero({
   const loading = hasVimeo ? vimeo.loading : localLoading;
   const progress = hasVimeo ? vimeo.progress : localProgress;
 
-  // Mientras el VSL se reproduce el texto se oculta, pero el marco, el formato
-  // y el tamaño del hero se mantienen intactos en todo momento.
-  const hideCopy = started && progress < 1;
+  // Mientras el VSL se reproduce el texto se oculta y el marco pasa al formato
+  // horizontal 16:9 para que el vídeo se vea entero. Al terminar, la portada
+  // vuelve a su diseño original.
+  const cinematic = started && progress < 1;
+  const hideCopy = cinematic;
 
   // El embed solo se muestra cuando el reproductor ya está listo: nunca dos vídeos a la vez.
   const embedOn = hasVimeo && stage === "vimeo" && vimeo.ready && !vimeoBlocked;
@@ -290,14 +292,19 @@ export default function StartHero({
 
   return (
     <section className="fa-hero3" aria-labelledby="vsl-title">
-      <div className={`fa-vsl${playing ? " is-playing" : ""}`}>
+      <div className={`fa-vsl${playing ? " is-playing" : ""}${cinematic ? " is-vimeo" : ""}`}>
         <div className="fa-vsl__media" ref={mediaRef}>
           {/* Primer avance: el vídeo subido, en bucle, mudo y a sangre. */}
           {videoUrl ? (
             <video
               ref={videoRef}
               className="fa-vsl__video"
-              style={{ ...MEDIA_STYLE, opacity: embedOn ? 0 : 1, transition: "opacity 0.35s ease" }}
+              style={{
+                ...MEDIA_STYLE,
+                objectFit: cinematic ? "contain" : "cover",
+                opacity: embedOn ? 0 : 1,
+                transition: "opacity 0.35s ease",
+              }}
               src={videoUrl}
               autoPlay
               muted
@@ -360,8 +367,8 @@ export default function StartHero({
                 position: "absolute",
                 top: "50%",
                 left: "50%",
-                width: cover.width || "100%",
-                height: cover.height || "100%",
+                width: cinematic ? "100%" : cover.width || "100%",
+                height: cinematic ? "100%" : cover.height || "100%",
                 transform: "translate(-50%, -50%)",
                 zIndex: 2,
                 background: "#000",
