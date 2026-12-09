@@ -38,13 +38,19 @@ export default function useVslPlayer({ url, onEnded, onError, unlockAt = 0, onUn
     const player = playerRef.current;
     setLoading(true);
     if (!player || !readyRef.current) {
+      // Se arranca en cuanto Vimeo esté listo: la pulsación nunca se pierde.
       pendingRef.current = true;
       return;
     }
     player.setMuted(false).catch(() => {});
     player.setVolume(1).catch(() => {});
     claimPlayback(PLAYER_ID, () => player.pause().catch(() => {}));
-    player.play().catch(() => setLoading(false));
+    player.play().catch(() => {
+      // Si el navegador no deja sonar el vídeo en ese instante, arranca en mudo
+      // antes que quedarse parado esperando un segundo clic.
+      player.setMuted(true).catch(() => {});
+      player.play().catch(() => setLoading(false));
+    });
   }, []);
 
   useEffect(() => {
