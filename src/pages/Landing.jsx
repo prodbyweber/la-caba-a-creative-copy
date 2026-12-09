@@ -1,55 +1,19 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import "@/components/landing/v3/landing3.css";
 import "@/components/landing/v3/landing3-extra.css";
-import "@/components/landing/v3/landing3-tweaks.css";
-import { useHomeContent } from "@/hooks/useHomeContent";
-import Nav3 from "@/components/landing/v3/Nav3";
-import Hero5 from "@/components/landing/v3/Hero5";
-import CountriesSection from "@/components/landing/v3/CountriesSection";
-import BrandsSection from "@/components/landing/v3/BrandsSection";
-import QueHacemos3 from "@/components/landing/v3/QueHacemos3";
-import GenresStack from "@/components/landing/v3/GenresStack";
-import CommunitySection from "@/components/landing/v3/CommunitySection";
-import ProcessSection from "@/components/landing/v3/ProcessSection";
-import BeforeAfterSection from "@/components/landing/v3/BeforeAfterSection";
-import BuilderSection from "@/components/landing/v3/builder/BuilderSection";
-import WhatIs3 from "@/components/landing/v3/WhatIs3";
-import Stats3 from "@/components/landing/v3/Stats3";
-import Trending3 from "@/components/landing/v3/Trending3";
-import Final3 from "@/components/landing/v3/Final3";
-import { scrollToSection } from "@/components/landing/v3/scrollToSection";
+import "@/components/landing/v4/landing4.css";
+import { useLandingPage } from "@/hooks/useLandingPage";
+import LandingNav4 from "@/components/landing/v4/LandingNav4";
+import LandingHero4 from "@/components/landing/v4/LandingHero4";
+import ServicesCollage from "@/components/landing/v4/ServicesCollage";
+import MusicSection from "@/components/landing/v4/MusicSection";
+import VideosSection from "@/components/landing/v4/VideosSection";
+import StudioSection from "@/components/landing/v4/StudioSection";
+import ContactSection from "@/components/landing/v4/ContactSection";
+import LandingFooter4 from "@/components/landing/v4/LandingFooter4";
 
-const ANCHORS = {
-  hero: "top",
-  paises: "paises",
-  marcas: "marcas",
-  que_hacemos: "que_hacemos",
-  generos: "generos",
-  comunidad: "comunidad",
-  proceso: "proceso",
-  comenzar: "comenzar",
-  antes_despues: "antes_despues",
-  casa: "casa",
-  cifras: "cifras",
-  tendencia: "tendencia",
-  final: "final",
-};
-
-const DOT_LABELS = {
-  hero: "Inicio",
-  paises: "Países",
-  marcas: "Colaboraciones",
-  que_hacemos: "Qué hacemos",
-  generos: "Géneros",
-  comunidad: "Artistas",
-  proceso: "Cómo lo hacemos",
-  comenzar: "Tu brief",
-  antes_despues: "Antes / Después",
-  casa: "Fundador",
-  cifras: "Cifras",
-  tendencia: "Explorar",
-  final: "Cierre",
-};
+const CANONICAL = "https://cabanacreative.es";
+const HEADER_OFFSET = 74;
 
 function setMeta(attr, key, content) {
   if (!content) return;
@@ -62,8 +26,68 @@ function setMeta(attr, key, content) {
   tag.setAttribute("content", content);
 }
 
+function setJsonLd(data) {
+  const id = "l4-jsonld";
+  const previous = document.getElementById(id);
+  if (previous) previous.remove();
+
+  const social = [];
+  if (data.contacto_instagram) {
+    const handle = String(data.contacto_instagram).replace(/^@/, "").replace(/^https?:\/\/[^/]+\//, "");
+    if (handle) social.push(`https://www.instagram.com/${handle}`);
+  }
+
+  const payload = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${CANONICAL}/#organization`,
+        name: "Cabaña Creative",
+        url: CANONICAL,
+        logo: data.logo_url,
+        description: data.seo_description,
+        founder: { "@type": "Person", name: "Santiago Weber" },
+        ...(social.length ? { sameAs: social } : {}),
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": `${CANONICAL}/#studio`,
+        name: "Cabaña Creative",
+        url: CANONICAL,
+        image: data.seo_og_image,
+        description: data.estudio_text || data.seo_description,
+        areaServed: { "@type": "City", name: "Madrid" },
+        serviceType: [
+          "Producción musical",
+          "Grabación",
+          "Beatmaking",
+          "Mezcla y mastering",
+          "Videoclips",
+        ],
+        parentOrganization: { "@id": `${CANONICAL}/#organization` },
+        ...(social.length ? { sameAs: social } : {}),
+      },
+    ],
+  };
+
+  const script = document.createElement("script");
+  script.type = "application/ld+json";
+  script.id = id;
+  script.textContent = JSON.stringify(payload);
+  document.head.appendChild(script);
+}
+
+const SECTION_COMPONENTS = {
+  servicios: ServicesCollage,
+  musica: MusicSection,
+  videos: VideosSection,
+  estudio: StudioSection,
+  contacto: ContactSection,
+};
+
 export default function Landing() {
-  const { content, loading } = useHomeContent();
+  const { data, loading } = useLandingPage();
   const rootRef = useRef(null);
   const [active, setActive] = useState("top");
 
@@ -76,44 +100,55 @@ export default function Landing() {
   }, []);
 
   useEffect(() => {
-    if (!content) return;
-    const s = content.settings;
-    document.title = s.seo_title || "Cabaña Creative";
-    setMeta("name", "description", s.seo_description);
-    setMeta("property", "og:title", s.seo_title);
-    setMeta("property", "og:description", s.seo_description);
-    setMeta("property", "og:image", s.og_image_url);
+    if (!data) return;
+    document.title = data.seo_title;
+    setMeta("name", "description", data.seo_description);
+    setMeta("property", "og:title", data.seo_title);
+    setMeta("property", "og:description", data.seo_description);
+    setMeta("property", "og:image", data.seo_og_image);
     setMeta("property", "og:type", "website");
+    setMeta("property", "og:url", CANONICAL);
     setMeta("name", "twitter:card", "summary_large_image");
-    setMeta("name", "twitter:description", s.seo_description);
-    setMeta("name", "twitter:image", s.og_image_url);
-  }, [content]);
+    setMeta("name", "twitter:title", data.seo_title);
+    setMeta("name", "twitter:description", data.seo_description);
+    setMeta("name", "twitter:image", data.seo_og_image);
 
-  const sections = (content?.sections || []).filter((s) => s.is_visible !== false && ANCHORS[s.key]);
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", CANONICAL);
+
+    setJsonLd(data);
+  }, [data]);
+
+  const visibleSections = (data?.sections_order || []).filter(
+    (key) => SECTION_COMPONENTS[key] && !(data?.sections_hidden || []).includes(key)
+  );
+
+  const scrollToId = useCallback((id) => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (id === "top") {
+      root.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const target = root.querySelector(`#${id}`);
+    if (!target) return;
+    const top =
+      target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - HEADER_OFFSET;
+    root.scrollTo({ top, behavior: "smooth" });
+  }, []);
 
   useEffect(() => {
-    if (!content || !rootRef.current) return;
+    if (!data || !rootRef.current) return undefined;
     const root = rootRef.current;
     root.scrollTop = 0;
 
-    const nodes = Array.from(root.querySelectorAll(".ccl-snap, .ccl-stack__intro"));
-
-    if (!("IntersectionObserver" in window)) {
-      nodes.forEach((n) => n.classList.add("is-in"));
-      return;
-    }
-
-    const reveal = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            reveal.unobserve(entry.target);
-          }
-        });
-      },
-      { root, threshold: 0.12 }
-    );
+    const ids = ["top", ...visibleSections];
+    if (!("IntersectionObserver" in window)) return undefined;
 
     const spy = new IntersectionObserver(
       (entries) => {
@@ -121,26 +156,20 @@ export default function Landing() {
           if (entry.isIntersecting) setActive(entry.target.id);
         });
       },
-      { root, rootMargin: "-48% 0px -48% 0px", threshold: 0 }
+      { root, rootMargin: "-45% 0px -50% 0px", threshold: 0 }
     );
 
-    nodes.forEach((node) => {
-      if (node.classList.contains("ccl-snap")) reveal.observe(node);
-    });
-    sections.forEach((section) => {
-      const el = document.getElementById(ANCHORS[section.key]);
+    ids.forEach((key) => {
+      const el = document.getElementById(key);
       if (el) spy.observe(el);
     });
 
-    return () => {
-      reveal.disconnect();
-      spy.disconnect();
-    };
-  }, [content, sections.length]);
+    return () => spy.disconnect();
+  }, [visibleSections.join("|")]);
 
-  if (loading || !content) {
+  if (loading || !data) {
     return (
-      <div className="ccl" style={{ display: "grid", placeItems: "center" }}>
+      <div className="ccl l4" style={{ display: "grid", placeItems: "center" }}>
         <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
           <span style={{ width: 7, height: 7, borderRadius: 999, background: "#ff5833" }} />
           <span
@@ -158,64 +187,25 @@ export default function Landing() {
     );
   }
 
-  const renderSection = (section) => {
-    switch (section.key) {
-      case "hero":
-        return <Hero5 key={section.key} section={section} settings={content.settings} />;
-      case "paises":
-        return <CountriesSection key={section.key} section={section} flags={content.flags} />;
-      case "marcas":
-        return <BrandsSection key={section.key} section={section} />;
-      case "que_hacemos":
-        return <QueHacemos3 key={section.key} section={section} />;
-      case "generos":
-        return <GenresStack key={section.key} section={section} items={content.genres} />;
-      case "comunidad":
-        return (
-          <CommunitySection key={section.key} section={section} creators={content.creators} />
-        );
-      case "proceso":
-        return <ProcessSection key={section.key} section={section} steps={content.process} />;
-      case "comenzar":
-        return <BuilderSection key={section.key} section={section} cards={content.builder} />;
-      case "antes_despues":
-        return <BeforeAfterSection key={section.key} section={section} items={content.demos} />;
-      case "casa":
-        return <WhatIs3 key={section.key} />;
-      case "cifras":
-        return <Stats3 key={section.key} />;
-      case "tendencia":
-        return <Trending3 key={section.key} videos={content.videos || []} />;
-      case "final":
-        return <Final3 key={section.key} section={section} settings={content.settings} />;
-      default:
-        return null;
-    }
-  };
-
   return (
-    <div className="ccl" ref={rootRef}>
-      <Nav3 />
+    <div className="ccl l4" ref={rootRef}>
+      <LandingNav4
+        items={data?.menu_items || []}
+        logo={data?.logo_url || ""}
+        active={active}
+        onNavigate={scrollToId}
+      />
 
       <main>
-        {sections.map((section, index) => (
-          <React.Fragment key={section.id || `${section.key}-${index}`}>
-            {renderSection(section)}
-          </React.Fragment>
-        ))}
-      </main>
+        <LandingHero4 data={data} onNavigate={scrollToId} />
 
-      <div className="ccl-dots">
-        {sections.map((section) => (
-          <button
-            key={section.key}
-            type="button"
-            className={`ccl-dot ${active === ANCHORS[section.key] ? "is-active" : ""}`}
-            aria-label={`Ir a ${DOT_LABELS[section.key] || section.key}`}
-            onClick={() => scrollToSection(ANCHORS[section.key])}
-          />
-        ))}
-      </div>
+        {visibleSections.map((key) => {
+          const Section = SECTION_COMPONENTS[key];
+          return <Section key={key} data={data} onNavigate={scrollToId} />;
+        })}
+
+        <LandingFooter4 data={data} menu={data.menu_items} onNavigate={scrollToId} />
+      </main>
 
       <div className="ccl-grain" aria-hidden="true" />
     </div>
