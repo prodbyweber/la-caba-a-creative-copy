@@ -29,10 +29,11 @@ export const RELEASE_OPTIONS = [
 ];
 
 export const BUDGET_OPTIONS = [
-  "Puedo asumir una inversión desde 2.000 €.",
-  "Me interesa, pero necesitaría valorar un pago fraccionado.",
-  "Mi presupuesto actual está entre los 700 € a 1200€",
-  "Ahora mismo no cuento con presupuesto para invertir.",
+  "Entre 300 € y 600 €.",
+  "Entre 700 € y 1.200 €.",
+  "Entre 1.200 € y 2.000 €.",
+  "Más de 2.000 €.",
+  "Actualmente no cuento con presupuesto para invertir.",
 ];
 
 export const AVAILABILITY_OPTIONS = [
@@ -59,12 +60,12 @@ export const ABOUT_PLACEHOLDER =
 
 /** Descripción de la pantalla de presupuesto en /start. */
 export const BUDGET_DESCRIPTION =
-  "En La Cabaña queremos ayudarte a llevar tu música más lejos. Para conseguirlo, nuestros procesos requieren una inversión. Cuéntanos cuál es tu situación actual para entender cómo podemos ayudarte.";
+  "Desarrollar tu música requiere tiempo, dedicación e inversión. Queremos conocer tu situación para saber cómo podemos ayudarte.";
 
 export const INVESTMENT_TITLE = "Hablemos de la inversión.";
 
 export const INVESTMENT_TEXT =
-  "Los procesos de desarrollo artístico de Cabaña Full Access parten de una inversión de 2.000 €.";
+  "Los procesos de desarrollo artístico de Cabaña Full Access requieren una inversión.";
 export const INVESTMENT_SUBTEXT =
   "Queremos conocer el presupuesto que tienes previsto destinar al desarrollo de tu proyecto para valorar cómo podemos avanzar y si existe una modalidad adecuada para tu situación.";
 export const START_TEXT =

@@ -217,11 +217,11 @@ export default function Start() {
         </Zone>
 
         <Zone tone="mid">
-          <ProjectForm settings={settings} />
+          <TrayectoriaSection stats={stats} />
         </Zone>
 
-        <Zone tone="clean">
-          <TrayectoriaSection stats={stats} />
+        <Zone tone="mid">
+          <ProjectForm settings={settings} />
         </Zone>
 
         <StartFooter />

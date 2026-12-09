@@ -59,19 +59,20 @@ export const AVAILABILITY = [
 ];
 
 export const BUDGETS = [
-  "Puedo asumir una inversión desde 2.000 €.",
-  "Me interesa, pero necesitaría valorar un pago fraccionado.",
-  "Mi presupuesto actual está entre los 700 € a 1200€",
-  "Ahora mismo no cuento con presupuesto para invertir.",
+  "Entre 300 € y 600 €.",
+  "Entre 700 € y 1.200 €.",
+  "Entre 1.200 € y 2.000 €.",
+  "Más de 2.000 €.",
+  "Actualmente no cuento con presupuesto para invertir.",
 ];
 
 export const EXPLORING = "Estoy explorando opciones por ahora.";
-export const NO_BUDGET = "Ahora mismo no cuento con presupuesto para invertir.";
+export const NO_BUDGET = "Actualmente no cuento con presupuesto para invertir.";
 
 export const INVESTMENT_OK = [
-  "Puedo asumir una inversión desde 2.000 €.",
-  "Me interesa, pero necesitaría valorar un pago fraccionado.",
-  "Mi presupuesto actual está entre los 700 € a 1200€",
+  "Entre 700 € y 1.200 €.",
+  "Entre 1.200 € y 2.000 €.",
+  "Más de 2.000 €.",
 ];
 
 export const QUALIFICATION = {
@@ -94,14 +95,9 @@ export const norm = (value) =>
 /** Calificación interna: la disponibilidad manda sobre el presupuesto. */
 export function qualify({ availability, budget }) {
   if (norm(availability) === norm(EXPLORING)) return QUALIFICATION.EXPLORANDO;
-  if (norm(budget) === norm("Me interesa, pero necesitaría valorar un pago fraccionado.")) {
-    return QUALIFICATION.REVISION;
-  }
-  if (norm(budget) === norm("Puedo asumir una inversión desde 2.000 €.")) return QUALIFICATION.APTO;
-  if (norm(budget) === norm("Mi presupuesto actual está entre los 700 € a 1200€")) {
-    return QUALIFICATION.NO_APTO;
-  }
   if (norm(budget) === norm(NO_BUDGET)) return QUALIFICATION.NO_APTO;
+  if (INVESTMENT_OK.some((option) => norm(option) === norm(budget))) return QUALIFICATION.APTO;
+  if (norm(budget) === norm("Entre 300 € y 600 €.")) return QUALIFICATION.NO_APTO;
   return QUALIFICATION.EXPLORANDO;
 }
 

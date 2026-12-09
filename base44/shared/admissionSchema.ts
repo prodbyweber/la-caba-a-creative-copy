@@ -42,10 +42,11 @@ export const AVAILABILITY = [
 ];
 
 export const BUDGETS = [
-  "Puedo asumir una inversión desde 2.000 €.",
-  "Me interesa, pero necesitaría valorar un pago fraccionado.",
-  "Mi presupuesto actual está entre los 700 € a 1200€",
-  "Ahora mismo no cuento con presupuesto para invertir.",
+  "Entre 300 € y 600 €.",
+  "Entre 700 € y 1.200 €.",
+  "Entre 1.200 € y 2.000 €.",
+  "Más de 2.000 €.",
+  "Actualmente no cuento con presupuesto para invertir.",
 ];
 
 export const COMMITMENT = [
@@ -75,10 +76,10 @@ export function commitmentLevel(answer: string) {
 /** Respuesta de disponibilidad sin equivalente en HubSpot: se traduce al enviar. */
 export const NO_DATE = "Todavía no tengo una fecha definida.";
 export const EXPLORING = "Estoy explorando opciones por ahora.";
-export const NO_BUDGET = "Ahora mismo no cuento con presupuesto para invertir.";
-export const FRACTIONED = "Me interesa, pero necesitaría valorar un pago fraccionado.";
-export const INVESTMENT_2K = "Puedo asumir una inversión desde 2.000 €.";
-export const BUDGET_700_1200 = "Mi presupuesto actual está entre los 700 € a 1200€";
+export const NO_BUDGET = "Actualmente no cuento con presupuesto para invertir.";
+export const BUDGET_700_1200 = "Entre 700 € y 1.200 €.";
+export const BUDGET_1200_2000 = "Entre 1.200 € y 2.000 €.";
+export const BUDGET_2K_PLUS = "Más de 2.000 €.";
 
 export const QUALIFICATION = {
   APTO: "APTO PARA AGENDAR",
@@ -101,10 +102,10 @@ export const norm = (value: unknown) =>
 /** Calificación interna: solo depende del presupuesto. */
 export function qualify(budget: string) {
   if (norm(budget) === norm(NO_BUDGET)) return QUALIFICATION.SIN_PRESUPUESTO;
-  if ([INVESTMENT_2K, FRACTIONED, BUDGET_700_1200].some((item) => norm(item) === norm(budget))) {
+  if ([BUDGET_700_1200, BUDGET_1200_2000, BUDGET_2K_PLUS].some((item) => norm(item) === norm(budget))) {
     return QUALIFICATION.APTO;
   }
-  return QUALIFICATION.SIN_PRESUPUESTO;
+  return QUALIFICATION.NO_APTO;
 }
 
 function text_of(value: unknown, max = 4000) {
