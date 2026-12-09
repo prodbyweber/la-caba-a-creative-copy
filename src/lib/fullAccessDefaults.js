@@ -13,7 +13,7 @@ export const FA_DEFAULTS = {
   preview_video_url: "",
   studio_video_url: "",
   artists_autoplay: true,
-  unlock_seconds: 249,
+  unlock_seconds: 216,
   gate_seconds: 65,
   gate_title: "Antes de continuar, queremos conocerte.",
   gate_text:

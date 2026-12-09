@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { loadVimeoPlayer } from "@/lib/vimeoPlayer";
 import { claimPlayback, releasePlayback } from "@/lib/videoBus";
 
-// El CTA se abre en el segundo configurado (4:09 por defecto) y la barra
-// recorre el vídeo completo (4:22).
-const DEFAULT_UNLOCK_SECONDS = 249;
+// El CTA se abre en el segundo configurado (3:36 por defecto) y la barra
+// recorre el vídeo completo.
+const DEFAULT_UNLOCK_SECONDS = 216;
 const JUMP_TOLERANCE = 1.5;
 const PLAYER_ID = "vsl";
 

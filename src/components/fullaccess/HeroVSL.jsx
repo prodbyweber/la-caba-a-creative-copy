@@ -30,9 +30,9 @@ const EMBED = {
   transparent: "0",
 };
 
-// El CTA se abre en el segundo configurado (4:09 por defecto).
-// La barra de carga recorre el vídeo completo (4:22).
-const DEFAULT_UNLOCK_SECONDS = 249;
+// El CTA se abre en el segundo configurado (3:36 por defecto).
+// La barra de carga recorre el vídeo completo.
+const DEFAULT_UNLOCK_SECONDS = 216;
 
 const unlockAt = (settings) => {
   const value = Number(settings?.unlock_seconds);
