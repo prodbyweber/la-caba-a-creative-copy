@@ -43,22 +43,23 @@ export const AVAILABILITY_OPTIONS = [
   "Todavía no tengo una fecha definida.",
 ];
 
-/** Nivel de compromiso: cinco respuestas en primera persona, sin jerga. */
+/** Nivel de compromiso con el proyecto musical. */
 export const COMMITMENT_OPTIONS = [
-  "Es mi prioridad: puedo trabajar en él cada semana.",
-  "Quiero tomármelo en serio y darle un impulso real este año.",
-  "Me lo tomo en serio, pero necesito ordenar ideas y tiempos.",
-  "Me apetece sacar música, aunque ahora no puedo dedicarle mucho tiempo.",
-  "Todavía no lo tengo claro: estoy explorando.",
+  "Solo estoy explorando posibilidades, sin planes concretos.",
+  "Me gustaría hacer música, pero ahora mismo no es una prioridad.",
+  "Quiero avanzar, pero todavía no estoy preparado para comprometerme.",
+  "Estoy dispuesto a invertir tiempo, dinero y esfuerzo para desarrollar mi proyecto.",
+  "Mi proyecto es una prioridad y estoy completamente comprometido con hacerlo crecer.",
 ];
 
-export const COMMITMENT_HINT =
-  "Responde con sinceridad: nos ayuda a saber cómo podemos acompañarte.";
-
 export const ABOUT_HELP =
-  "De qué trata el proyecto, qué quieres conseguir y en qué momento te encuentras. Escríbelo con tus palabras.";
+  "Queremos conocer tu historia, tu situación actual y lo que te gustaría conseguir con tu música. Cuéntanos qué has hecho hasta ahora, qué dificultades has encontrado y qué necesitas para avanzar.";
 export const ABOUT_PLACEHOLDER =
-  "Cuéntame de qué trata tu proyecto, qué te ha llevado hasta aquí y qué te gustaría conseguir…";
+  "Mi proyecto musical consiste en… Actualmente me encuentro… Hasta ahora he conseguido… Mi mayor dificultad es… y me gustaría conseguir…";
+
+/** Descripción de la pantalla de presupuesto en /start. */
+export const BUDGET_DESCRIPTION =
+  "En La Cabaña queremos ayudarte a llevar tu música más lejos. Para conseguirlo, nuestros procesos requieren una inversión. Cuéntanos cuál es tu situación actual para entender cómo podemos ayudarte.";
 
 export const INVESTMENT_TITLE = "Hablemos de la inversión.";
 

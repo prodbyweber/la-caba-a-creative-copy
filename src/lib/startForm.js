@@ -55,6 +55,9 @@ export function ageFromBirthDate(value, today = new Date()) {
   return age >= 0 ? age : null;
 }
 
+/** Una pantalla por índice: nombre · edad · correo · teléfono · ubicación ·
+ *  etapa · géneros · proyecto · presupuesto · compromiso · historia ·
+ *  enlace (opcional) · inicio. */
 export function validateStartStep(step, data) {
   const errors = {};
 
@@ -81,20 +84,20 @@ export function validateStartStep(step, data) {
   if (step === 5 && !data.project_stage) {
     errors.project_stage = "Elige la opción que mejor te represente.";
   }
-  if (step === 6 && !data.commitment) {
-    errors.commitment = "Elige la opción que mejor te represente.";
-  }
-  if (step === 7 && !String(data.about_project || "").trim()) {
-    errors.about_project = "Cuéntanos un poco antes de seguir.";
-  }
-  if (step === 8 && !(data.genres || []).length) {
+  if (step === 6 && !(data.genres || []).length) {
     errors.genres = "Elige al menos un género.";
   }
-  if (step === 9 && !data.release_type) {
+  if (step === 7 && !data.release_type) {
     errors.release_type = "Elige qué te gustaría crear.";
   }
-  if (step === 10 && !data.budget) {
+  if (step === 8 && !data.budget) {
     errors.budget = "Elige la opción que mejor refleje tu situación.";
+  }
+  if (step === 9 && !data.commitment) {
+    errors.commitment = "Elige la opción que mejor te represente.";
+  }
+  if (step === 10 && !String(data.about_project || "").trim()) {
+    errors.about_project = "Cuéntanos un poco antes de seguir.";
   }
   if (step === 11) {
     const link = String(data.music_link || "").trim();

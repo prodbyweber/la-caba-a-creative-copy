@@ -49,12 +49,28 @@ export const BUDGETS = [
 ];
 
 export const COMMITMENT = [
-  "Es mi prioridad: puedo trabajar en él cada semana.",
-  "Quiero tomármelo en serio y darle un impulso real este año.",
-  "Me lo tomo en serio, pero necesito ordenar ideas y tiempos.",
-  "Me apetece sacar música, aunque ahora no puedo dedicarle mucho tiempo.",
-  "Todavía no lo tengo claro: estoy explorando.",
+  "Solo estoy explorando posibilidades, sin planes concretos.",
+  "Me gustaría hacer música, pero ahora mismo no es una prioridad.",
+  "Quiero avanzar, pero todavía no estoy preparado para comprometerme.",
+  "Estoy dispuesto a invertir tiempo, dinero y esfuerzo para desarrollar mi proyecto.",
+  "Mi proyecto es una prioridad y estoy completamente comprometido con hacerlo crecer.",
 ];
+
+/** Clasificación interna del compromiso: informativa, nunca descalifica. */
+export const COMMITMENT_LEVELS = {
+  LOW: "Compromiso bajo",
+  MID: "Compromiso intermedio",
+  HIGH: "Compromiso alto",
+};
+
+export function commitmentLevel(answer: string) {
+  const value = norm(answer);
+  if (!value) return "";
+  if (value === norm(COMMITMENT[2])) return COMMITMENT_LEVELS.MID;
+  if (value === norm(COMMITMENT[0]) || value === norm(COMMITMENT[1])) return COMMITMENT_LEVELS.LOW;
+  if (value === norm(COMMITMENT[3]) || value === norm(COMMITMENT[4])) return COMMITMENT_LEVELS.HIGH;
+  return "";
+}
 
 /** Respuesta de disponibilidad sin equivalente en HubSpot: se traduce al enviar. */
 export const NO_DATE = "Todavía no tengo una fecha definida.";
@@ -165,8 +181,10 @@ export type AdmissionPayload = {
   country: string;
   city: string;
   birth_date: string;
+  age: number | null;
   project_stage: string;
   commitment: string;
+  commitment_level: string;
   about_project: string;
   genres: string[];
   music_link: string;
@@ -179,6 +197,8 @@ export function validateAdmission(body: any): {
   data: AdmissionPayload;
   errors: Record<string, string>;
 } {
+  const birthDate = isoDate(body?.birth_date);
+  const commitment = pick(body?.commitment, COMMITMENT);
   const data: AdmissionPayload = {
     first_name: text_of(body?.first_name, 120),
     last_name: text_of(body?.last_name, 120),
@@ -186,9 +206,11 @@ export function validateAdmission(body: any): {
     phone: text_of(body?.phone, 40),
     country: text_of(body?.country, 120),
     city: text_of(body?.city, 120),
-    birth_date: isoDate(body?.birth_date),
+    birth_date: birthDate,
+    age: ageFromDate(birthDate),
     project_stage: pick(body?.project_stage, PROJECT_STAGES),
-    commitment: pick(body?.commitment, COMMITMENT),
+    commitment,
+    commitment_level: commitmentLevel(commitment),
     about_project: text_of(body?.about_project, 2000),
     genres: list(body?.genres, GENRES),
     music_link: musicUrl(body?.music_link),
@@ -214,6 +236,8 @@ export function validateAdmission(body: any): {
 
 /** Respuestas saneadas de un borrador: solo se acepta lo que existe en el contrato. */
 export function parseAnswers(body: any): AdmissionPayload {
+  const birthDate = isoDate(body?.birth_date);
+  const commitment = pick(body?.commitment, COMMITMENT);
   return {
     first_name: text_of(body?.first_name, 120),
     last_name: text_of(body?.last_name, 120),
@@ -221,9 +245,11 @@ export function parseAnswers(body: any): AdmissionPayload {
     phone: text_of(body?.phone, 40),
     country: text_of(body?.country, 120),
     city: text_of(body?.city, 120),
-    birth_date: isoDate(body?.birth_date),
+    birth_date: birthDate,
+    age: ageFromDate(birthDate),
     project_stage: pick(body?.project_stage, PROJECT_STAGES),
-    commitment: pick(body?.commitment, COMMITMENT),
+    commitment,
+    commitment_level: commitmentLevel(commitment),
     about_project: text_of(body?.about_project, 2000),
     genres: list(body?.genres, GENRES),
     music_link: musicUrl(body?.music_link),
@@ -270,11 +296,11 @@ const START_STEP_FIELDS: Record<number, string[]> = {
   4: ["phone"],
   5: ["country"],
   6: ["project_stage"],
-  7: ["commitment"],
-  8: ["about_project"],
-  9: ["genres"],
-  10: ["release_type"],
-  11: ["budget"],
+  7: ["genres"],
+  8: ["release_type"],
+  9: ["budget"],
+  10: ["commitment"],
+  11: ["about_project"],
   12: [],
   13: ["availability"],
 };

@@ -39,9 +39,17 @@
       "format": "date",
       "description": "Fecha de nacimiento (la edad se calcula con a\u00f1o, mes y d\u00eda)"
     },
+    "age": {
+      "type": "number",
+      "description": "Edad calculada a partir de la fecha de nacimiento"
+    },
     "commitment": {
       "type": "string",
       "description": "Nivel de compromiso declarado con el proyecto"
+    },
+    "commitment_level": {
+      "type": "string",
+      "description": "Clasificaci\u00f3n interna del compromiso: bajo, intermedio o alto. Solo informativa."
     },
     "about_project": {
       "type": "string",

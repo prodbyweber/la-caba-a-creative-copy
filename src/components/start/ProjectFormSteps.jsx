@@ -8,12 +8,10 @@ import {
   ABOUT_HELP,
   ABOUT_PLACEHOLDER,
   AVAILABILITY_OPTIONS,
+  BUDGET_DESCRIPTION,
   BUDGET_OPTIONS,
-  COMMITMENT_HINT,
   COMMITMENT_OPTIONS,
   GENRE_OPTIONS,
-  INVESTMENT_SUBTEXT,
-  INVESTMENT_TEXT,
   MUSIC_HELP,
   MUSIC_OPTIONAL,
   RELEASE_OPTIONS,
@@ -71,8 +69,8 @@ export const STEPS = [
     ),
   },
   {
-    key: "age",
-    question: "¿Cuántos años tienes?",
+    key: "birth",
+    question: "¿Cuál es tu fecha de nacimiento?",
     required: true,
     hint: "Con tu fecha de nacimiento calculamos la edad exacta.",
     body: ({ data, set, errors }) => (
@@ -167,39 +165,6 @@ export const STEPS = [
     ),
   },
   {
-    key: "commitment",
-    question: "¿Cómo de comprometido estás con tu proyecto musical?",
-    hint: COMMITMENT_HINT,
-    required: true,
-    body: ({ data, set, errors }) => (
-      <div className="sf-fields">
-        <ChoiceList
-          options={COMMITMENT_OPTIONS}
-          value={data.commitment}
-          onChange={(value) => set("commitment", value)}
-        />
-        <Error>{errors.commitment}</Error>
-      </div>
-    ),
-  },
-  {
-    key: "about",
-    question: "Cuéntame un poco más.",
-    hint: ABOUT_HELP,
-    required: true,
-    body: ({ data, set, errors }) => (
-      <div className="sf-fields">
-        <LongTextField
-          id="sf-about"
-          value={data.about_project}
-          onChange={(value) => set("about_project", value)}
-          placeholder={ABOUT_PLACEHOLDER}
-        />
-        <Error>{errors.about_project}</Error>
-      </div>
-    ),
-  },
-  {
     key: "genres",
     question: "¿Qué géneros o estilos representan tu sonido?",
     hint: "Puedes elegir varios.",
@@ -234,9 +199,8 @@ export const STEPS = [
   },
   {
     key: "budget",
-    question: "¿Qué presupuesto tienes previsto para el desarrollo de tu proyecto?",
-    note: INVESTMENT_TEXT,
-    hint: INVESTMENT_SUBTEXT,
+    question: "¿Qué presupuesto tienes previsto para desarrollar tu proyecto musical?",
+    hint: BUDGET_DESCRIPTION,
     required: true,
     body: ({ data, set, errors }) => (
       <div className="sf-fields">
@@ -246,6 +210,38 @@ export const STEPS = [
           onChange={(value) => set("budget", value)}
         />
         <Error>{errors.budget}</Error>
+      </div>
+    ),
+  },
+  {
+    key: "commitment",
+    question: "¿Qué tan comprometido estás con tu proyecto musical?",
+    required: true,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <ChoiceList
+          options={COMMITMENT_OPTIONS}
+          value={data.commitment}
+          onChange={(value) => set("commitment", value)}
+        />
+        <Error>{errors.commitment}</Error>
+      </div>
+    ),
+  },
+  {
+    key: "about",
+    question: "Cuéntanos un poco más sobre tu proyecto musical.",
+    hint: ABOUT_HELP,
+    required: true,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <LongTextField
+          id="sf-about"
+          value={data.about_project}
+          onChange={(value) => set("about_project", value)}
+          placeholder={ABOUT_PLACEHOLDER}
+        />
+        <Error>{errors.about_project}</Error>
       </div>
     ),
   },
