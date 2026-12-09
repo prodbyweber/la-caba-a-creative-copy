@@ -1,0 +1,78 @@
+/* Testimonio en grande: vídeo centrado sobre el fondo oscuro de la marca. */
+.fa-tmodal {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 40px);
+  background: rgba(4, 4, 5, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: fa-tmodal-in 0.18s ease-out;
+}
+
+@keyframes fa-tmodal-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fa-tmodal__frame {
+  position: relative;
+  height: min(86svh, 940px);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+}
+
+.fa-tmodal__frame iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.fa-tmodal__close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(16, 16, 18, 0.72);
+  color: #f1efe8;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.fa-tmodal__close:hover {
+  background: #ff5833;
+  color: #0a0a0b;
+  transform: scale(1.04);
+}
+
+@media (max-width: 640px) {
+  .fa-tmodal {
+    padding: 12px;
+  }
+
+  .fa-tmodal__frame {
+    height: min(82svh, 760px);
+    border-radius: 14px;
+  }
+}
