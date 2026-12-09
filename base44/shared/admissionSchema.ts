@@ -48,6 +48,14 @@ export const BUDGETS = [
   "Ahora mismo no cuento con presupuesto para invertir.",
 ];
 
+export const COMMITMENT = [
+  "Es mi prioridad: puedo trabajar en él cada semana.",
+  "Quiero tomármelo en serio y darle un impulso real este año.",
+  "Me lo tomo en serio, pero necesito ordenar ideas y tiempos.",
+  "Me apetece sacar música, aunque ahora no puedo dedicarle mucho tiempo.",
+  "Todavía no lo tengo claro: estoy explorando.",
+];
+
 /** Respuesta de disponibilidad sin equivalente en HubSpot: se traduce al enviar. */
 export const NO_DATE = "Todavía no tengo una fecha definida.";
 export const EXPLORING = "Estoy explorando opciones por ahora.";
@@ -119,13 +127,47 @@ const pick = (value: unknown, allowed: string[]) => {
   return allowed.includes(clean) ? clean : "";
 };
 
+/** Fecha ISO real (YYYY-MM-DD) o "" si el valor no lo es. */
+function isoDate(value: unknown) {
+  const text = text_of(value, 20);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return "";
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() + 1 !== month ||
+    date.getUTCDate() !== day
+  ) {
+    return "";
+  }
+  return text;
+}
+
+/** Edad exacta a partir de la fecha de nacimiento: año, mes y día. */
+export function ageFromDate(iso: string): number | null {
+  if (!iso) return null;
+  const [year, month, day] = iso.split("-").map(Number);
+  const now = new Date();
+  let age = now.getUTCFullYear() - year;
+  const currentMonth = now.getUTCMonth() + 1;
+  if (currentMonth < month || (currentMonth === month && now.getUTCDate() < day)) age -= 1;
+  return age >= 0 && age < 130 ? age : null;
+}
+
 export type AdmissionPayload = {
   first_name: string;
   last_name: string;
   email: string;
   phone: string;
   country: string;
+  city: string;
+  birth_date: string;
   project_stage: string;
+  commitment: string;
+  about_project: string;
   genres: string[];
   music_link: string;
   release_type: string;
@@ -143,7 +185,11 @@ export function validateAdmission(body: any): {
     email: text_of(body?.email, 200).toLowerCase(),
     phone: text_of(body?.phone, 40),
     country: text_of(body?.country, 120),
+    city: text_of(body?.city, 120),
+    birth_date: isoDate(body?.birth_date),
     project_stage: pick(body?.project_stage, PROJECT_STAGES),
+    commitment: pick(body?.commitment, COMMITMENT),
+    about_project: text_of(body?.about_project, 2000),
     genres: list(body?.genres, GENRES),
     music_link: musicUrl(body?.music_link),
     release_type: pick(body?.release_type, RELEASE_TYPES),
@@ -174,7 +220,11 @@ export function parseAnswers(body: any): AdmissionPayload {
     email: text_of(body?.email, 200).toLowerCase(),
     phone: text_of(body?.phone, 40),
     country: text_of(body?.country, 120),
+    city: text_of(body?.city, 120),
+    birth_date: isoDate(body?.birth_date),
     project_stage: pick(body?.project_stage, PROJECT_STAGES),
+    commitment: pick(body?.commitment, COMMITMENT),
+    about_project: text_of(body?.about_project, 2000),
     genres: list(body?.genres, GENRES),
     music_link: musicUrl(body?.music_link),
     release_type: pick(body?.release_type, RELEASE_TYPES),
@@ -195,6 +245,9 @@ const STEP_MESSAGES: Record<string, string> = {
   release_type: "Elige qué te gustaría crear.",
   budget: "Elige la opción que mejor refleje tu situación.",
   availability: "Elige cuándo te gustaría comenzar.",
+  birth_date: "Indica una fecha de nacimiento válida.",
+  commitment: "Elige la opción que mejor te represente.",
+  about_project: "Cuéntanos un poco antes de seguir.",
 };
 
 /** Ocho pantallas. El enlace de música (5) es opcional. */
@@ -209,11 +262,29 @@ const STEP_FIELDS: Record<number, string[]> = {
   8: ["availability"],
 };
 
-/** Validación de la pantalla que se está guardando. */
-export function validateStep(step: number, data: any) {
-  const errors: Record<string, string> = {};
+/** Trece pantallas de /start: las mismas respuestas, repartidas de otra forma. */
+const START_STEP_FIELDS: Record<number, string[]> = {
+  1: ["first_name", "last_name"],
+  2: ["birth_date"],
+  3: ["email"],
+  4: ["phone"],
+  5: ["country"],
+  6: ["project_stage"],
+  7: ["commitment"],
+  8: ["about_project"],
+  9: ["genres"],
+  10: ["release_type"],
+  11: ["budget"],
+  12: [],
+  13: ["availability"],
+};
 
-  (STEP_FIELDS[step] || []).forEach((key) => {
+/** Validación de la pantalla que se está guardando. */
+export function validateStep(step: number, data: any, flow?: string) {
+  const errors: Record<string, string> = {};
+  const fields = flow === "start" ? START_STEP_FIELDS[step] : STEP_FIELDS[step];
+
+  (fields || []).forEach((key) => {
     const value = data?.[key];
     const empty = Array.isArray(value) ? !value.length : !String(value ?? "").trim();
     if (empty) errors[key] = STEP_MESSAGES[key] || "Campo obligatorio.";
@@ -223,6 +294,9 @@ export function validateStep(step: number, data: any) {
   if (data?.phone && !/^\+\d{6,15}$/.test(data.phone)) errors.phone = "Revisa el número de teléfono.";
   if (String(data?.music_link ?? "").trim() && !musicUrl(data.music_link)) {
     errors.music_link = STEP_MESSAGES.music_link;
+  }
+  if (String(data?.birth_date ?? "").trim() && ageFromDate(data.birth_date) === null) {
+    errors.birth_date = STEP_MESSAGES.birth_date;
   }
 
   return errors;

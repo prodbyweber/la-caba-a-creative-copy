@@ -20,7 +20,7 @@
     },
     "email": {
       "type": "string",
-      "description": "Correo electr\u00f3nico (identificador en HubSpot)"
+      "description": "Correo electr\u00f3nico (identificador en HubSpot). Se guarda como borrador hasta el paso de contacto."
     },
     "phone": {
       "type": "string",
@@ -32,7 +32,20 @@
     },
     "city": {
       "type": "string",
-      "description": "Ciudad (solo registros hist\u00f3ricos)"
+      "description": "Ciudad de residencia"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de nacimiento (la edad se calcula con a\u00f1o, mes y d\u00eda)"
+    },
+    "commitment": {
+      "type": "string",
+      "description": "Nivel de compromiso declarado con el proyecto"
+    },
+    "about_project": {
+      "type": "string",
+      "description": "Qu\u00e9 trata el proyecto, objetivos y situaci\u00f3n actual"
     },
     "modality": {
       "type": "string",
@@ -234,9 +247,7 @@
       "description": "Historial de actividad de la solicitud"
     }
   },
-  "required": [
-    "email"
-  ],
+  "required": [],
   "rls": {
     "create": {},
     "read": {

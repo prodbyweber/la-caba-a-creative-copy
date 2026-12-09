@@ -13,6 +13,8 @@
  * - La nota se crea una sola vez por solicitud (flag `note_created`).
  */
 
+import { ageFromDate } from "./admissionSchema.ts";
+
 const HUBSPOT = "https://api.hubapi.com";
 const GROUP_LABEL = "Cabaña Creative Admisión";
 const MAX_ATTEMPTS = 3;
@@ -34,6 +36,8 @@ const CUSTOM: Mapping[] = [
   { field: "email", property: "correo", label: "Correo" },
   { field: "phone", property: "telefono", label: "Teléfono" },
   { field: "country", property: "pais", label: "País" },
+  { field: "city", property: "ciudad", label: "Ciudad" },
+  { field: "birth_date", property: "date_of_birth", label: "Fecha de nacimiento" },
   { field: "project_stage", property: "etapa_del_proyecto", label: "Etapa del proyecto" },
   { field: "genres", property: "generos_musicales", label: "Géneros musicales" },
   {
@@ -42,6 +46,7 @@ const CUSTOM: Mapping[] = [
     label: "Enlace a tu música",
   },
   { field: "release_type", property: "tipo_de_lanzamiento", label: "Tipo de lanzamiento" },
+  { field: "about_project", property: "objetivos_del_proyecto", label: "Objetivos del proyecto" },
   { field: "budget", property: "presupuesto", label: "Presupuesto" },
   {
     field: "availability",
@@ -138,6 +143,17 @@ async function loadSchema(token: string) {
   );
 
   return { groupName: group?.name || "", groupLabel: group?.label || "", properties };
+}
+
+const SCHEMA_TTL = 5 * 60 * 1000;
+let schemaCache: { at: number; value: any } | null = null;
+
+/** El esquema de propiedades cambia poco: se reutiliza unos minutos. */
+async function loadSchemaCached(token: string) {
+  if (schemaCache && Date.now() - schemaCache.at < SCHEMA_TTL) return schemaCache.value;
+  const value = await loadSchema(token);
+  schemaCache = { at: Date.now(), value };
+  return value;
 }
 
 /** Valor interno de una opción a partir del texto visible del formulario. */
@@ -388,6 +404,7 @@ async function createNote(token: string, contactId: string, body: string) {
 }
 
 function noteBody(submission: any) {
+  const age = ageFromDate(String(submission.birth_date || ""));
   const lines = [
     "Solicitud de admisión · Cabaña Full Access",
     `Fecha: ${submission.submitted_at || new Date().toISOString()}`,
@@ -396,8 +413,12 @@ function noteBody(submission: any) {
     `Correo: ${submission.email || "—"}`,
     `Teléfono: ${submission.phone || "—"}`,
     `País: ${submission.country || "—"}`,
+    `Ciudad: ${submission.city || "—"}`,
+    `Fecha de nacimiento: ${submission.birth_date || "—"}${age !== null ? ` (${age} años)` : ""}`,
     `Etapa: ${submission.project_stage || "—"}`,
+    `Compromiso: ${submission.commitment || "—"}`,
     `Géneros: ${(submission.genres || []).join(", ") || "—"}`,
+    `Objetivos y situación del proyecto: ${submission.about_project || "—"}`,
     `Enlace de música: ${submission.music_link || "—"}`,
     `Tipo de proyecto: ${submission.release_type || "—"}`,
     `Presupuesto: ${submission.budget || "—"}`,
@@ -414,22 +435,24 @@ function noteBody(submission: any) {
 export async function syncAdmissionToHubspot(
   base44: any,
   submission: any,
-  options: { note?: boolean } = {}
+  options: { note?: boolean; verify?: boolean } = {}
 ) {
   const { accessToken } = await base44.asServiceRole.connectors.getConnection("hubspot");
   if (!accessToken) throw new Error("HubSpot no está conectado.");
 
-  const schema = await loadSchema(accessToken);
+  const schema = await loadSchemaCached(accessToken);
   const { email, entries, results, warnings, notes } = buildEntries(submission, schema);
 
   const contactId = await ensureContact(accessToken, email);
   await patchProperties(accessToken, contactId, entries);
 
-  try {
-    const mismatched = await verify(accessToken, contactId, entries);
-    if (mismatched.length) notes.push(`Lectura distinta en HubSpot: ${mismatched.join(", ")}`);
-  } catch {
-    notes.push("No se pudo releer el contacto en HubSpot");
+  if (options.verify !== false) {
+    try {
+      const mismatched = await verify(accessToken, contactId, entries);
+      if (mismatched.length) notes.push(`Lectura distinta en HubSpot: ${mismatched.join(", ")}`);
+    } catch {
+      notes.push("No se pudo releer el contacto en HubSpot");
+    }
   }
 
   let noteCreated = Boolean(submission?.note_created);

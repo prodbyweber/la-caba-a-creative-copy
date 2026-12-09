@@ -2,9 +2,15 @@ import React from "react";
 import ChoiceList from "@/components/admision/ChoiceList";
 import CountryField from "@/components/admision/CountryField";
 import PhoneField from "@/components/admision/PhoneField";
+import BirthDateField from "@/components/start/BirthDateField";
+import LongTextField from "@/components/start/LongTextField";
 import {
+  ABOUT_HELP,
+  ABOUT_PLACEHOLDER,
   AVAILABILITY_OPTIONS,
   BUDGET_OPTIONS,
+  COMMITMENT_HINT,
+  COMMITMENT_OPTIONS,
   GENRE_OPTIONS,
   INVESTMENT_SUBTEXT,
   INVESTMENT_TEXT,
@@ -65,6 +71,22 @@ export const STEPS = [
     ),
   },
   {
+    key: "age",
+    question: "¿Cuántos años tienes?",
+    required: true,
+    hint: "Con tu fecha de nacimiento calculamos la edad exacta.",
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <BirthDateField
+          id="sf-birth"
+          value={data.birth_date}
+          onChange={(value) => set("birth_date", value)}
+        />
+        <Error>{errors.birth_date}</Error>
+      </div>
+    ),
+  },
+  {
     key: "email",
     question: "¿Cuál es tu correo electrónico?",
     required: true,
@@ -116,6 +138,16 @@ export const STEPS = [
           error={errors.country}
         />
         <Error>{errors.country}</Error>
+        <TextField
+          id="sf-city"
+          label="Ciudad"
+          value={data.city}
+          onChange={(value) => set("city", value)}
+          placeholder="Tu ciudad"
+          autoComplete="address-level2"
+          autoCapitalize="words"
+        />
+        <Error>{errors.city}</Error>
       </div>
     ),
   },
@@ -135,6 +167,39 @@ export const STEPS = [
     ),
   },
   {
+    key: "commitment",
+    question: "¿Cómo de comprometido estás con tu proyecto musical?",
+    hint: COMMITMENT_HINT,
+    required: true,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <ChoiceList
+          options={COMMITMENT_OPTIONS}
+          value={data.commitment}
+          onChange={(value) => set("commitment", value)}
+        />
+        <Error>{errors.commitment}</Error>
+      </div>
+    ),
+  },
+  {
+    key: "about",
+    question: "Cuéntame un poco más.",
+    hint: ABOUT_HELP,
+    required: true,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <LongTextField
+          id="sf-about"
+          value={data.about_project}
+          onChange={(value) => set("about_project", value)}
+          placeholder={ABOUT_PLACEHOLDER}
+        />
+        <Error>{errors.about_project}</Error>
+      </div>
+    ),
+  },
+  {
     key: "genres",
     question: "¿Qué géneros o estilos representan tu sonido?",
     hint: "Puedes elegir varios.",
@@ -149,28 +214,6 @@ export const STEPS = [
           grid
         />
         <Error>{errors.genres}</Error>
-      </div>
-    ),
-  },
-  {
-    key: "music",
-    question: "Comparte un enlace para escuchar tu música.",
-    hint: MUSIC_HELP,
-    badge: MUSIC_OPTIONAL,
-    body: ({ data, set, errors }) => (
-      <div className="sf-fields">
-        <TextField
-          id="sf-music"
-          value={data.music_link}
-          onChange={(value) => set("music_link", value)}
-          placeholder="https://open.spotify.com/..."
-          type="url"
-          inputMode="url"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-        />
-        <Error>{errors.music_link}</Error>
       </div>
     ),
   },
@@ -203,6 +246,28 @@ export const STEPS = [
           onChange={(value) => set("budget", value)}
         />
         <Error>{errors.budget}</Error>
+      </div>
+    ),
+  },
+  {
+    key: "music",
+    question: "Comparte un enlace para escuchar tu música.",
+    hint: MUSIC_HELP,
+    badge: MUSIC_OPTIONAL,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <TextField
+          id="sf-music"
+          value={data.music_link}
+          onChange={(value) => set("music_link", value)}
+          placeholder="https://open.spotify.com/..."
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        <Error>{errors.music_link}</Error>
       </div>
     ),
   },

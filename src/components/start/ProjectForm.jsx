@@ -79,6 +79,7 @@ export default function ProjectForm({ settings }) {
 
   const persist = async (backendStep) => {
     const response = await base44.functions.invoke("saveAdmissionStep", {
+      flow: "start",
       step: backendStep,
       submission_id: submissionRef.current?.submission_id || "",
       values: data,
@@ -98,6 +99,7 @@ export default function ProjectForm({ settings }) {
 
   const finish = async () => {
     const response = await base44.functions.invoke("completeAdmission", {
+      flow: "start",
       submission_id: submissionRef.current?.submission_id || "",
       values: data,
       ...tracking(),

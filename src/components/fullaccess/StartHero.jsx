@@ -84,9 +84,6 @@ export default function StartHero({
   const [localPlaying, setLocalPlaying] = useState(false);
   const [localStarted, setLocalStarted] = useState(false);
   const [localLoading, setLocalLoading] = useState(false);
-  // El texto cambia de sitio con un fundido de 300 ms.
-  const [copyBelow, setCopyBelow] = useState(false);
-  const [copyFade, setCopyFade] = useState(false);
 
   // Al terminar, el hero vuelve a la portada: el vídeo se para, vuelve al
   // principio y el avance en bucle reaparece en lugar de dejar el último
@@ -171,23 +168,9 @@ export default function StartHero({
   const loading = hasVimeo ? vimeo.loading : localLoading;
   const progress = hasVimeo ? vimeo.progress : localProgress;
 
-  // Con el vídeo en marcha (o en pausa a medias) el texto baja bajo la barra
-  // de avance; al terminar vuelve a la portada.
-  const detached = started && progress < 1;
-
-  useEffect(() => {
-    if (copyBelow === detached) return undefined;
-    setCopyFade(true);
-    const move = window.setTimeout(() => setCopyBelow(detached), 150);
-    return () => window.clearTimeout(move);
-  }, [detached, copyBelow]);
-
-  // El fundido siempre termina en opacidad 1: el texto nunca queda invisible.
-  useEffect(() => {
-    if (!copyFade) return undefined;
-    const show = window.setTimeout(() => setCopyFade(false), 300);
-    return () => window.clearTimeout(show);
-  }, [copyFade]);
+  // Mientras el VSL se reproduce el texto se oculta, pero el marco, el formato
+  // y el tamaño del hero se mantienen intactos en todo momento.
+  const hideCopy = started && progress < 1;
 
   // El embed solo se muestra cuando el reproductor ya está listo: nunca dos vídeos a la vez.
   const embedOn = hasVimeo && stage === "vimeo" && vimeo.ready && !vimeoBlocked;
@@ -295,9 +278,9 @@ export default function StartHero({
     }
   };
 
-  // El texto se pinta una sola vez, en la posición que toque.
-  const copyBlock = (extraClass) => (
-    <div className={`fa-vsl__copy${extraClass}${copyFade ? " is-fade" : ""}`}>
+  // El texto se pinta siempre en el mismo lugar: solo se desvanece al reproducir.
+  const copyBlock = () => (
+    <div className={`fa-vsl__copy${hideCopy ? " is-fade" : ""}`}>
       <h1 className="fa-display fa-vsl__title" id="vsl-title">
         {title}
       </h1>
@@ -307,9 +290,7 @@ export default function StartHero({
 
   return (
     <section className="fa-hero3" aria-labelledby="vsl-title">
-      <div
-        className={`fa-vsl${embedOn ? " is-vimeo" : ""}${playing ? " is-playing" : ""}`}
-      >
+      <div className={`fa-vsl${playing ? " is-playing" : ""}`}>
         <div className="fa-vsl__media" ref={mediaRef}>
           {/* Primer avance: el vídeo subido, en bucle, mudo y a sangre. */}
           {videoUrl ? (
@@ -446,7 +427,7 @@ export default function StartHero({
           </button>
         ) : null}
 
-        {copyBelow ? null : copyBlock("")}
+        {copyBlock()}
 
         <div className={`fa-vsl__bar${started ? " is-on" : ""}`} aria-hidden="true">
           {/* Avance suavizado: arranca con impulso y nunca marca el final antes de tiempo. */}
@@ -456,8 +437,6 @@ export default function StartHero({
           />
         </div>
       </div>
-
-      {copyBelow ? copyBlock(` is-below${embedOn ? " is-vimeo" : ""}`) : null}
 
       <p className="fa-vsl__hint is-in">{note}</p>
 

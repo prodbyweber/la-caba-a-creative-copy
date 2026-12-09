@@ -9,6 +9,7 @@ import { syncAdmissionToHubspot } from "../../shared/admissionHubspot.ts";
  */
 
 const STEPS = 8;
+const START_STEPS = 13;
 
 const stamp = (text: string) => `${new Date().toISOString()} · ${text}`;
 const clean = (value: unknown, max = 300) => String(value ?? "").trim().slice(0, max);
@@ -37,9 +38,13 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: "No hemos podido procesar la solicitud." }, { status: 400 });
     }
 
+    const flow = String(body?.flow || "") === "start" ? "start" : "admission";
     const answers = parseAnswers(body?.values || {});
     const errors: Record<string, string> = {};
-    for (let step = 1; step <= STEPS; step += 1) Object.assign(errors, validateStep(step, answers));
+    const total = flow === "start" ? START_STEPS : STEPS;
+    for (let step = 1; step <= total; step += 1) {
+      Object.assign(errors, validateStep(step, answers, flow));
+    }
     if (Object.keys(errors).length) {
       return Response.json({ error: "Revisa tus datos.", errors }, { status: 400 });
     }

@@ -308,6 +308,8 @@
   position: relative;
   margin-top: clamp(8px, 2vw, 16px);
   padding: clamp(4px, 1.4vw, 10px) 0;
+  /* Reserva la altura del carrusel: nunca se colapsa mientras carga. */
+  min-height: calc(var(--marquee-size, 72px) + 12px);
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
@@ -316,6 +318,9 @@
   display: flex;
   width: max-content;
   animation: fa-slide var(--marquee-duration, 40s) linear infinite;
+  /* Capa propia: en móvil evita que el bucle parpadee o se quede en blanco. */
+  will-change: transform;
+  backface-visibility: hidden;
 }
 .fa-marquee__set {
   display: flex;
@@ -711,6 +716,27 @@
 .sf-input:focus {
   outline: none;
   border-bottom-color: var(--fa-orange);
+}
+/* Selector de fecha nativo (calendario del sistema) sobre la tarjeta oscura. */
+.sf-input--date {
+  color-scheme: dark;
+  min-height: 52px;
+}
+.sf-textarea {
+  min-height: 138px;
+  padding: 14px 2px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.sf-age {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(241, 239, 232, 0.6);
+}
+.sf-age strong {
+  color: var(--fa-orange);
+  font-weight: 700;
 }
 .sf-error {
   margin: 0;

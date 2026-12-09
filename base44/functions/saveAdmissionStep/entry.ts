@@ -1,9 +1,11 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.54";
 import { parseAnswers, validateStep } from "../../shared/admissionSchema.ts";
+import { syncAdmissionToHubspot } from "../../shared/admissionHubspot.ts";
 
 /**
- * Guarda el borrador de cada pantalla. No sincroniza con HubSpot:
- * el envío completo se hace una sola vez en `completeAdmission`.
+ * Guarda el borrador de cada pantalla y actualiza la ficha del contacto en
+ * HubSpot con lo que ya se ha respondido. El envío final (y la nota completa)
+ * se hace en `completeAdmission`.
  */
 
 const MAX_PER_HOUR = 6;
@@ -21,13 +23,17 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: "No hemos podido procesar la solicitud." }, { status: 400 });
     }
 
+    // /start reparte las mismas respuestas en trece pantallas; /admision en ocho.
+    const flow = String(body?.flow || "") === "start" ? "start" : "admission";
+    const maxStep = flow === "start" ? 13 : 8;
+
     const step = Number(body?.step);
-    if (!(step >= 1 && step <= 8)) {
+    if (!(step >= 1 && step <= maxStep)) {
       return Response.json({ error: "Paso no válido." }, { status: 400 });
     }
 
     const answers = parseAnswers(body?.values || {});
-    const errors = validateStep(step, answers);
+    const errors = validateStep(step, answers, flow);
     if (Object.keys(errors).length) {
       return Response.json({ error: "Revisa los datos del formulario.", errors }, { status: 400 });
     }
@@ -95,6 +101,28 @@ export default async function (req: Request): Promise<Response> {
         payload_json: JSON.stringify(answers).slice(0, 60000),
         activity: [...activity, stamp("Solicitud iniciada")],
       });
+    }
+
+    // La ficha del CRM se crea en cuanto hay correo y se actualiza en cada paso.
+    // Si HubSpot falla, el borrador ya está guardado y el formulario continúa.
+    if (flow === "start" && answers.email) {
+      try {
+        const sync = await syncAdmissionToHubspot(base44, submission, {
+          note: false,
+          verify: false,
+        });
+        submission = await base44.asServiceRole.entities.AdmissionSubmission.update(
+          submission.id,
+          {
+            hubspot_contact_id: sync.contactId,
+            hubspot_sync_status: sync.status,
+            hubspot_last_sync: new Date().toISOString(),
+            hubspot_attempts: Number(submission.hubspot_attempts || 0) + 1,
+          }
+        );
+      } catch {
+        /* el contacto se vuelve a intentar en el siguiente paso */
+      }
     }
 
     return Response.json({

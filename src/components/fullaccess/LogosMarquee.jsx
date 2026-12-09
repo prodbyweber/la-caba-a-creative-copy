@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 const KNOWN = [
   { match: /jbl/i, name: "JBL" },
@@ -23,7 +23,45 @@ export default function LogosMarquee({
   direction = "left",
   logoSize = 72,
 }) {
-  const list = Array.from(new Set((logos || []).filter(Boolean)));
+  const list = useMemo(() => Array.from(new Set((logos || []).filter(Boolean))), [logos]);
+  const key = list.join("|");
+  // El carrusel solo arranca cuando todas las marcas están decodificadas: si
+  // unas copias miden distinto mientras cargan, el bucle deja huecos en blanco.
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!list.length) {
+      setReady(false);
+      return undefined;
+    }
+    let alive = true;
+    let pending = list.length;
+    setReady(false);
+
+    const settle = () => {
+      pending -= 1;
+      if (pending <= 0 && alive) setReady(true);
+    };
+
+    list.forEach((url) => {
+      const image = new Image();
+      let done = false;
+      const once = () => {
+        if (done) return;
+        done = true;
+        settle();
+      };
+      image.onload = once;
+      image.onerror = once;
+      image.src = url;
+      if (image.complete) once();
+    });
+
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+
   if (!list.length) return null;
 
   const right = direction === "right";
@@ -43,6 +81,7 @@ export default function LogosMarquee({
         alt={copy ? "" : logoAlt(url, index)}
         aria-hidden={copy ? "true" : undefined}
         loading="eager"
+        decoding="sync"
         draggable={false}
       />
     ));
@@ -55,19 +94,21 @@ export default function LogosMarquee({
         </h2>
       </div>
 
-      <div className="fa-marquee" style={style}>
-        <div className="fa-marquee__track">
-          {/* Cuatro copias del set: el bucle nunca deja huecos ni se ve vacío. */}
-          {[0, 1, 2, 3].map((copy) => (
-            <div
-              key={copy}
-              className="fa-marquee__set"
-              aria-hidden={copy > 0 ? "true" : undefined}
-            >
-              {row(copy > 0)}
-            </div>
-          ))}
-        </div>
+      <div className="fa-marquee" style={style} aria-busy={!ready}>
+        {ready ? (
+          <div className="fa-marquee__track">
+            {/* Cuatro copias del set: el bucle nunca deja huecos ni se ve vacío. */}
+            {[0, 1, 2, 3].map((copy) => (
+              <div
+                key={copy}
+                className="fa-marquee__set"
+                aria-hidden={copy > 0 ? "true" : undefined}
+              >
+                {row(copy > 0)}
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
     </section>
   );

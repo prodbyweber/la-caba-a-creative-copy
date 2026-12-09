@@ -43,7 +43,25 @@ export const AVAILABILITY_OPTIONS = [
   "Todavía no tengo una fecha definida.",
 ];
 
+/** Nivel de compromiso: cinco respuestas en primera persona, sin jerga. */
+export const COMMITMENT_OPTIONS = [
+  "Es mi prioridad: puedo trabajar en él cada semana.",
+  "Quiero tomármelo en serio y darle un impulso real este año.",
+  "Me lo tomo en serio, pero necesito ordenar ideas y tiempos.",
+  "Me apetece sacar música, aunque ahora no puedo dedicarle mucho tiempo.",
+  "Todavía no lo tengo claro: estoy explorando.",
+];
+
+export const COMMITMENT_HINT =
+  "Responde con sinceridad: nos ayuda a saber cómo podemos acompañarte.";
+
+export const ABOUT_HELP =
+  "De qué trata el proyecto, qué quieres conseguir y en qué momento te encuentras. Escríbelo con tus palabras.";
+export const ABOUT_PLACEHOLDER =
+  "Cuéntame de qué trata tu proyecto, qué te ha llevado hasta aquí y qué te gustaría conseguir…";
+
 export const INVESTMENT_TITLE = "Hablemos de la inversión.";
+
 export const INVESTMENT_TEXT =
   "Los procesos de desarrollo artístico de Cabaña Full Access parten de una inversión de 2.000 €.";
 export const INVESTMENT_SUBTEXT =
@@ -63,11 +81,15 @@ export function createEmptyAdmission(phoneCountry = "ES") {
   return {
     first_name: "",
     last_name: "",
+    birth_date: "",
     email: "",
     phone: "",
     phone_country: phoneCountry,
     country: "",
+    city: "",
     project_stage: "",
+    commitment: "",
+    about_project: "",
     genres: [],
     music_link: "",
     release_type: "",
