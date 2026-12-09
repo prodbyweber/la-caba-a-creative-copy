@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 
 const KNOWN = [
   { match: /jbl/i, name: "JBL" },
@@ -12,6 +12,17 @@ const logoAlt = (url, index) => {
   return known ? `Logo de ${known.name}` : `Logo de una marca colaboradora (${index + 1})`;
 };
 
+/** Admite textos o fichas con url: siempre devuelve una lista de enlaces limpios. */
+const cleanList = (logos) =>
+  Array.from(
+    new Set(
+      (Array.isArray(logos) ? logos : [])
+        .map((item) => (typeof item === "string" ? item : item?.url || ""))
+        .map((url) => String(url || "").trim())
+        .filter(Boolean)
+    )
+  );
+
 /**
  * Colaboraciones: carrusel continuo. No se detiene nunca con el ratón:
  * solo cambia de velocidad o de sentido desde el panel.
@@ -23,8 +34,13 @@ export default function LogosMarquee({
   direction = "left",
   logoSize = 72,
 }) {
-  const list = Array.from(new Set((logos || []).filter(Boolean)));
-  if (!list.length) return null;
+  const list = cleanList(logos);
+  // Si la lista llega vacía en algún refresco, se mantiene la última buena:
+  // la franja nunca se queda en blanco.
+  const cache = useRef(list);
+  if (list.length) cache.current = list;
+  const items = list.length ? list : cache.current;
+  if (!items.length) return null;
 
   const right = direction === "right";
   const style = {
@@ -35,7 +51,7 @@ export default function LogosMarquee({
   };
 
   const row = (copy = false) =>
-    list.map((url, index) => (
+    items.map((url, index) => (
       <img
         key={`${copy ? "c" : "o"}-${url}-${index}`}
         className="fa-marquee__logo"

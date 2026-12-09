@@ -48,6 +48,35 @@ export const BUDGETS = [
   "Ahora mismo no cuento con presupuesto para invertir.",
 ];
 
+/** Presupuesto del formulario de /start (tramos de inversión). */
+export const START_BUDGETS = [
+  "Entre 300 € y 600 €.",
+  "Entre 700 € y 1.200 €.",
+  "Entre 1.200 € y 2.000 €.",
+  "Más de 2.000 €.",
+  "Actualmente no cuento con presupuesto para invertir.",
+];
+
+export const START_NO_BUDGET = "Actualmente no cuento con presupuesto para invertir.";
+
+export const ALL_BUDGETS = [...BUDGETS, ...START_BUDGETS];
+
+export const COMMITMENTS = [
+  "Estoy explorando posibilidades.",
+  "Quiero avanzar, pero todavía estoy organizándome.",
+  "Estoy dispuesto a dedicar tiempo y recursos.",
+  "Mi proyecto es una prioridad.",
+  "Estoy completamente comprometido con llevar mi música al siguiente nivel.",
+];
+
+export const DECISIONS = [
+  "Sí, yo tomo las decisiones.",
+  "La decisión la comparto con mi socio o equipo.",
+  "Necesito consultarlo con mi pareja, familia u otra persona.",
+];
+
+export const MIN_AGE = 18;
+
 /** Respuesta de disponibilidad sin equivalente en HubSpot: se traduce al enviar. */
 export const NO_DATE = "Todavía no tengo una fecha definida.";
 export const EXPLORING = "Estoy explorando opciones por ahora.";
@@ -74,12 +103,36 @@ export const norm = (value: unknown) =>
     .trim()
     .replace(/[.;,]+$/, "");
 
+/** Edad exacta a partir de AAAA-MM-DD, contando día y mes. */
+export function ageFromBirthDate(value: unknown): number | null {
+  const match = String(value ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const today = new Date();
+  let age = today.getFullYear() - year;
+  const beforeBirthday =
+    today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day);
+  if (beforeBirthday) age -= 1;
+  if (age < 0 || age > 120) return null;
+  return age;
+}
+
 /** Calificación interna: solo depende del presupuesto. */
 export function qualify(budget: string) {
-  if (norm(budget) === norm(NO_BUDGET)) return QUALIFICATION.SIN_PRESUPUESTO;
-  if ([INVESTMENT_2K, FRACTIONED, BUDGET_700_1200].some((item) => norm(item) === norm(budget))) {
-    return QUALIFICATION.APTO;
+  const value = norm(budget);
+  if (!value) return QUALIFICATION.SIN_PRESUPUESTO;
+  if (value === norm(NO_BUDGET) || value === norm(START_NO_BUDGET)) {
+    return QUALIFICATION.SIN_PRESUPUESTO;
   }
+  const payable = [
+    INVESTMENT_2K,
+    FRACTIONED,
+    BUDGET_700_1200,
+    ...START_BUDGETS.filter((item) => item !== START_NO_BUDGET),
+  ];
+  if (payable.some((item) => norm(item) === value)) return QUALIFICATION.APTO;
   return QUALIFICATION.SIN_PRESUPUESTO;
 }
 
@@ -119,17 +172,39 @@ const pick = (value: unknown, allowed: string[]) => {
   return allowed.includes(clean) ? clean : "";
 };
 
+/** Fecha AAAA-MM-DD válida y no futura; si no, "". */
+function dateOf(value: unknown) {
+  const text = text_of(value, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return "";
+  const date = new Date(`${text}T12:00:00`);
+  if (Number.isNaN(date.getTime()) || date.getTime() > Date.now()) return "";
+  return text;
+}
+
+/** Usuario de Instagram: se guarda siempre con @. */
+function handle(value: unknown) {
+  const text = text_of(value, 100).replace(/\s+/g, "").replace(/^@+/, "");
+  return text ? `@${text}` : "";
+}
+
 export type AdmissionPayload = {
   first_name: string;
   last_name: string;
+  artist_name: string;
+  birth_date: string;
   email: string;
+  instagram: string;
   phone: string;
   country: string;
+  city: string;
   project_stage: string;
   genres: string[];
   music_link: string;
   release_type: string;
   budget: string;
+  commitment: string;
+  decision_maker: string;
+  project_description: string;
   availability: string;
 };
 
@@ -140,14 +215,21 @@ export function validateAdmission(body: any): {
   const data: AdmissionPayload = {
     first_name: text_of(body?.first_name, 120),
     last_name: text_of(body?.last_name, 120),
+    artist_name: text_of(body?.artist_name, 120),
+    birth_date: dateOf(body?.birth_date),
     email: text_of(body?.email, 200).toLowerCase(),
+    instagram: handle(body?.instagram),
     phone: text_of(body?.phone, 40),
     country: text_of(body?.country, 120),
+    city: text_of(body?.city, 120),
     project_stage: pick(body?.project_stage, PROJECT_STAGES),
     genres: list(body?.genres, GENRES),
     music_link: musicUrl(body?.music_link),
     release_type: pick(body?.release_type, RELEASE_TYPES),
-    budget: pick(body?.budget, BUDGETS),
+    budget: pick(body?.budget, ALL_BUDGETS),
+    commitment: pick(body?.commitment, COMMITMENTS),
+    decision_maker: pick(body?.decision_maker, DECISIONS),
+    project_description: text_of(body?.project_description, 4000),
     availability: pick(body?.availability, AVAILABILITY),
   };
 
@@ -171,14 +253,21 @@ export function parseAnswers(body: any): AdmissionPayload {
   return {
     first_name: text_of(body?.first_name, 120),
     last_name: text_of(body?.last_name, 120),
+    artist_name: text_of(body?.artist_name, 120),
+    birth_date: dateOf(body?.birth_date),
     email: text_of(body?.email, 200).toLowerCase(),
+    instagram: handle(body?.instagram),
     phone: text_of(body?.phone, 40),
     country: text_of(body?.country, 120),
+    city: text_of(body?.city, 120),
     project_stage: pick(body?.project_stage, PROJECT_STAGES),
     genres: list(body?.genres, GENRES),
     music_link: musicUrl(body?.music_link),
     release_type: pick(body?.release_type, RELEASE_TYPES),
-    budget: pick(body?.budget, BUDGETS),
+    budget: pick(body?.budget, ALL_BUDGETS),
+    commitment: pick(body?.commitment, COMMITMENTS),
+    decision_maker: pick(body?.decision_maker, DECISIONS),
+    project_description: text_of(body?.project_description, 4000),
     availability: pick(body?.availability, AVAILABILITY),
   };
 }
@@ -186,6 +275,7 @@ export function parseAnswers(body: any): AdmissionPayload {
 const STEP_MESSAGES: Record<string, string> = {
   first_name: "Escribe tu nombre.",
   last_name: "Escribe tu apellido.",
+  birth_date: "Indica tu fecha de nacimiento.",
   email: "Revisa tu correo electrónico.",
   phone: "Necesitamos un teléfono de contacto.",
   country: "Indica dónde te ubicas.",
@@ -194,6 +284,8 @@ const STEP_MESSAGES: Record<string, string> = {
   music_link: "Escribe un enlace válido (por ejemplo, https://open.spotify.com/...).",
   release_type: "Elige qué te gustaría crear.",
   budget: "Elige la opción que mejor refleje tu situación.",
+  commitment: "Elige el nivel de compromiso que puedes asumir.",
+  decision_maker: "Elige quién toma la decisión.",
   availability: "Elige cuándo te gustaría comenzar.",
 };
 
@@ -209,15 +301,43 @@ const STEP_FIELDS: Record<number, string[]> = {
   8: ["availability"],
 };
 
-/** Validación de la pantalla que se está guardando. */
-export function validateStep(step: number, data: any) {
-  const errors: Record<string, string> = {};
+/** Trece pantallas del formulario de /start, con la cualificación ampliada. */
+const START_STEP_FIELDS: Record<number, string[]> = {
+  1: ["first_name", "last_name", "birth_date"],
+  2: ["email"],
+  3: ["phone"],
+  4: ["country"],
+  5: ["genres"],
+  6: ["project_stage"],
+  7: ["release_type"],
+  8: ["budget"],
+  9: ["commitment"],
+  10: ["decision_maker"],
+  11: [],
+  12: [],
+  13: ["availability"],
+};
 
-  (STEP_FIELDS[step] || []).forEach((key) => {
+export const START_STEPS = 13;
+
+/** Validación de la pantalla que se está guardando. */
+export function validateStep(step: number, data: any, flow = "admision") {
+  const errors: Record<string, string> = {};
+  const start = flow === "start";
+
+  ((start ? START_STEP_FIELDS : STEP_FIELDS)[step] || []).forEach((key) => {
     const value = data?.[key];
     const empty = Array.isArray(value) ? !value.length : !String(value ?? "").trim();
     if (empty) errors[key] = STEP_MESSAGES[key] || "Campo obligatorio.";
   });
+
+  if (start && step === 1 && String(data?.birth_date ?? "").trim()) {
+    const age = ageFromBirthDate(data.birth_date);
+    if (age === null) errors.birth_date = "Revisa la fecha de nacimiento.";
+    else if (age < MIN_AGE) {
+      errors.birth_date = `Debes tener al menos ${MIN_AGE} años para solicitar la admisión.`;
+    }
+  }
 
   if (data?.email && !EMAIL_RE.test(data.email)) errors.email = "Revisa tu correo electrónico.";
   if (data?.phone && !/^\+\d{6,15}$/.test(data.phone)) errors.phone = "Revisa el número de teléfono.";

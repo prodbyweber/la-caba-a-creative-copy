@@ -25,13 +25,17 @@ const STANDARD: Mapping[] = [
   { field: "last_name", property: "lastname", label: "Apellido (estándar)" },
   { field: "phone", property: "phone", label: "Teléfono (estándar)" },
   { field: "country", property: "country", label: "País (estándar)" },
+  { field: "city", property: "city", label: "Ciudad (estándar)" },
+  { field: "birth_date", property: "date_of_birth", label: "Fecha de nacimiento (estándar)" },
 ];
 
 /** Propiedades personalizadas del grupo de admisión. */
 const CUSTOM: Mapping[] = [
   { field: "first_name", property: "nombre", label: "Nombre" },
   { field: "last_name", property: "apellido", label: "Apellido" },
+  { field: "artist_name", property: "nombre_artistico", label: "Nombre artístico" },
   { field: "email", property: "correo", label: "Correo" },
+  { field: "instagram", property: "usuario_de_instagram", label: "Instagram" },
   { field: "phone", property: "telefono", label: "Teléfono" },
   { field: "country", property: "pais", label: "País" },
   { field: "project_stage", property: "etapa_del_proyecto", label: "Etapa del proyecto" },
@@ -43,6 +47,13 @@ const CUSTOM: Mapping[] = [
   },
   { field: "release_type", property: "tipo_de_lanzamiento", label: "Tipo de lanzamiento" },
   { field: "budget", property: "presupuesto", label: "Presupuesto" },
+  { field: "commitment", property: "nivel_de_compromiso", label: "Nivel de compromiso" },
+  { field: "decision_maker", property: "capacidad_de_decision", label: "Capacidad de decisión" },
+  {
+    field: "project_description",
+    property: "descripcion_del_proyecto",
+    label: "Descripción del proyecto",
+  },
   {
     field: "availability",
     property: "disponibilidad_para_comenzar",
@@ -393,14 +404,22 @@ function noteBody(submission: any) {
     `Fecha: ${submission.submitted_at || new Date().toISOString()}`,
     `ID de admisión: ${submission.submission_id || submission.id || ""}`,
     `Nombre: ${submission.first_name || "—"} ${submission.last_name || ""}`.trim(),
+    `Nombre artístico: ${submission.artist_name || "—"}`,
+    `Fecha de nacimiento: ${submission.birth_date || "—"}${
+      submission.age ? ` (${submission.age} años)` : ""
+    }`,
     `Correo: ${submission.email || "—"}`,
+    `Instagram: ${submission.instagram || "—"}`,
     `Teléfono: ${submission.phone || "—"}`,
-    `País: ${submission.country || "—"}`,
+    `Ubicación: ${[submission.country, submission.city].filter(Boolean).join(", ") || "—"}`,
     `Etapa: ${submission.project_stage || "—"}`,
     `Géneros: ${(submission.genres || []).join(", ") || "—"}`,
     `Enlace de música: ${submission.music_link || "—"}`,
     `Tipo de proyecto: ${submission.release_type || "—"}`,
     `Presupuesto: ${submission.budget || "—"}`,
+    `Nivel de compromiso: ${submission.commitment || "—"}`,
+    `Capacidad de decisión: ${submission.decision_maker || "—"}`,
+    `Proyecto y objetivos: ${submission.project_description || "—"}`,
     `Disponibilidad (respuesta original): ${submission.availability || "—"}`,
     `Calificación: ${submission.qualification_status || "—"}`,
   ];

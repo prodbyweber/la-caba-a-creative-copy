@@ -18,9 +18,26 @@
       "type": "string",
       "description": "Apellido del artista"
     },
+    "artist_name": {
+      "type": "string",
+      "description": "Nombre art\u00edstico"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de nacimiento (AAAA-MM-DD)"
+    },
+    "age": {
+      "type": "number",
+      "description": "Edad calculada a partir de la fecha de nacimiento"
+    },
     "email": {
       "type": "string",
       "description": "Correo electr\u00f3nico (identificador en HubSpot)"
+    },
+    "instagram": {
+      "type": "string",
+      "description": "Usuario de Instagram (con @)"
     },
     "phone": {
       "type": "string",
@@ -32,15 +49,11 @@
     },
     "city": {
       "type": "string",
-      "description": "Ciudad (solo registros hist\u00f3ricos)"
+      "description": "Ciudad de residencia"
     },
     "modality": {
       "type": "string",
       "description": "Modalidad de grabaci\u00f3n (solo registros hist\u00f3ricos)"
-    },
-    "instagram": {
-      "type": "string",
-      "description": "Instagram (solo registros hist\u00f3ricos)"
     },
     "music_link": {
       "type": "string",
@@ -87,6 +100,18 @@
     "budget": {
       "type": "string",
       "description": "Presupuesto"
+    },
+    "commitment": {
+      "type": "string",
+      "description": "Nivel de compromiso declarado por el artista"
+    },
+    "decision_maker": {
+      "type": "string",
+      "description": "Qui\u00e9n toma la decisi\u00f3n de invertir"
+    },
+    "project_description": {
+      "type": "string",
+      "description": "Descripci\u00f3n del proyecto musical y objetivos del artista"
     },
     "qualification_status": {
       "type": "string",

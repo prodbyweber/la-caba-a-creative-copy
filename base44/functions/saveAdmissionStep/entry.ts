@@ -1,5 +1,10 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.54";
-import { parseAnswers, validateStep } from "../../shared/admissionSchema.ts";
+import {
+  START_STEPS,
+  ageFromBirthDate,
+  parseAnswers,
+  validateStep,
+} from "../../shared/admissionSchema.ts";
 
 /**
  * Guarda el borrador de cada pantalla. No sincroniza con HubSpot:
@@ -21,13 +26,17 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: "No hemos podido procesar la solicitud." }, { status: 400 });
     }
 
+    // El formulario de /start tiene trece pantallas; /admision mantiene sus ocho.
+    const flow = clean(body?.flow, 20) || "admision";
+    const lastStep = flow === "start" ? START_STEPS : 8;
+
     const step = Number(body?.step);
-    if (!(step >= 1 && step <= 8)) {
+    if (!(step >= 1 && step <= lastStep)) {
       return Response.json({ error: "Paso no válido." }, { status: 400 });
     }
 
     const answers = parseAnswers(body?.values || {});
-    const errors = validateStep(step, answers);
+    const errors = validateStep(step, answers, flow);
     if (Object.keys(errors).length) {
       return Response.json({ error: "Revisa los datos del formulario.", errors }, { status: 400 });
     }
@@ -68,6 +77,10 @@ export default async function (req: Request): Promise<Response> {
     Object.entries(answers).forEach(([key, value]) => {
       if (Array.isArray(value) ? value.length : String(value ?? "").trim()) patch[key] = value;
     });
+    if (answers.birth_date) {
+      const age = ageFromBirthDate(answers.birth_date);
+      if (age !== null) patch.age = age;
+    }
 
     const activity = [...(record?.activity || []), stamp(`Paso ${step} guardado`)].slice(-30);
 

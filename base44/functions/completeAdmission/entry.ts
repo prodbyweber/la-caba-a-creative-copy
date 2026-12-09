@@ -1,5 +1,11 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.54";
-import { parseAnswers, qualify, validateStep } from "../../shared/admissionSchema.ts";
+import {
+  START_STEPS,
+  ageFromBirthDate,
+  parseAnswers,
+  qualify,
+  validateStep,
+} from "../../shared/admissionSchema.ts";
 import { syncAdmissionToHubspot } from "../../shared/admissionHubspot.ts";
 
 /**
@@ -37,9 +43,13 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: "No hemos podido procesar la solicitud." }, { status: 400 });
     }
 
+    const flow = clean(body?.flow, 20) || "admision";
+    const lastStep = flow === "start" ? START_STEPS : STEPS;
     const answers = parseAnswers(body?.values || {});
     const errors: Record<string, string> = {};
-    for (let step = 1; step <= STEPS; step += 1) Object.assign(errors, validateStep(step, answers));
+    for (let step = 1; step <= lastStep; step += 1) {
+      Object.assign(errors, validateStep(step, answers, flow));
+    }
     if (Object.keys(errors).length) {
       return Response.json({ error: "Revisa tus datos.", errors }, { status: 400 });
     }
@@ -74,8 +84,11 @@ export default async function (req: Request): Promise<Response> {
 
     const qualification = qualify(answers.budget);
 
+    const age = answers.birth_date ? ageFromBirthDate(answers.birth_date) : null;
+
     let submission = await base44.asServiceRole.entities.AdmissionSubmission.update(record.id, {
       ...answers,
+      ...(age !== null ? { age } : {}),
       qualification_status: qualification,
       submitted_at: new Date().toISOString(),
       source: clean(body?.source, 200) || record.source || "direct",

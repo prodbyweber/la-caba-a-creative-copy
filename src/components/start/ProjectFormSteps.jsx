@@ -1,17 +1,19 @@
 import React from "react";
+import BirthDateField from "@/components/start/BirthDateField";
+import LongTextField from "@/components/start/LongTextField";
 import ChoiceList from "@/components/admision/ChoiceList";
 import CountryField from "@/components/admision/CountryField";
 import PhoneField from "@/components/admision/PhoneField";
 import {
   AVAILABILITY_OPTIONS,
-  BUDGET_OPTIONS,
+  COMMITMENT_OPTIONS,
+  DECISION_OPTIONS,
   GENRE_OPTIONS,
-  INVESTMENT_SUBTEXT,
-  INVESTMENT_TEXT,
   MUSIC_HELP,
   MUSIC_OPTIONAL,
   RELEASE_OPTIONS,
   STAGE_OPTIONS,
+  START_BUDGET_OPTIONS,
   START_TEXT,
 } from "@/lib/admissionScreens";
 
@@ -32,10 +34,10 @@ const TextField = ({ id, label, value, onChange, placeholder, type = "text", ...
   </label>
 );
 
-/** Una pregunta por pantalla: mismas opciones y validación que /admision. */
+/** Una pregunta por pantalla, con el mismo lenguaje visual de /admision. */
 export const STEPS = [
   {
-    key: "name",
+    key: "identity",
     question: "¿Cómo te llamas?",
     required: true,
     body: ({ data, set, errors }) => (
@@ -61,6 +63,16 @@ export const STEPS = [
           autoCapitalize="words"
         />
         <Error>{errors.last_name}</Error>
+        <TextField
+          id="sf-artist"
+          label="Nombre artístico (opcional)"
+          value={data.artist_name}
+          onChange={(value) => set("artist_name", value)}
+          placeholder="Cómo firmas tu música"
+          autoCapitalize="words"
+        />
+        <BirthDateField value={data.birth_date} onChange={(value) => set("birth_date", value)} />
+        <Error>{errors.birth_date}</Error>
       </div>
     ),
   },
@@ -83,6 +95,18 @@ export const STEPS = [
           spellCheck={false}
         />
         <Error>{errors.email}</Error>
+        <TextField
+          id="sf-instagram"
+          label="Instagram (opcional)"
+          value={data.instagram}
+          onChange={(value) => set("instagram", value)}
+          placeholder="@tuusuario"
+          autoComplete="off"
+          inputMode="text"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+        />
       </div>
     ),
   },
@@ -105,7 +129,7 @@ export const STEPS = [
     ),
   },
   {
-    key: "country",
+    key: "location",
     question: "¿Dónde te ubicas?",
     required: true,
     body: ({ data, set, errors }) => (
@@ -116,21 +140,15 @@ export const STEPS = [
           error={errors.country}
         />
         <Error>{errors.country}</Error>
-      </div>
-    ),
-  },
-  {
-    key: "stage",
-    question: "¿En qué etapa está tu proyecto?",
-    required: true,
-    body: ({ data, set, errors }) => (
-      <div className="sf-fields">
-        <ChoiceList
-          options={STAGE_OPTIONS}
-          value={data.project_stage}
-          onChange={(value) => set("project_stage", value)}
+        <TextField
+          id="sf-city"
+          label="Ciudad (opcional)"
+          value={data.city}
+          onChange={(value) => set("city", value)}
+          placeholder="Tu ciudad"
+          autoComplete="address-level2"
+          autoCapitalize="words"
         />
-        <Error>{errors.project_stage}</Error>
       </div>
     ),
   },
@@ -153,24 +171,17 @@ export const STEPS = [
     ),
   },
   {
-    key: "music",
-    question: "Comparte un enlace para escuchar tu música.",
-    hint: MUSIC_HELP,
-    badge: MUSIC_OPTIONAL,
+    key: "stage",
+    question: "¿En qué etapa está tu proyecto?",
+    required: true,
     body: ({ data, set, errors }) => (
       <div className="sf-fields">
-        <TextField
-          id="sf-music"
-          value={data.music_link}
-          onChange={(value) => set("music_link", value)}
-          placeholder="https://open.spotify.com/..."
-          type="url"
-          inputMode="url"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
+        <ChoiceList
+          options={STAGE_OPTIONS}
+          value={data.project_stage}
+          onChange={(value) => set("project_stage", value)}
         />
-        <Error>{errors.music_link}</Error>
+        <Error>{errors.project_stage}</Error>
       </div>
     ),
   },
@@ -191,18 +202,85 @@ export const STEPS = [
   },
   {
     key: "budget",
-    question: "¿Qué presupuesto tienes previsto para el desarrollo de tu proyecto?",
-    note: INVESTMENT_TEXT,
-    hint: INVESTMENT_SUBTEXT,
+    question: "¿Qué inversión tienes prevista para desarrollar tu proyecto musical?",
+    hint: "Queremos conocer tu situación actual para recomendarte la modalidad de trabajo más adecuada.",
     required: true,
     body: ({ data, set, errors }) => (
       <div className="sf-fields">
         <ChoiceList
-          options={BUDGET_OPTIONS}
+          options={START_BUDGET_OPTIONS}
           value={data.budget}
           onChange={(value) => set("budget", value)}
         />
         <Error>{errors.budget}</Error>
+      </div>
+    ),
+  },
+  {
+    key: "commitment",
+    question: "¿Qué nivel de compromiso estás dispuesto a asumir para desarrollar tu proyecto musical?",
+    required: true,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <ChoiceList
+          options={COMMITMENT_OPTIONS}
+          value={data.commitment}
+          onChange={(value) => set("commitment", value)}
+        />
+        <Error>{errors.commitment}</Error>
+      </div>
+    ),
+  },
+  {
+    key: "decision",
+    question: "¿La decisión de invertir en tu proyecto musical depende únicamente de ti?",
+    required: true,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <ChoiceList
+          options={DECISION_OPTIONS}
+          value={data.decision_maker}
+          onChange={(value) => set("decision_maker", value)}
+        />
+        <Error>{errors.decision_maker}</Error>
+      </div>
+    ),
+  },
+  {
+    key: "description",
+    question: "Cuéntanos sobre tu proyecto musical y qué te gustaría conseguir",
+    hint: "Háblanos un poco sobre tu música, tu trayectoria, en qué punto estás actualmente y qué te gustaría conseguir en esta etapa.",
+    body: ({ data, set }) => (
+      <div className="sf-fields">
+        <LongTextField
+          id="sf-description"
+          value={data.project_description}
+          onChange={(value) => set("project_description", value)}
+          placeholder="Tengo un proyecto de…, llevo trabajando en mi música…, actualmente estoy buscando…"
+          rows={6}
+        />
+      </div>
+    ),
+  },
+  {
+    key: "music",
+    question: "Comparte un enlace para escuchar tu música.",
+    hint: MUSIC_HELP,
+    badge: MUSIC_OPTIONAL,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <TextField
+          id="sf-music"
+          value={data.music_link}
+          onChange={(value) => set("music_link", value)}
+          placeholder="https://open.spotify.com/..."
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        <Error>{errors.music_link}</Error>
       </div>
     ),
   },

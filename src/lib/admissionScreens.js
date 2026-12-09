@@ -43,6 +43,33 @@ export const AVAILABILITY_OPTIONS = [
   "Todavía no tengo una fecha definida.",
 ];
 
+/** Presupuesto de /start: solo la ausencia de presupuesto descarta el agendamiento. */
+export const START_BUDGET_OPTIONS = [
+  "Entre 300 € y 600 €.",
+  "Entre 700 € y 1.200 €.",
+  "Entre 1.200 € y 2.000 €.",
+  "Más de 2.000 €.",
+  "Actualmente no cuento con presupuesto para invertir.",
+];
+
+export const START_NO_BUDGET = "Actualmente no cuento con presupuesto para invertir.";
+
+export const COMMITMENT_OPTIONS = [
+  "Estoy explorando posibilidades.",
+  "Quiero avanzar, pero todavía estoy organizándome.",
+  "Estoy dispuesto a dedicar tiempo y recursos.",
+  "Mi proyecto es una prioridad.",
+  "Estoy completamente comprometido con llevar mi música al siguiente nivel.",
+];
+
+export const DECISION_OPTIONS = [
+  "Sí, yo tomo las decisiones.",
+  "La decisión la comparto con mi socio o equipo.",
+  "Necesito consultarlo con mi pareja, familia u otra persona.",
+];
+
+export const MIN_AGE = 18;
+
 export const INVESTMENT_TITLE = "Hablemos de la inversión.";
 export const INVESTMENT_TEXT =
   "Los procesos de desarrollo artístico de Cabaña Full Access parten de una inversión de 2.000 €.";
@@ -63,15 +90,22 @@ export function createEmptyAdmission(phoneCountry = "ES") {
   return {
     first_name: "",
     last_name: "",
+    artist_name: "",
+    birth_date: "",
     email: "",
+    instagram: "",
     phone: "",
     phone_country: phoneCountry,
     country: "",
+    city: "",
     project_stage: "",
     genres: [],
     music_link: "",
     release_type: "",
     budget: "",
+    commitment: "",
+    decision_maker: "",
+    project_description: "",
     availability: "",
   };
 }
