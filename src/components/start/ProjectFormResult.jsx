@@ -3,7 +3,7 @@ import BookingScreen from "@/components/admision/BookingScreen";
 import { QUALIFIED_STATUS } from "@/lib/admissionScreens";
 
 /** Resultado del formulario: solo el presupuesto decide si se agenda. */
-export default function ProjectFormResult({ qualification, settings }) {
+export default function ProjectFormResult({ qualification, settings, booking, onBook }) {
   const qualified = qualification === QUALIFIED_STATUS;
 
   if (!qualified) {
@@ -19,10 +19,16 @@ export default function ProjectFormResult({ qualification, settings }) {
     );
   }
 
-  // El texto de la reserva vive en la cabecera: aquí solo la agenda, directa.
+  // El texto de la reserva vive en la cabecera: aquí solo el botón y la agenda.
   return (
     <div className="sf-result sf-result--booking">
-      <BookingScreen settings={settings} bare />
+      {!booking ? (
+        <button type="button" className="sf-next sf-result__cta" onClick={onBook}>
+          Agendar sesión de descubrimiento
+        </button>
+      ) : (
+        <BookingScreen settings={settings} bare />
+      )}
     </div>
   );
 }

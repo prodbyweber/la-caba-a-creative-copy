@@ -26,7 +26,7 @@ const tracking = () => {
   };
 };
 
-/** Solicitud de proyecto en trece pantallas, con el mismo envío de /admision. */
+/** Solicitud de proyecto en diez pantallas, con el mismo envío de /admision. */
 export default function ProjectForm({ settings }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
@@ -36,6 +36,7 @@ export default function ProjectForm({ settings }) {
   const [saveError, setSaveError] = useState("");
   const [result, setResult] = useState(null);
   const [phase, setPhase] = useState("form");
+  const [booking, setBooking] = useState(false);
   const [legal, setLegal] = useState(null);
 
   const submissionRef = useRef(null);
@@ -78,7 +79,6 @@ export default function ProjectForm({ settings }) {
 
   const persist = async (backendStep) => {
     const response = await base44.functions.invoke("saveAdmissionStep", {
-      flow: "start",
       step: backendStep,
       submission_id: submissionRef.current?.submission_id || "",
       values: data,
@@ -99,7 +99,6 @@ export default function ProjectForm({ settings }) {
   const finish = async () => {
     const response = await base44.functions.invoke("completeAdmission", {
       submission_id: submissionRef.current?.submission_id || "",
-      flow: "start",
       values: data,
       ...tracking(),
     });
@@ -282,6 +281,8 @@ export default function ProjectForm({ settings }) {
             <ProjectFormResult
               qualification={result?.qualification_status}
               settings={settings}
+              booking={booking}
+              onBook={() => setBooking(true)}
             />
           )}
 
