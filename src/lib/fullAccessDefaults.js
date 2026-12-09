@@ -7,7 +7,7 @@ export const FA_DEFAULTS = {
     "En 90 días, de canciones sueltas a un catálogo que ponga tu sonido en el mapa.",
   hero_subtitle: "Producción musical, dirección creativa y estrategia de lanzamiento.",
   hero_note: "Mira hasta el final y descubre lo que podemos crear.",
-  vimeo_url: "https://player.vimeo.com/video/1250103284",
+  vimeo_url: "https://player.vimeo.com/video/1253964027",
   vimeo_poster_url:
     "https://base44.app/api/apps/6966ddf48947f217e81ea27c/files/mp/public/6966ddf48947f217e81ea27c/de2d3f461_Still2026-05-24133616_241.jpg",
   preview_video_url: "",

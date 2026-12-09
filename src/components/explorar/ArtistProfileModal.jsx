@@ -233,22 +233,14 @@ export default function ArtistProfileModal({ artist, projects, tracks, onClose }
             <div className="space-y-4">
               {[
                 { label: "Nombre artístico", value: artist.stageName },
-                { label: "Nombre legal", value: artist.legalName },
                 { label: "Género", value: artist.genre },
                 { label: "Ubicación", value: artist.location },
-                { label: "Email", value: artist.email },
               ].filter(item => item.value).map(item => (
                 <div key={item.label} className="flex gap-4 py-3 border-b border-white/[0.05]">
                   <span className="text-xs text-white/30 w-32 flex-shrink-0 font-medium">{item.label}</span>
                   <span className="text-sm text-white/70">{item.value}</span>
                 </div>
               ))}
-              {artist.notes && (
-                <div className="pt-4">
-                  <p className="text-xs text-white/25 uppercase tracking-widest mb-2">Notas</p>
-                  <p className="text-sm text-white/50 leading-relaxed">{artist.notes}</p>
-                </div>
-              )}
             </div>
           )}
         </div>

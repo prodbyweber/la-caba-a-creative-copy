@@ -192,7 +192,7 @@ export default function ProjectForm({ settings }) {
           ) : (
             <>
               <h2 className="fa-display fa-h2" id="solicitud-title">
-                Cuéntame tu proyecto.
+                Entra a La Cabaña.
               </h2>
               <p className="fa-lead">
                 Cuéntame en qué punto está tu música. Si encaja, agendamos una videollamada.

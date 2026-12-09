@@ -208,16 +208,16 @@ export default function Start() {
         </Zone>
 
         <Zone tone="clean">
-          <ProjectForm settings={settings} />
-        </Zone>
-
-        <Zone tone="mid">
           <BehindSection
             podcast={podcast}
             title={settings.behind_title}
             bio={settings.behind_bio}
             credit={settings.behind_credit}
           />
+        </Zone>
+
+        <Zone tone="mid">
+          <ProjectForm settings={settings} />
         </Zone>
 
         <Zone tone="clean">
