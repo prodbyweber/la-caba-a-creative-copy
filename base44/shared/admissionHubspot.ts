@@ -141,7 +141,8 @@ async function loadSchema(token: string) {
     list.find((item: any) => norm(item.label).includes("admision")) ||
     null;
 
-  const all = await hs("/crm/v3/properties/contacts", token);
+  // `archived=false`: solo propiedades activas (y lectura siempre fresca).
+  const all = await hs("/crm/v3/properties/contacts?archived=false", token);
   const properties = new Map<string, any>(
     (Array.isArray(all?.results) ? all.results : []).map((property: any) => [
       property.name,

@@ -229,23 +229,6 @@ export const STEPS = [
     ),
   },
   {
-    key: "about",
-    question: "Cuéntanos un poco más sobre tu proyecto musical.",
-    hint: ABOUT_HELP,
-    required: true,
-    body: ({ data, set, errors }) => (
-      <div className="sf-fields">
-        <LongTextField
-          id="sf-about"
-          value={data.about_project}
-          onChange={(value) => set("about_project", value)}
-          placeholder={ABOUT_PLACEHOLDER}
-        />
-        <Error>{errors.about_project}</Error>
-      </div>
-    ),
-  },
-  {
     key: "music",
     question: "Comparte un enlace para escuchar tu música.",
     hint: MUSIC_HELP,
@@ -264,6 +247,23 @@ export const STEPS = [
           spellCheck={false}
         />
         <Error>{errors.music_link}</Error>
+      </div>
+    ),
+  },
+  {
+    key: "about",
+    question: "Cuéntanos un poco más sobre tu proyecto musical.",
+    hint: ABOUT_HELP,
+    required: true,
+    body: ({ data, set, errors }) => (
+      <div className="sf-fields">
+        <LongTextField
+          id="sf-about"
+          value={data.about_project}
+          onChange={(value) => set("about_project", value)}
+          placeholder={ABOUT_PLACEHOLDER}
+        />
+        <Error>{errors.about_project}</Error>
       </div>
     ),
   },

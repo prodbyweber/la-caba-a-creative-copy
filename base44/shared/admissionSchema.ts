@@ -300,8 +300,8 @@ const START_STEP_FIELDS: Record<number, string[]> = {
   8: ["release_type"],
   9: ["budget"],
   10: ["commitment"],
-  11: ["about_project"],
-  12: [],
+  11: [],
+  12: ["about_project"],
   13: ["availability"],
 };
 

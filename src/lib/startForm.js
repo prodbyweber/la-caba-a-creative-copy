@@ -56,8 +56,8 @@ export function ageFromBirthDate(value, today = new Date()) {
 }
 
 /** Una pantalla por índice: nombre · edad · correo · teléfono · ubicación ·
- *  etapa · géneros · proyecto · presupuesto · compromiso · historia ·
- *  enlace (opcional) · inicio. */
+ *  etapa · géneros · proyecto · presupuesto · compromiso · enlace (opcional) ·
+ *  historia · inicio. */
 export function validateStartStep(step, data) {
   const errors = {};
 
@@ -96,14 +96,14 @@ export function validateStartStep(step, data) {
   if (step === 9 && !data.commitment) {
     errors.commitment = "Elige la opción que mejor te represente.";
   }
-  if (step === 10 && !String(data.about_project || "").trim()) {
-    errors.about_project = "Cuéntanos un poco antes de seguir.";
-  }
-  if (step === 11) {
+  if (step === 10) {
     const link = String(data.music_link || "").trim();
     if (link && !normalizeMusicLink(link)) {
       errors.music_link = "Escribe un enlace válido (por ejemplo, https://open.spotify.com/...).";
     }
+  }
+  if (step === 11 && !String(data.about_project || "").trim()) {
+    errors.about_project = "Cuéntanos un poco antes de seguir.";
   }
   if (step === 12 && !data.availability) {
     errors.availability = "Elige cuándo te gustaría comenzar.";
